@@ -38,7 +38,8 @@ from typing import Any, Generator
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from ..paths import SESSIONS_DIR
 from ..state import new_session_id
@@ -572,8 +573,29 @@ threading.Thread(target=_notification_watcher, daemon=True).start()
 
 # ── API routes ────────────────────────────────────────────────────────────
 
+FRONTEND_DIST = Path(__file__).parent / "frontend" / "dist"
+
+# New React app's bundled JS/CSS -- check_dir=False so import doesn't fail before the
+# frontend has ever been built (npm run build). Vite's default build output.
+app.mount(
+    "/assets",
+    StaticFiles(directory=str(FRONTEND_DIST / "assets"), check_dir=False),
+    name="frontend-assets",
+)
+
+
 @app.get("/", response_class=HTMLResponse)
 async def dashboard() -> HTMLResponse:
+    index = FRONTEND_DIST / "index.html"
+    if index.exists():
+        return HTMLResponse(index.read_text(encoding="utf-8"))
+    # Frontend not built yet for this branch -- fall back to the legacy dashboard so
+    # `/` always serves something rather than erroring.
+    return HTMLResponse((STATIC_DIR / "index.html").read_text(encoding="utf-8"))
+
+
+@app.get("/legacy/", response_class=HTMLResponse)
+async def legacy_dashboard() -> HTMLResponse:
     return HTMLResponse((STATIC_DIR / "index.html").read_text(encoding="utf-8"))
 
 
