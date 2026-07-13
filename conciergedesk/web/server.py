@@ -1039,6 +1039,94 @@ async def update_role_route(name: str, body: dict) -> dict:
     return {"ok": True, "name": role.name}
 
 
+# ── Role workspace files (agent-generated .md/.html/etc, Obsidian-vault-compatible) ──
+# A role's workspace_path (roles/<name>/workspace/) is exactly what GeneralAgent's file
+# tools write into for that role (see runner wiring in persona_chat.py/subprocess_worker.py)
+# -- it's a plain folder of files, so it already works as-is if opened directly as an
+# Obsidian vault. These routes just expose it for browsing/preview in the UI.
+
+_TEXT_PREVIEW_EXTENSIONS = {".md", ".txt", ".json", ".csv", ".py", ".js", ".ts", ".css", ".yml", ".yaml"}
+MAX_PREVIEW_BYTES = 400_000
+
+
+def _role_workspace_dir(name: str) -> Path:
+    from .. import roles as roles_api
+    try:
+        role = roles_api.load_role(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Role not found")
+    if role.workspace_path is None:
+        raise HTTPException(status_code=404, detail="Role has no workspace")
+    role.workspace_path.mkdir(parents=True, exist_ok=True)
+    return role.workspace_path
+
+
+def _safe_workspace_path(base: Path, rel_path: str) -> Path:
+    raw = Path(rel_path)
+    if raw.is_absolute() or ".." in raw.parts:
+        raise HTTPException(status_code=400, detail="path must be relative and cannot contain ..")
+    target = (base / raw).resolve()
+    if base.resolve() not in target.parents and target != base.resolve():
+        raise HTTPException(status_code=400, detail="path escapes workspace")
+    return target
+
+
+def _file_kind(path: Path) -> str:
+    ext = path.suffix.lower()
+    if ext == ".md":
+        return "markdown"
+    if ext in (".html", ".htm"):
+        return "html"
+    if ext in _TEXT_PREVIEW_EXTENSIONS:
+        return "text"
+    return "binary"
+
+
+def _build_file_tree(base: Path, current: Path) -> list[dict]:
+    entries = []
+    try:
+        children = sorted(current.iterdir(), key=lambda p: (p.is_file(), p.name.lower()))
+    except OSError:
+        return []
+    for child in children:
+        if child.name.startswith("."):
+            continue
+        rel = str(child.relative_to(base)).replace("\\", "/")
+        if child.is_dir():
+            entries.append({"name": child.name, "path": rel, "type": "dir", "children": _build_file_tree(base, child)})
+        else:
+            try:
+                stat = child.stat()
+            except OSError:
+                continue
+            entries.append({
+                "name": child.name, "path": rel, "type": "file",
+                "kind": _file_kind(child), "size": stat.st_size,
+                "modified": datetime.fromtimestamp(stat.st_mtime).isoformat(timespec="seconds"),
+            })
+    return entries
+
+
+@app.get("/api/roles/{name}/files")
+async def role_files_route(name: str) -> dict:
+    base = _role_workspace_dir(name)
+    return {"role": name, "root": str(base), "tree": _build_file_tree(base, base)}
+
+
+@app.get("/api/roles/{name}/files/content")
+async def role_file_content_route(name: str, path: str) -> dict:
+    base = _role_workspace_dir(name)
+    target = _safe_workspace_path(base, path)
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    kind = _file_kind(target)
+    size = target.stat().st_size
+    if kind == "binary" or size > MAX_PREVIEW_BYTES:
+        return {"path": path, "kind": kind, "size": size, "content": None, "truncated": size > MAX_PREVIEW_BYTES}
+    content = target.read_text(encoding="utf-8", errors="replace")
+    return {"path": path, "kind": kind, "size": size, "content": content, "truncated": False}
+
+
 def _persona_chat_response(role_name: str, message: str) -> dict:
     from .. import persona_chat
     if not message.strip():
