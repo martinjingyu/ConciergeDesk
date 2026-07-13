@@ -1,0 +1,8 @@
+.env
+/workspace
+__pycache__/
+*.pyc
+/.agentbrowser/
+/conciergedesk/.agentbrowser/
+/sessions/.tool_cache/
+/sessions
