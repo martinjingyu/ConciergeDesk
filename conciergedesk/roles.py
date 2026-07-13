@@ -56,6 +56,16 @@ class RoleDefinition:
         return [str(s) for s in skills] if isinstance(skills, list) else []
 
     @property
+    def tool_names(self) -> list[str] | None:
+        """Explicit tool allowlist, or None if unset (caller falls back to the full
+        default registry -- an empty/unset `tools:` field means "no restriction", not
+        "no tools")."""
+        tools = self.frontmatter.get("tools")
+        if not tools or not isinstance(tools, list):
+            return None
+        return [str(t) for t in tools]
+
+    @property
     def model(self) -> str | None:
         return self.frontmatter.get("model")
 

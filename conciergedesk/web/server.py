@@ -17,6 +17,13 @@ Endpoints:
   POST /api/chat                   — send message to agent (returns session_id)
   GET  /api/chat/{session_id}/stream — SSE stream for live agent output
   GET  /api/events                 — SSE stream for dashboard live updates
+  GET  /api/roles                  — list roles (name, description)
+  GET  /api/roles/{name}           — role detail (frontmatter, skills, tools, memory)
+  PUT  /api/roles/{name}           — create/update a role's definition
+  POST /api/roles/{name}/chat      — send a message to that role's persistent chat
+  GET  /api/roles/{name}/chat/history — that role's working chat history
+  POST /api/chief/chat             — send a message to the chief Concierge
+  GET  /api/chief/chat/history     — chief's working chat history
 """
 from __future__ import annotations
 
@@ -954,6 +961,100 @@ async def sse_events() -> StreamingResponse:
 
     return StreamingResponse(generate(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+# ── Roles + persona chat (agent switcher UI, chief Concierge) ────────────
+
+@app.get("/api/roles")
+async def list_roles_route() -> dict:
+    from .. import roles as roles_api
+    names = roles_api.list_roles()
+    out = []
+    for name in names:
+        try:
+            role = roles_api.load_role(name)
+            out.append({"name": role.name, "description": role.description})
+        except Exception:
+            continue
+    return {"roles": out}
+
+
+@app.get("/api/roles/{name}")
+async def get_role_route(name: str) -> dict:
+    from .. import roles as roles_api
+    try:
+        role = roles_api.load_role(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Role not found")
+
+    skills = []
+    for skill_name in role.skill_names:
+        skills.append({"name": skill_name})
+
+    return {
+        "name": role.name,
+        "description": role.description,
+        "frontmatter": role.frontmatter,
+        "body": role.body,
+        "skills": role.skill_names,
+        "tools": role.tool_names,
+        "model": role.model,
+        "provider": role.provider,
+        "max_iterations": role.max_iterations,
+        "memory_entries": roles_api.role_memory_entries(role),
+    }
+
+
+@app.put("/api/roles/{name}")
+async def update_role_route(name: str, body: dict) -> dict:
+    from .. import roles as roles_api
+    description = str(body.get("description") or "")
+    frontmatter = {k: v for k, v in body.items() if k not in ("name", "description", "body")}
+    try:
+        role = roles_api.create_role(name, description, body.get("body") or "", overwrite=True, **frontmatter)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"ok": True, "name": role.name}
+
+
+def _persona_chat_response(role_name: str, message: str) -> dict:
+    from .. import persona_chat
+    if not message.strip():
+        raise HTTPException(status_code=400, detail="message required")
+    try:
+        final = persona_chat.send_message(role_name, message)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Role not found")
+    return {"role": role_name, "final": final}
+
+
+def _persona_chat_history(role_name: str) -> dict:
+    from .. import persona_chat
+    return {"role": role_name, "messages": persona_chat.load_working_history(role_name)}
+
+
+@app.post("/api/roles/{name}/chat")
+async def role_chat_route(name: str, body: dict) -> dict:
+    return _persona_chat_response(name, str(body.get("message") or ""))
+
+
+@app.get("/api/roles/{name}/chat/history")
+async def role_chat_history_route(name: str) -> dict:
+    return _persona_chat_history(name)
+
+
+@app.post("/api/chief/chat")
+async def chief_chat_route(body: dict) -> dict:
+    from .. import persona_chat
+    persona_chat.ensure_chief_role()
+    return _persona_chat_response(persona_chat.CHIEF_ROLE_NAME, str(body.get("message") or ""))
+
+
+@app.get("/api/chief/chat/history")
+async def chief_chat_history_route() -> dict:
+    from .. import persona_chat
+    persona_chat.ensure_chief_role()
+    return _persona_chat_history(persona_chat.CHIEF_ROLE_NAME)
 
 
 # ── Dev server launcher ───────────────────────────────────────────────────

@@ -139,9 +139,37 @@ def _run_agent(payload: dict[str, Any], cache_path: Path) -> None:
         from .tools import load_builtin_tools, registry as global_registry
         load_builtin_tools()
         registry = global_registry.without(_TOOL_SUBAGENT_EXCLUDED)
+
+    # role_ref (set via kanban_create_task/kanban_create_pipeline's role_ref field):
+    # this worker runs AS that role -- same identity/memory/workspace/tool-allowlist
+    # wiring Agent-Meeting's _execute_turn and persona_chat.send_message already use,
+    # ported here rather than redesigned.
+    role_ref = payload.get("role_ref")
+    system_prompt = str(payload.get("system_prompt") or "") or None
+    extra_runtime: dict[str, Any] = {}
+    workspace_root = None
+    model = payload.get("model")
+    provider = payload.get("provider")
+    if role_ref:
+        from . import roles as roles_api
+        from .tools import load_builtin_tools, registry as global_registry
+        load_builtin_tools()
+        role = roles_api.load_role(str(role_ref))
+        system_prompt = roles_api.role_system_prompt(role)
+        model = model or role.model
+        provider = provider or role.provider
+        workspace_root = role.workspace_path
+        extra_runtime["role_memory_path"] = str(role.memory_path)
+        extra_runtime["role_skills"] = role.skill_names
+        if role.tool_names is not None:
+            keep = set(role.tool_names)
+            registry = global_registry.without(global_registry.names - keep)
+        else:
+            registry = global_registry.without(_TOOL_SUBAGENT_EXCLUDED)
+
     agent = GeneralAgent(
-        model=payload.get("model"),
-        provider=payload.get("provider"),
+        model=model,
+        provider=provider,
         max_iterations=int(payload.get("max_iterations") or 12),
         self_review=False,
         sub_agent=True,
@@ -158,8 +186,10 @@ def _run_agent(payload: dict[str, Any], cache_path: Path) -> None:
             "auto_compact": auto_compact,
             "started_at": payload.get("started_at"),
         },
+        workspace_root=workspace_root,
+        extra_runtime=extra_runtime,
     )
-    result = agent.run(prompt)
+    result = agent.run(prompt, system_prompt=system_prompt)
     cached = {
         "kind": payload.get("kind") or "tool_subagent",
         "status": "completed",
