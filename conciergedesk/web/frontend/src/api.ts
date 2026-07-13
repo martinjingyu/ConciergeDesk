@@ -22,6 +22,26 @@ export interface ChatMessage {
   [key: string]: unknown;
 }
 
+export type FileKind = "markdown" | "html" | "text" | "binary";
+
+export interface FileNode {
+  name: string;
+  path: string;
+  type: "file" | "dir";
+  kind?: FileKind;
+  size?: number;
+  modified?: string;
+  children?: FileNode[];
+}
+
+export interface FileContent {
+  path: string;
+  kind: FileKind;
+  size: number;
+  content: string | null;
+  truncated: boolean;
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     ...init,
@@ -56,4 +76,8 @@ export const api = {
       body: JSON.stringify({ message }),
     }),
   kanbanBoards: () => req<Array<Record<string, unknown>>>("/api/kanban"),
+  roleFiles: (name: string) =>
+    req<{ role: string; root: string; tree: FileNode[] }>(`/api/roles/${encodeURIComponent(name)}/files`),
+  roleFileContent: (name: string, path: string) =>
+    req<FileContent>(`/api/roles/${encodeURIComponent(name)}/files/content?path=${encodeURIComponent(path)}`),
 };

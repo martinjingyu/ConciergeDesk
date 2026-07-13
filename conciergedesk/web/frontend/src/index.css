@@ -215,11 +215,41 @@ body {
 .composer button:disabled { opacity: 0.5; cursor: default; }
 
 .detail-col {
+  flex: 1.4;
+  min-width: 360px;
+  max-width: 640px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 10px 12px 0;
+  border-bottom: 1px solid var(--wood);
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+
+.detail-tab-body {
   flex: 1;
-  min-width: 280px;
-  max-width: 360px;
-  padding: 16px;
   overflow-y: auto;
+  padding: 16px;
+  min-height: 0;
 }
 
 .detail-col h3 {
@@ -232,6 +262,63 @@ body {
 
 .detail-section { margin-bottom: 16px; }
 .detail-section p { margin: 4px 0; }
+
+/* ── File browser ──────────────────────────────────────────────────── */
+.file-browser {
+  display: flex;
+  height: 100%;
+  min-height: 300px;
+  gap: 10px;
+}
+
+.file-tree {
+  width: 40%;
+  min-width: 140px;
+  overflow-y: auto;
+  border-right: 1px solid var(--wood);
+  padding-right: 8px;
+  font-size: 0.85rem;
+}
+
+.file-row {
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file-row:hover { background: rgba(169, 136, 104, 0.12); }
+.file-row.active { background: rgba(125, 148, 113, 0.2); font-weight: 600; }
+.file-row.dir { color: var(--ink-soft); font-weight: 600; }
+
+.file-content {
+  flex: 1;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.md-preview { font-size: 0.9rem; line-height: 1.55; }
+.md-preview h1, .md-preview h2, .md-preview h3 { color: var(--wood-dark); }
+.md-preview code { background: rgba(169, 136, 104, 0.14); padding: 1px 4px; border-radius: 4px; }
+.md-preview pre { background: rgba(169, 136, 104, 0.1); padding: 10px; border-radius: 8px; overflow-x: auto; }
+.md-preview a { color: var(--accent-dark); }
+
+.html-preview {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  border: 1px solid var(--wood);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.text-preview {
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, Consolas, monospace;
+}
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
