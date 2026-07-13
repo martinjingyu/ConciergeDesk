@@ -23,6 +23,7 @@ export default function App() {
 
   const isChief = selected === null;
   const currentDescription = roles.find((r) => r.name === selected)?.description;
+  const activeRoleName = isChief ? "chief" : selected!;
 
   return (
     <div className="app-shell">
@@ -72,18 +73,16 @@ export default function App() {
             send={api.sendChiefChat}
           />
         ) : (
-          <>
-            <ChatPanel
-              title={selected!}
-              subtitle={currentDescription}
-              avatar={avatarFor(selected!)}
-              reloadKey={selected!}
-              loadHistory={() => api.roleChatHistory(selected!)}
-              send={(msg) => api.sendRoleChat(selected!, msg)}
-            />
-            <AgentDetail roleName={selected!} key={selected} />
-          </>
+          <ChatPanel
+            title={selected!}
+            subtitle={currentDescription}
+            avatar={avatarFor(selected!)}
+            reloadKey={selected!}
+            loadHistory={() => api.roleChatHistory(selected!)}
+            send={(msg) => api.sendRoleChat(selected!, msg)}
+          />
         )}
+        <AgentDetail roleName={activeRoleName} key={activeRoleName} />
       </div>
 
       {showNewRole && (

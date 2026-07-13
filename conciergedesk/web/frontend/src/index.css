@@ -1,32 +1,32 @@
 :root {
-  --bg: #fdf6ec;
-  --panel: #fffaf1;
-  --wood: #c98a5e;
-  --wood-dark: #a86a42;
-  --ink: #4a3527;
-  --ink-soft: #7a6152;
-  --accent: #7bab6e;
-  --accent-dark: #5c8a50;
-  --pink: #e79a9a;
-  --sky: #9ec7d9;
-  --sun: #f2c14e;
-  --radius: 18px;
+  --bg: #f2e9d8;
+  --panel: #f8f1e4;
+  --wood: #a98868;
+  --wood-dark: #8a6b4d;
+  --ink: #4a3d31;
+  --ink-soft: #857a6c;
+  --accent: #7d9471;
+  --accent-dark: #647a59;
+  --pink: #c99a92;
+  --sky: #8fa9b3;
+  --sun: #c9a15a;
+  --radius: 12px;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #2b2018;
-    --panel: #3a2c20;
-    --wood: #8a5a3a;
-    --wood-dark: #6b4429;
-    --ink: #f3e6d8;
-    --ink-soft: #cbb6a4;
-    --accent: #7bab6e;
-    --accent-dark: #9bcf8c;
-    --pink: #d98484;
-    --sky: #7fa8bc;
-    --sun: #e0b23f;
+    --bg: #292420;
+    --panel: #35302a;
+    --wood: #7a6248;
+    --wood-dark: #5f4c37;
+    --ink: #e9dfd0;
+    --ink-soft: #b3a794;
+    --accent: #8fa683;
+    --accent-dark: #6f8963;
+    --pink: #bd8c85;
+    --sky: #7c98a1;
+    --sun: #b8955c;
   }
 }
 
@@ -40,7 +40,7 @@ html, body, #root {
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "Baloo 2", "Quicksand", "Comic Sans MS", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  font-family: "Nunito", "Quicksand", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
   font-size: 15px;
 }
 
@@ -50,12 +50,12 @@ body {
   overflow: hidden;
 }
 
-/* ── Cozy panel: rounded, chunky, parchment/wood-trimmed ─────────────── */
+/* ── Cozy panel: soft parchment, subtle wood-toned border ─────────────── */
 .panel {
   background: var(--panel);
-  border: 3px solid var(--wood);
+  border: 1.5px solid var(--wood);
   border-radius: var(--radius);
-  box-shadow: 0 4px 0 var(--wood-dark), 0 6px 14px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(74, 61, 49, 0.1);
 }
 
 .sidebar {
@@ -70,7 +70,8 @@ body {
 }
 
 .sidebar h1 {
-  font-size: 1.2rem;
+  font-size: 1.05rem;
+  font-weight: 700;
   margin: 0 0 6px;
   color: var(--wood-dark);
 }
@@ -80,8 +81,8 @@ body {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 14px;
-  border: 2px solid transparent;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
   background: transparent;
   cursor: pointer;
   text-align: left;
@@ -89,23 +90,23 @@ body {
   font: inherit;
 }
 
-.agent-btn:hover { background: rgba(123, 171, 110, 0.14); }
+.agent-btn:hover { background: rgba(125, 148, 113, 0.12); }
 .agent-btn.active {
-  background: rgba(123, 171, 110, 0.22);
+  background: rgba(125, 148, 113, 0.18);
   border-color: var(--accent);
 }
 
 .avatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
+  font-size: 1rem;
   background: var(--sky);
   flex-shrink: 0;
-  border: 2px solid var(--wood);
+  border: 1.5px solid var(--wood);
 }
 
 .agent-btn.chief .avatar { background: var(--sun); }
@@ -113,14 +114,14 @@ body {
 .new-role-btn {
   margin-top: auto;
   padding: 10px;
-  border-radius: 14px;
-  border: 2px dashed var(--wood);
+  border-radius: 10px;
+  border: 1.5px dashed var(--wood);
   background: transparent;
   color: var(--ink-soft);
   cursor: pointer;
   font: inherit;
 }
-.new-role-btn:hover { background: rgba(201, 138, 94, 0.12); }
+.new-role-btn:hover { background: rgba(169, 136, 104, 0.1); }
 
 .main {
   flex: 1;
@@ -143,7 +144,7 @@ body {
   align-items: center;
   gap: 10px;
   padding-bottom: 10px;
-  border-bottom: 2px dashed var(--wood);
+  border-bottom: 1px solid var(--wood);
   margin-bottom: 10px;
 }
 
@@ -161,8 +162,8 @@ body {
 
 .bubble {
   max-width: 78%;
-  padding: 10px 14px;
-  border-radius: 16px;
+  padding: 9px 13px;
+  border-radius: 12px;
   line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
@@ -172,14 +173,14 @@ body {
   align-self: flex-end;
   background: var(--accent);
   color: #fff;
-  border-bottom-right-radius: 4px;
+  border-bottom-right-radius: 3px;
 }
 
 .bubble.assistant {
   align-self: flex-start;
-  background: rgba(201, 138, 94, 0.16);
-  border: 2px solid var(--wood);
-  border-bottom-left-radius: 4px;
+  background: rgba(169, 136, 104, 0.14);
+  border: 1px solid var(--wood);
+  border-bottom-left-radius: 3px;
 }
 
 .composer {
@@ -191,8 +192,8 @@ body {
 .composer textarea {
   flex: 1;
   resize: none;
-  border-radius: 14px;
-  border: 2px solid var(--wood);
+  border-radius: 10px;
+  border: 1.5px solid var(--wood);
   padding: 10px 12px;
   font: inherit;
   background: var(--panel);
@@ -200,7 +201,7 @@ body {
 }
 
 .composer button, .primary-btn {
-  border-radius: 14px;
+  border-radius: 10px;
   border: none;
   background: var(--accent);
   color: #fff;
@@ -208,11 +209,10 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--accent-dark);
 }
-.composer button:hover, .primary-btn:hover { filter: brightness(1.05); }
-.composer button:active, .primary-btn:active { transform: translateY(2px); box-shadow: none; }
-.composer button:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+.composer button:hover, .primary-btn:hover { background: var(--accent-dark); }
+.composer button:active, .primary-btn:active { filter: brightness(0.95); }
+.composer button:disabled { opacity: 0.5; cursor: default; }
 
 .detail-col {
   flex: 1;
@@ -244,7 +244,7 @@ body {
 
 .memory-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .memory-list li {
-  background: rgba(231, 154, 154, 0.14);
+  background: rgba(201, 154, 146, 0.14);
   border-left: 3px solid var(--pink);
   padding: 6px 10px;
   border-radius: 8px;
@@ -263,14 +263,14 @@ body {
   gap: 8px;
   overflow-x: auto;
   padding: 8px 0;
-  border-top: 2px dashed var(--wood);
+  border-top: 1px solid var(--wood);
   margin-top: 10px;
 }
 .kanban-card {
   flex-shrink: 0;
-  background: rgba(242, 193, 78, 0.18);
-  border: 1.5px solid var(--sun);
-  border-radius: 10px;
+  background: rgba(201, 161, 90, 0.14);
+  border: 1px solid var(--sun);
+  border-radius: 8px;
   padding: 6px 10px;
   font-size: 0.8rem;
   min-width: 120px;
@@ -292,8 +292,8 @@ body {
 .modal label { display: block; font-size: 0.85rem; margin: 10px 0 4px; color: var(--ink-soft); }
 .modal input, .modal textarea {
   width: 100%;
-  border-radius: 10px;
-  border: 2px solid var(--wood);
+  border-radius: 8px;
+  border: 1.5px solid var(--wood);
   padding: 8px 10px;
   font: inherit;
   background: var(--bg);
@@ -302,8 +302,8 @@ body {
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .ghost-btn {
   background: transparent;
-  border: 2px solid var(--wood);
-  border-radius: 12px;
+  border: 1.5px solid var(--wood);
+  border-radius: 10px;
   padding: 8px 14px;
   font: inherit;
   cursor: pointer;
