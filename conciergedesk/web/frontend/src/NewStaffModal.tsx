@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "./api";
 
-export default function NewRoleModal({
+export default function NewStaffModal({
   onClose,
   onCreated,
 }: {
@@ -22,7 +22,7 @@ export default function NewRoleModal({
     setBusy(true);
     setError("");
     try {
-      await api.updateRole(name.trim(), { description: description.trim(), purpose: purpose.trim() || undefined });
+      await api.updateStaff(name.trim(), { description: description.trim(), purpose: purpose.trim() || undefined });
       onCreated(name.trim());
     } catch (e) {
       setError(String(e));

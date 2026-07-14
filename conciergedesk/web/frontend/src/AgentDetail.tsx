@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
-import { api, type RoleDetail } from "./api";
+import { api, type StaffDetail } from "./api";
 import FileBrowser from "./FileBrowser";
 
 type Tab = "overview" | "capabilities" | "memory" | "files";
 
-export default function AgentDetail({ roleName }: { roleName: string }) {
-  const [detail, setDetail] = useState<RoleDetail | null>(null);
+export default function AgentDetail({ staffName }: { staffName: string }) {
+  const [detail, setDetail] = useState<StaffDetail | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
 
   useEffect(() => {
     setDetail(null);
     setTab("overview");
-    api.getRole(roleName).then(setDetail).catch(() => setDetail(null));
-  }, [roleName]);
+    api.getStaff(staffName).then(setDetail).catch(() => setDetail(null));
+  }, [staffName]);
 
   if (!detail) {
     return (
@@ -104,7 +104,7 @@ export default function AgentDetail({ roleName }: { roleName: string }) {
           )
         )}
 
-        {tab === "files" && <FileBrowser roleName={roleName} />}
+        {tab === "files" && <FileBrowser staffName={staffName} />}
       </div>
     </div>
   );

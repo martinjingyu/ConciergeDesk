@@ -48,13 +48,13 @@ function TreeNode({
   );
 }
 
-function FilePreview({ roleName, path }: { roleName: string; path: string }) {
+function FilePreview({ staffName, path }: { staffName: string; path: string }) {
   const [content, setContent] = useState<FileContent | null>(null);
 
   useEffect(() => {
     setContent(null);
-    api.roleFileContent(roleName, path).then(setContent).catch(() => setContent(null));
-  }, [roleName, path]);
+    api.staffFileContent(staffName, path).then(setContent).catch(() => setContent(null));
+  }, [staffName, path]);
 
   if (!content) return <div className="empty-state">Loading…</div>;
 
@@ -70,15 +70,15 @@ function FilePreview({ roleName, path }: { roleName: string; path: string }) {
   return <pre className="text-preview">{content.content}</pre>;
 }
 
-export default function FileBrowser({ roleName }: { roleName: string }) {
+export default function FileBrowser({ staffName }: { staffName: string }) {
   const [tree, setTree] = useState<FileNode[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
     setTree(null);
     setSelected(null);
-    api.roleFiles(roleName).then((r) => setTree(r.tree)).catch(() => setTree([]));
-  }, [roleName]);
+    api.staffFiles(staffName).then((r) => setTree(r.tree)).catch(() => setTree([]));
+  }, [staffName]);
 
   if (tree === null) return <div className="empty-state">Loading…</div>;
   if (tree.length === 0) {
@@ -93,7 +93,7 @@ export default function FileBrowser({ roleName }: { roleName: string }) {
         ))}
       </div>
       <div className="file-content">
-        {selected ? <FilePreview roleName={roleName} path={selected} /> : <div className="empty-state">Select a file</div>}
+        {selected ? <FilePreview staffName={staffName} path={selected} /> : <div className="empty-state">Select a file</div>}
       </div>
     </div>
   );

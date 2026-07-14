@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { api, type RoleSummary } from "./api";
+import { api, type StaffSummary } from "./api";
 import ChatPanel from "./ChatPanel";
 import AgentDetail from "./AgentDetail";
-import NewRoleModal from "./NewRoleModal";
+import NewStaffModal from "./NewStaffModal";
 
 const AVATARS = ["🦊", "🐻", "🐰", "🦉", "🐿️", "🦔", "🐢", "🐨"];
 function avatarFor(name: string): string {
@@ -12,18 +12,18 @@ function avatarFor(name: string): string {
 }
 
 export default function App() {
-  const [roles, setRoles] = useState<RoleSummary[]>([]);
+  const [staff, setStaff] = useState<StaffSummary[]>([]);
   const [selected, setSelected] = useState<string | null>(null); // null => chief
-  const [showNewRole, setShowNewRole] = useState(false);
+  const [showNewStaff, setShowNewStaff] = useState(false);
 
-  function refreshRoles() {
-    api.listRoles().then((r) => setRoles(r.roles.filter((x) => x.name !== "chief")));
+  function refreshStaff() {
+    api.listStaff().then((r) => setStaff(r.staff.filter((x) => x.name !== "chief")));
   }
-  useEffect(refreshRoles, []);
+  useEffect(refreshStaff, []);
 
   const isChief = selected === null;
-  const currentDescription = roles.find((r) => r.name === selected)?.description;
-  const activeRoleName = isChief ? "chief" : selected!;
+  const currentDescription = staff.find((r) => r.name === selected)?.description;
+  const activeStaffName = isChief ? "chief" : selected!;
 
   return (
     <div className="app-shell">
@@ -41,7 +41,7 @@ export default function App() {
           </div>
         </button>
 
-        {roles.map((r) => (
+        {staff.map((r) => (
           <button
             key={r.name}
             className={`agent-btn ${selected === r.name ? "active" : ""}`}
@@ -57,7 +57,7 @@ export default function App() {
           </button>
         ))}
 
-        <button className="new-role-btn" onClick={() => setShowNewRole(true)}>
+        <button className="new-role-btn" onClick={() => setShowNewStaff(true)}>
           + New agent
         </button>
       </div>
@@ -78,19 +78,19 @@ export default function App() {
             subtitle={currentDescription}
             avatar={avatarFor(selected!)}
             reloadKey={selected!}
-            loadHistory={() => api.roleChatHistory(selected!)}
-            send={(msg) => api.sendRoleChat(selected!, msg)}
+            loadHistory={() => api.staffChatHistory(selected!)}
+            send={(msg) => api.sendStaffChat(selected!, msg)}
           />
         )}
-        <AgentDetail roleName={activeRoleName} key={activeRoleName} />
+        <AgentDetail staffName={activeStaffName} key={activeStaffName} />
       </div>
 
-      {showNewRole && (
-        <NewRoleModal
-          onClose={() => setShowNewRole(false)}
+      {showNewStaff && (
+        <NewStaffModal
+          onClose={() => setShowNewStaff(false)}
           onCreated={(name) => {
-            setShowNewRole(false);
-            refreshRoles();
+            setShowNewStaff(false);
+            refreshStaff();
             setSelected(name);
           }}
         />

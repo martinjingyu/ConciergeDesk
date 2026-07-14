@@ -1,9 +1,9 @@
-export interface RoleSummary {
+export interface StaffSummary {
   name: string;
   description: string;
 }
 
-export interface RoleDetail {
+export interface StaffDetail {
   name: string;
   description: string;
   frontmatter: Record<string, unknown>;
@@ -55,29 +55,29 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  listRoles: () => req<{ roles: RoleSummary[] }>("/api/roles"),
-  getRole: (name: string) => req<RoleDetail>(`/api/roles/${encodeURIComponent(name)}`),
-  updateRole: (name: string, body: Record<string, unknown>) =>
-    req<{ ok: boolean; name: string }>(`/api/roles/${encodeURIComponent(name)}`, {
+  listStaff: () => req<{ staff: StaffSummary[] }>("/api/staff"),
+  getStaff: (name: string) => req<StaffDetail>(`/api/staff/${encodeURIComponent(name)}`),
+  updateStaff: (name: string, body: Record<string, unknown>) =>
+    req<{ ok: boolean; name: string }>(`/api/staff/${encodeURIComponent(name)}`, {
       method: "PUT",
       body: JSON.stringify(body),
     }),
-  roleChatHistory: (name: string) =>
-    req<{ role: string; messages: ChatMessage[] }>(`/api/roles/${encodeURIComponent(name)}/chat/history`),
-  sendRoleChat: (name: string, message: string) =>
-    req<{ role: string; final: string }>(`/api/roles/${encodeURIComponent(name)}/chat`, {
+  staffChatHistory: (name: string) =>
+    req<{ staff: string; messages: ChatMessage[] }>(`/api/staff/${encodeURIComponent(name)}/chat/history`),
+  sendStaffChat: (name: string, message: string) =>
+    req<{ staff: string; final: string }>(`/api/staff/${encodeURIComponent(name)}/chat`, {
       method: "POST",
       body: JSON.stringify({ message }),
     }),
-  chiefChatHistory: () => req<{ role: string; messages: ChatMessage[] }>("/api/chief/chat/history"),
+  chiefChatHistory: () => req<{ staff: string; messages: ChatMessage[] }>("/api/chief/chat/history"),
   sendChiefChat: (message: string) =>
-    req<{ role: string; final: string }>("/api/chief/chat", {
+    req<{ staff: string; final: string }>("/api/chief/chat", {
       method: "POST",
       body: JSON.stringify({ message }),
     }),
   kanbanBoards: () => req<Array<Record<string, unknown>>>("/api/kanban"),
-  roleFiles: (name: string) =>
-    req<{ role: string; root: string; tree: FileNode[] }>(`/api/roles/${encodeURIComponent(name)}/files`),
-  roleFileContent: (name: string, path: string) =>
-    req<FileContent>(`/api/roles/${encodeURIComponent(name)}/files/content?path=${encodeURIComponent(path)}`),
+  staffFiles: (name: string) =>
+    req<{ staff: string; root: string; tree: FileNode[] }>(`/api/staff/${encodeURIComponent(name)}/files`),
+  staffFileContent: (name: string, path: string) =>
+    req<FileContent>(`/api/staff/${encodeURIComponent(name)}/files/content?path=${encodeURIComponent(path)}`),
 };
