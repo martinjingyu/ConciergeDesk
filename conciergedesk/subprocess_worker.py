@@ -140,29 +140,29 @@ def _run_agent(payload: dict[str, Any], cache_path: Path) -> None:
         load_builtin_tools()
         registry = global_registry.without(_TOOL_SUBAGENT_EXCLUDED)
 
-    # role_ref (set via kanban_create_task/kanban_create_pipeline's role_ref field):
-    # this worker runs AS that role -- same identity/memory/workspace/tool-allowlist
-    # wiring Agent-Meeting's _execute_turn and persona_chat.send_message already use,
-    # ported here rather than redesigned.
-    role_ref = payload.get("role_ref")
+    # staff_ref (set via kanban_create_task/kanban_create_pipeline's staff_ref field):
+    # this worker runs AS that staff member -- same identity/memory/workspace/tool-
+    # allowlist wiring Agent-Meeting's _execute_turn and persona_chat.send_message
+    # already use, ported here rather than redesigned.
+    staff_ref = payload.get("staff_ref")
     system_prompt = str(payload.get("system_prompt") or "") or None
     extra_runtime: dict[str, Any] = {}
     workspace_root = None
     model = payload.get("model")
     provider = payload.get("provider")
-    if role_ref:
-        from . import roles as roles_api
+    if staff_ref:
+        from . import staff as staff_api
         from .tools import load_builtin_tools, registry as global_registry
         load_builtin_tools()
-        role = roles_api.load_role(str(role_ref))
-        system_prompt = roles_api.role_system_prompt(role)
-        model = model or role.model
-        provider = provider or role.provider
-        workspace_root = role.workspace_path
-        extra_runtime["role_memory_path"] = str(role.memory_path)
-        extra_runtime["role_skills"] = role.skill_names
-        if role.tool_names is not None:
-            keep = set(role.tool_names)
+        member = staff_api.load_staff(str(staff_ref))
+        system_prompt = staff_api.staff_system_prompt(member)
+        model = model or member.model
+        provider = provider or member.provider
+        workspace_root = member.workspace_path
+        extra_runtime["staff_memory_path"] = str(member.memory_path)
+        extra_runtime["staff_skills"] = member.skill_names
+        if member.tool_names is not None:
+            keep = set(member.tool_names)
             registry = global_registry.without(global_registry.names - keep)
         else:
             registry = global_registry.without(_TOOL_SUBAGENT_EXCLUDED)
