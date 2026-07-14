@@ -1,11 +1,11 @@
-"""Tool-facing layer over conciergedesk.roles -- NOT loaded by default.
+"""Tool-facing layer over conciergedesk.staff -- NOT loaded by default.
 
-Call register_role_tools() to opt in. Exists so a future LLM-driven moderator can
-autonomously decide to pull an existing role into a meeting or create a new one;
+Call register_staff_tools() to opt in. Exists so a future LLM-driven moderator can
+autonomously decide to pull an existing staff member into a meeting or hire a new one;
 today's deterministic orchestrators (e.g. Agent-Meeting's parallel_qa) only need the
-plain Python API in conciergedesk/roles.py and don't need to register these.
+plain Python API in conciergedesk/staff.py and don't need to register these.
 
-role_memory is scoped per-run via runtime["role_memory_path"] (set through
+staff_memory is scoped per-run via runtime["staff_memory_path"] (set through
 GeneralAgent's extra_runtime constructor param) rather than a global override -- safe
 across concurrent participant threads, each with their own runtime dict.
 """
@@ -14,37 +14,37 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..md_entries import read_entries, write_entries
-from .. import roles as roles_api
+from .. import staff as staff_api
 from .registry import json_result, registry
 
 
-def _role_list(args: dict, runtime: dict) -> str:
-    names = roles_api.list_roles()
+def _staff_list(args: dict, runtime: dict) -> str:
+    names = staff_api.list_staff()
     result = []
     for name in names:
         try:
-            role = roles_api.load_role(name)
-            result.append({"name": name, "description": role.description})
+            member = staff_api.load_staff(name)
+            result.append({"name": name, "description": member.description})
         except Exception:
             continue
-    return json_result(success=True, roles=result, count=len(result))
+    return json_result(success=True, staff=result, count=len(result))
 
 
-def _role_load(args: dict, runtime: dict) -> str:
+def _staff_load(args: dict, runtime: dict) -> str:
     name = str(args.get("name") or "")
     try:
-        role = roles_api.load_role(name)
+        member = staff_api.load_staff(name)
     except FileNotFoundError as exc:
         return json_result(success=False, error=str(exc))
     return json_result(
         success=True,
-        name=role.name,
-        description=role.description,
-        system_prompt=roles_api.role_system_prompt(role),
+        name=member.name,
+        description=member.description,
+        system_prompt=staff_api.staff_system_prompt(member),
     )
 
 
-def _role_create(args: dict, runtime: dict) -> str:
+def _staff_create(args: dict, runtime: dict) -> str:
     name = str(args.get("name") or "")
     description = str(args.get("description") or "")
     body = str(args.get("body") or "")
@@ -57,16 +57,16 @@ def _role_create(args: dict, runtime: dict) -> str:
         if args.get(k) is not None
     }
     try:
-        role = roles_api.create_role(name, description, body, **frontmatter)
+        member = staff_api.create_staff(name, description, body, **frontmatter)
     except (ValueError, FileExistsError) as exc:
         return json_result(success=False, error=str(exc))
-    return json_result(success=True, name=role.name)
+    return json_result(success=True, name=member.name)
 
 
-def _role_memory(args: dict, runtime: dict) -> str:
-    path = runtime.get("role_memory_path")
+def _staff_memory(args: dict, runtime: dict) -> str:
+    path = runtime.get("staff_memory_path")
     if not path:
-        return json_result(success=False, error="No role_memory_path in runtime for this run")
+        return json_result(success=False, error="No staff_memory_path in runtime for this run")
     path = Path(path)
     action = str(args.get("action") or "read")
     entries = read_entries(path)
@@ -99,33 +99,33 @@ def _role_memory(args: dict, runtime: dict) -> str:
     return json_result(success=False, error="action must be read, add, replace, or remove")
 
 
-def register_role_tools() -> None:
+def register_staff_tools() -> None:
     registry.register(
-        "role_list",
+        "staff_list",
         {
-            "description": "List available roles (name + description) from the role library.",
+            "description": "List available staff members (name + description) from the roster.",
             "parameters": {"type": "object", "properties": {}},
         },
-        _role_list,
+        _staff_list,
     )
     registry.register(
-        "role_load",
+        "staff_load",
         {
-            "description": "Load a role by name and return its assembled system prompt.",
+            "description": "Load a staff member by name and return their assembled system prompt.",
             "parameters": {
                 "type": "object",
                 "properties": {"name": {"type": "string"}},
                 "required": ["name"],
             },
         },
-        _role_load,
+        _staff_load,
     )
     registry.register(
-        "role_create",
+        "staff_create",
         {
             "description": (
-                "Create a new reusable role. Only name/description are required -- "
-                "leave persona/style/stance unset for a purely functional (non-persona) role."
+                "Hire a new reusable staff member. Only name/description are required -- "
+                "leave persona/style/stance unset for a purely functional (non-persona) member."
             ),
             "parameters": {
                 "type": "object",
@@ -147,12 +147,12 @@ def register_role_tools() -> None:
                 "required": ["name", "description"],
             },
         },
-        _role_create,
+        _staff_create,
     )
     registry.register(
-        "role_memory",
+        "staff_memory",
         {
-            "description": "Read or update this role's own persistent memory (carries over across meetings).",
+            "description": "Read or update this staff member's own persistent memory (carries over across meetings).",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -163,5 +163,5 @@ def register_role_tools() -> None:
                 "required": ["action"],
             },
         },
-        _role_memory,
+        _staff_memory,
     )

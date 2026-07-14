@@ -17,11 +17,11 @@ Endpoints:
   POST /api/chat                   — send message to agent (returns session_id)
   GET  /api/chat/{session_id}/stream — SSE stream for live agent output
   GET  /api/events                 — SSE stream for dashboard live updates
-  GET  /api/roles                  — list roles (name, description)
-  GET  /api/roles/{name}           — role detail (frontmatter, skills, tools, memory)
-  PUT  /api/roles/{name}           — create/update a role's definition
-  POST /api/roles/{name}/chat      — send a message to that role's persistent chat
-  GET  /api/roles/{name}/chat/history — that role's working chat history
+  GET  /api/staff                  — list staff (name, description)
+  GET  /api/staff/{name}           — staff member detail (frontmatter, skills, tools, memory)
+  PUT  /api/staff/{name}           — create/update a staff member's definition
+  POST /api/staff/{name}/chat      — send a message to that staff member's persistent chat
+  GET  /api/staff/{name}/chat/history — that staff member's working chat history
   POST /api/chief/chat             — send a message to the chief Concierge
   GET  /api/chief/chat/history     — chief's working chat history
 """
@@ -985,63 +985,63 @@ async def sse_events() -> StreamingResponse:
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
-# ── Roles + persona chat (agent switcher UI, chief Concierge) ────────────
+# ── Staff + persona chat (agent switcher UI, chief Concierge) ────────────
 
-@app.get("/api/roles")
-async def list_roles_route() -> dict:
-    from .. import roles as roles_api
-    names = roles_api.list_roles()
+@app.get("/api/staff")
+async def list_staff_route() -> dict:
+    from .. import staff as staff_api
+    names = staff_api.list_staff()
     out = []
     for name in names:
         try:
-            role = roles_api.load_role(name)
-            out.append({"name": role.name, "description": role.description})
+            member = staff_api.load_staff(name)
+            out.append({"name": member.name, "description": member.description})
         except Exception:
             continue
-    return {"roles": out}
+    return {"staff": out}
 
 
-@app.get("/api/roles/{name}")
-async def get_role_route(name: str) -> dict:
-    from .. import roles as roles_api
+@app.get("/api/staff/{name}")
+async def get_staff_route(name: str) -> dict:
+    from .. import staff as staff_api
     try:
-        role = roles_api.load_role(name)
+        member = staff_api.load_staff(name)
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=404, detail="Staff member not found")
 
     skills = []
-    for skill_name in role.skill_names:
+    for skill_name in member.skill_names:
         skills.append({"name": skill_name})
 
     return {
-        "name": role.name,
-        "description": role.description,
-        "frontmatter": role.frontmatter,
-        "body": role.body,
-        "skills": role.skill_names,
-        "tools": role.tool_names,
-        "model": role.model,
-        "provider": role.provider,
-        "max_iterations": role.max_iterations,
-        "memory_entries": roles_api.role_memory_entries(role),
+        "name": member.name,
+        "description": member.description,
+        "frontmatter": member.frontmatter,
+        "body": member.body,
+        "skills": member.skill_names,
+        "tools": member.tool_names,
+        "model": member.model,
+        "provider": member.provider,
+        "max_iterations": member.max_iterations,
+        "memory_entries": staff_api.staff_memory_entries(member),
     }
 
 
-@app.put("/api/roles/{name}")
-async def update_role_route(name: str, body: dict) -> dict:
-    from .. import roles as roles_api
+@app.put("/api/staff/{name}")
+async def update_staff_route(name: str, body: dict) -> dict:
+    from .. import staff as staff_api
     description = str(body.get("description") or "")
     frontmatter = {k: v for k, v in body.items() if k not in ("name", "description", "body")}
     try:
-        role = roles_api.create_role(name, description, body.get("body") or "", overwrite=True, **frontmatter)
+        member = staff_api.create_staff(name, description, body.get("body") or "", overwrite=True, **frontmatter)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    return {"ok": True, "name": role.name}
+    return {"ok": True, "name": member.name}
 
 
-# ── Role workspace files (agent-generated .md/.html/etc, Obsidian-vault-compatible) ──
-# A role's workspace_path (roles/<name>/workspace/) is exactly what GeneralAgent's file
-# tools write into for that role (see runner wiring in persona_chat.py/subprocess_worker.py)
+# ── Staff workspace files (agent-generated .md/.html/etc, Obsidian-vault-compatible) ──
+# A staff member's workspace_path (staff/<name>/workspace/) is exactly what GeneralAgent's
+# file tools write into for that member (see runner wiring in persona_chat.py/subprocess_worker.py)
 # -- it's a plain folder of files, so it already works as-is if opened directly as an
 # Obsidian vault. These routes just expose it for browsing/preview in the UI.
 
@@ -1049,16 +1049,16 @@ _TEXT_PREVIEW_EXTENSIONS = {".md", ".txt", ".json", ".csv", ".py", ".js", ".ts",
 MAX_PREVIEW_BYTES = 400_000
 
 
-def _role_workspace_dir(name: str) -> Path:
-    from .. import roles as roles_api
+def _staff_workspace_dir(name: str) -> Path:
+    from .. import staff as staff_api
     try:
-        role = roles_api.load_role(name)
+        member = staff_api.load_staff(name)
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail="Role not found")
-    if role.workspace_path is None:
-        raise HTTPException(status_code=404, detail="Role has no workspace")
-    role.workspace_path.mkdir(parents=True, exist_ok=True)
-    return role.workspace_path
+        raise HTTPException(status_code=404, detail="Staff member not found")
+    if member.workspace_path is None:
+        raise HTTPException(status_code=404, detail="Staff member has no workspace")
+    member.workspace_path.mkdir(parents=True, exist_ok=True)
+    return member.workspace_path
 
 
 def _safe_workspace_path(base: Path, rel_path: str) -> Path:
@@ -1107,15 +1107,15 @@ def _build_file_tree(base: Path, current: Path) -> list[dict]:
     return entries
 
 
-@app.get("/api/roles/{name}/files")
-async def role_files_route(name: str) -> dict:
-    base = _role_workspace_dir(name)
-    return {"role": name, "root": str(base), "tree": _build_file_tree(base, base)}
+@app.get("/api/staff/{name}/files")
+async def staff_files_route(name: str) -> dict:
+    base = _staff_workspace_dir(name)
+    return {"staff": name, "root": str(base), "tree": _build_file_tree(base, base)}
 
 
-@app.get("/api/roles/{name}/files/content")
-async def role_file_content_route(name: str, path: str) -> dict:
-    base = _role_workspace_dir(name)
+@app.get("/api/staff/{name}/files/content")
+async def staff_file_content_route(name: str, path: str) -> dict:
+    base = _staff_workspace_dir(name)
     target = _safe_workspace_path(base, path)
     if not target.is_file():
         raise HTTPException(status_code=404, detail="File not found")
@@ -1127,44 +1127,44 @@ async def role_file_content_route(name: str, path: str) -> dict:
     return {"path": path, "kind": kind, "size": size, "content": content, "truncated": False}
 
 
-def _persona_chat_response(role_name: str, message: str) -> dict:
+def _persona_chat_response(staff_name: str, message: str) -> dict:
     from .. import persona_chat
     if not message.strip():
         raise HTTPException(status_code=400, detail="message required")
     try:
-        final = persona_chat.send_message(role_name, message)
+        final = persona_chat.send_message(staff_name, message)
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail="Role not found")
-    return {"role": role_name, "final": final}
+        raise HTTPException(status_code=404, detail="Staff member not found")
+    return {"staff": staff_name, "final": final}
 
 
-def _persona_chat_history(role_name: str) -> dict:
+def _persona_chat_history(staff_name: str) -> dict:
     from .. import persona_chat
-    return {"role": role_name, "messages": persona_chat.load_working_history(role_name)}
+    return {"staff": staff_name, "messages": persona_chat.load_working_history(staff_name)}
 
 
-@app.post("/api/roles/{name}/chat")
-async def role_chat_route(name: str, body: dict) -> dict:
+@app.post("/api/staff/{name}/chat")
+async def staff_chat_route(name: str, body: dict) -> dict:
     return _persona_chat_response(name, str(body.get("message") or ""))
 
 
-@app.get("/api/roles/{name}/chat/history")
-async def role_chat_history_route(name: str) -> dict:
+@app.get("/api/staff/{name}/chat/history")
+async def staff_chat_history_route(name: str) -> dict:
     return _persona_chat_history(name)
 
 
 @app.post("/api/chief/chat")
 async def chief_chat_route(body: dict) -> dict:
     from .. import persona_chat
-    persona_chat.ensure_chief_role()
-    return _persona_chat_response(persona_chat.CHIEF_ROLE_NAME, str(body.get("message") or ""))
+    persona_chat.ensure_chief_staff()
+    return _persona_chat_response(persona_chat.CHIEF_STAFF_NAME, str(body.get("message") or ""))
 
 
 @app.get("/api/chief/chat/history")
 async def chief_chat_history_route() -> dict:
     from .. import persona_chat
-    persona_chat.ensure_chief_role()
-    return _persona_chat_history(persona_chat.CHIEF_ROLE_NAME)
+    persona_chat.ensure_chief_staff()
+    return _persona_chat_history(persona_chat.CHIEF_STAFF_NAME)
 
 
 # ── Dev server launcher ───────────────────────────────────────────────────
