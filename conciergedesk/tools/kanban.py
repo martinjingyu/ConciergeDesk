@@ -117,7 +117,7 @@ def _spawn_worker(task: dict[str, Any], board: str, runtime: dict[str, Any]) -> 
         "system_prompt": "",
         "agent_role": "meeting_moderator" if str(task.get("skill") or "") == "meeting_moderator" else "kanban_worker",
         "extra_tools": task.get("extra_tools") or [],
-        "role_ref": task.get("role_ref"),
+        "staff_ref": task.get("staff_ref"),
         # Auto-advance: worker uses these to push the board forward on completion
         "kanban_board": board,
         "kanban_task_id": task["id"],
@@ -305,7 +305,7 @@ def _create_task(
     model: str | None = None,
     extra_tools: list[str] | None = None,
     auto_compact: bool | None = None,
-    role_ref: str | None = None,
+    staff_ref: str | None = None,
 ) -> dict[str, Any]:
     task = {
         "id": _task_id(),
@@ -322,7 +322,7 @@ def _create_task(
         "model": model,
         "extra_tools": extra_tools or [],
         "auto_compact": True if auto_compact is None else bool(auto_compact),
-        "role_ref": role_ref,
+        "staff_ref": staff_ref,
     }
     data.setdefault("tasks", {})[task["id"]] = task
     _event(data, "task_created", task_id=task["id"], title=title, status=status, parents=task["parents"])
@@ -348,7 +348,7 @@ def _handle_create_task(args: dict, runtime: dict) -> str:
         provider=args.get("provider"),
         model=args.get("model"),
         auto_compact=args.get("auto_compact"),
-        role_ref=args.get("role_ref"),
+        staff_ref=args.get("staff_ref"),
     )
     _save_board(data, board_name)
     return json_result(success=True, board=board_name, task=task, board_path=str(_board_path(board_name)))
@@ -393,7 +393,7 @@ def _handle_create_pipeline(args: dict, runtime: dict) -> str:
             provider=raw.get("provider") or args.get("provider"),
             model=raw.get("model") or args.get("model"),
             auto_compact=raw.get("auto_compact", args.get("auto_compact")),
-            role_ref=raw.get("role_ref") or args.get("default_role_ref"),
+            staff_ref=raw.get("staff_ref") or args.get("default_staff_ref"),
         )
         alias = raw.get("id") or raw.get("alias")
         if alias:
@@ -1254,9 +1254,9 @@ registry.register("kanban_create_task", {
             },
             "provider": {"type": "string", "enum": ["deepseek", "codex", "openai"]},
             "model": {"type": "string"},
-            "role_ref": {
+            "staff_ref": {
                 "type": "string",
-                "description": "Name of a stored role (roles/<name>/) whose identity/memory/workspace/tool allowlist the worker should run as, instead of the generic kanban_worker default.",
+                "description": "Name of a stored staff member (staff/<name>/) whose identity/memory/workspace/tool allowlist the worker should run as, instead of the generic kanban_worker default.",
             },
         },
         "required": ["title", "prompt"],
@@ -1283,7 +1283,7 @@ registry.register("kanban_create_pipeline", {
             },
             "provider": {"type": "string", "enum": ["deepseek", "codex", "openai"]},
             "model": {"type": "string"},
-            "default_role_ref": {"type": "string", "description": "Role applied to tasks that do not specify their own role_ref."},
+            "default_staff_ref": {"type": "string", "description": "Staff member applied to tasks that do not specify their own staff_ref."},
             "tasks": {
                 "type": "array",
                 "items": {
@@ -1306,7 +1306,7 @@ registry.register("kanban_create_pipeline", {
                         },
                         "provider": {"type": "string", "enum": ["deepseek", "codex", "openai"]},
                         "model": {"type": "string"},
-                        "role_ref": {"type": "string", "description": "Role this task's worker should run as, overriding default_role_ref."},
+                        "staff_ref": {"type": "string", "description": "Staff member this task's worker should run as, overriding default_staff_ref."},
                     },
                     "required": ["title", "prompt"],
                 },

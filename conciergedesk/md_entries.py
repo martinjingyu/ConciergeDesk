@@ -1,5 +1,5 @@
 """Shared §-delimited markdown entry list format, used by both the global memory
-tool (tools/memory.py) and per-role memory (roles.py / tools/roles.py)."""
+tool (tools/memory.py) and per-staff-member memory (staff.py / tools/staff.py)."""
 from __future__ import annotations
 
 from pathlib import Path

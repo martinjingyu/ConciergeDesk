@@ -1,8 +1,8 @@
-"""Recall tools for persona_chat.py's persistent per-role conversations.
+"""Recall tools for persona_chat.py's persistent per-staff-member conversations.
 
 Scoped per-turn via runtime["archive_path"] (set through GeneralAgent's extra_runtime,
-same mechanism role_memory_path already uses) rather than a global override -- safe
-regardless of which role's chat is currently running.
+same mechanism staff_memory_path already uses) rather than a global override -- safe
+regardless of which staff member's chat is currently running.
 
 search_conversation_history finds *where* a detail lives (like grep: location + a short
 snippet), read_conversation_at pulls the *full* original content at that location on
