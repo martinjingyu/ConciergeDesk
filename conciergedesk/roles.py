@@ -78,6 +78,12 @@ class RoleDefinition:
         return int(self.frontmatter.get("max_iterations") or 8)
 
 
+staff: dict[str, RoleDefinition] = {}
+"""In-memory cache of every role loaded this process, keyed by name -- the roster of
+active sub-agents. load_role() serves from here when present; create_role() evicts an
+entry after writing so the next load_role() picks up the change from disk."""
+
+
 def _role_dir(name: str) -> Path:
     return roles_root() / name
 
@@ -123,18 +129,22 @@ def list_roles() -> list[str]:
     )
 
 
-def load_role(name: str) -> RoleDefinition:
+def load_role(name: str, *, refresh: bool = False) -> RoleDefinition:
+    if not refresh and name in staff:
+        return staff[name]
     path = _definition_path(name)
     if not path.exists():
         raise FileNotFoundError(f"Role not found: {name} (looked in {path})")
     frontmatter, body = _parse_frontmatter(path.read_text(encoding="utf-8", errors="replace"))
-    return RoleDefinition(
+    role = RoleDefinition(
         name=name,
         frontmatter=frontmatter,
         body=body.strip(),
         memory_path=_memory_path(name),
         workspace_path=_workspace_path(name),
     )
+    staff[name] = role
+    return role
 
 
 def create_role(
