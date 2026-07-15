@@ -181,6 +181,7 @@ def send_message(staff_name: str, text: str) -> str:
         sub_agent=True,
         agent_role="persona_chat",
         extra_runtime={
+            "staff_name": member.name,
             "staff_memory_path": str(member.memory_path),
             "staff_skills": member.skill_names,
             "archive_path": str(_archive_path(staff_name)),

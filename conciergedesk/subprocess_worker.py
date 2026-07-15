@@ -159,6 +159,7 @@ def _run_agent(payload: dict[str, Any], cache_path: Path) -> None:
         model = model or member.model
         provider = provider or member.provider
         workspace_root = member.workspace_path
+        extra_runtime["staff_name"] = member.name
         extra_runtime["staff_memory_path"] = str(member.memory_path)
         extra_runtime["staff_skills"] = member.skill_names
         if member.tool_names is not None:
