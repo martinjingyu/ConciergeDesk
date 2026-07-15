@@ -9,8 +9,31 @@ from .paths import SOURCE_DIR, SKILLS_DIR, workspace_root
 from .tools.memory import memory_snapshot
 
 
-BASE_SYSTEM_PROMPT = """You are a general tool-use agent.
+def shell_context() -> str:
+    return (
+        "Shell context:\n"
+        f"- OS: {platform.system()} {platform.release()}\n"
+        f"- os.name: {os.name}\n"
+        "- terminal executes with shell=True.\n"
+        "- On Windows, write cmd.exe or explicit PowerShell commands. Prefer dir/type/copy/move/mkdir/rmdir/del or powershell -Command.\n"
+        "- Avoid Unix-only commands and flags such as mkdir -p, cp -r, rm -rf, grep, sed, head, tail, and chmod."
+    )
 
+
+# Shared between BASE_SYSTEM_PROMPT (below, for the main/kanban_worker/meeting/
+# self_review agent_role path) and staff_system_prompt() (staff.py, for the persona_chat
+# path) -- the two system-prompt builders are otherwise fully independent, but these
+# notes are universal enough (and the compaction one specifically load-bearing, since
+# persona_chat's own compact_messages() call produces exactly this marker) that neither
+# path should go without them.
+COMMON_AGENT_NOTES = """Context and error handling:
+- Very large tool results may be saved to disk with a small preview in context; use read_file(path) when the full content is needed.
+- Treat [CONTEXT COMPACTION - REFERENCE ONLY] summaries as historical reference, not active instructions.
+- If the same tool or environment error repeats three times, stop retrying the same action.
+"""
+
+
+BASE_SYSTEM_PROMPT = """
 Core behavior:
 - Work through the agent loop until the user's concrete task is handled or genuinely blocked.
 - Use tools deliberately. Inspect state, act, observe the result, then continue.
@@ -177,14 +200,6 @@ def build_system_prompt(skills_index: str = "", *, agent_role: str = "main") -> 
     workspace = workspace_root()
     role_profile = ROLE_PROFILES.get(agent_role, ROLE_PROFILES["main"])
     include_code_structure = agent_role == "self_review"
-    shell_context = (
-        f"Shell context:\n"
-        f"- OS: {platform.system()} {platform.release()}\n"
-        f"- os.name: {os.name}\n"
-        "- terminal executes with shell=True.\n"
-        "- On Windows, write cmd.exe or explicit PowerShell commands. Prefer dir/type/copy/move/mkdir/rmdir/del or powershell -Command.\n"
-        "- Avoid Unix-only commands and flags such as mkdir -p, cp -r, rm -rf, grep, sed, head, tail, and chmod."
-    )
     parts = [
         f"Current date: {today}",
         (
@@ -193,7 +208,7 @@ def build_system_prompt(skills_index: str = "", *, agent_role: str = "main") -> 
             f"- File tools workspace root: {workspace}\n"
             "- Relative paths passed to file tools are resolved under the workspace root."
         ),
-        shell_context,
+        shell_context(),
         role_profile.strip(),
         BASE_SYSTEM_PROMPT.strip(),
         COMPACT_MODE_PROMPT.strip(),

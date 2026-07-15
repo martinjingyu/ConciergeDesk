@@ -22,6 +22,7 @@ import yaml
 
 from .md_entries import read_entries, write_entries
 from .paths import staff_root
+from .prompts import COMMON_AGENT_NOTES, shell_context
 from .tools.skills import _find_skill
 
 VALID_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
@@ -202,6 +203,8 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
         "use it exactly for any 'today'/date-stamping purpose. Do not infer or guess a different "
         "date from prior files, session count, or how many times you've been called; it does not "
         "advance between messages just because this is a new turn or a new lesson.",
+        shell_context(),
+        COMMON_AGENT_NOTES.strip(),
     ]
 
     if member.workspace_path is not None:
