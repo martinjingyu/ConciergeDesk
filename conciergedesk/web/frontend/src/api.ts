@@ -82,4 +82,9 @@ export const api = {
     req<{ staff: string; root: string; tree: FileNode[] }>(`/api/staff/${encodeURIComponent(name)}/files`),
   staffFileContent: (name: string, path: string) =>
     req<FileContent>(`/api/staff/${encodeURIComponent(name)}/files/content?path=${encodeURIComponent(path)}`),
+  openStaffFiles: (name: string, path: string = "") =>
+    req<{ ok: boolean; path: string }>(
+      `/api/staff/${encodeURIComponent(name)}/files/open?path=${encodeURIComponent(path)}`,
+      { method: "POST" }
+    ),
 };

@@ -22,12 +22,16 @@ Endpoints:
   PUT  /api/staff/{name}           — create/update a staff member's definition
   POST /api/staff/{name}/chat      — send a message to that staff member's persistent chat
   GET  /api/staff/{name}/chat/history — that staff member's working chat history
+  GET  /api/staff/{name}/files     — that staff member's workspace file tree
+  GET  /api/staff/{name}/files/content — a file's content for preview
+  POST /api/staff/{name}/files/open — open a workspace path in the OS file explorer
   POST /api/chief/chat             — send a message to the chief Concierge
   GET  /api/chief/chat/history     — chief's working chat history
 """
 from __future__ import annotations
 
 import json
+import os
 import queue
 import shutil
 import threading
@@ -1125,6 +1129,25 @@ async def staff_file_content_route(name: str, path: str) -> dict:
         return {"path": path, "kind": kind, "size": size, "content": None, "truncated": size > MAX_PREVIEW_BYTES}
     content = target.read_text(encoding="utf-8", errors="replace")
     return {"path": path, "kind": kind, "size": size, "content": content, "truncated": False}
+
+
+@app.post("/api/staff/{name}/files/open")
+async def staff_files_open_route(name: str, path: str = "") -> dict:
+    """Open a staff member's workspace (or a subfolder of it) in the OS file explorer.
+    Only meaningful when the server runs on the same machine as the browser -- fine for
+    this app's local personal-tool deployment, not something to expose remotely."""
+    base = _staff_workspace_dir(name)
+    target = _safe_workspace_path(base, path) if path else base
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Path not found")
+    folder = target if target.is_dir() else target.parent
+    try:
+        os.startfile(str(folder))  # type: ignore[attr-defined]  -- Windows-only
+    except AttributeError:
+        raise HTTPException(status_code=501, detail="Opening a file explorer is only supported on Windows")
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to open: {exc}")
+    return {"ok": True, "path": str(folder)}
 
 
 def _persona_chat_response(staff_name: str, message: str) -> dict:

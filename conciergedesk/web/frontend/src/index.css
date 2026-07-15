@@ -337,16 +337,36 @@ body {
 .detail-section p { margin: 4px 0; }
 
 /* ── File browser (used inside the Journal tab) ────────────────────── */
+.file-browser-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 6px;
+}
+
+.file-browser-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.file-browser-toolbar .ghost-btn {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
 .file-browser {
   display: flex;
-  height: 100%;
-  min-height: 260px;
+  flex: 1;
+  min-height: 0;
   gap: 10px;
 }
 
 .file-tree {
   width: 40%;
   min-width: 140px;
+  min-height: 0;
   overflow-y: auto;
   border-right: 1px solid var(--wood);
   padding-right: 8px;
@@ -369,6 +389,7 @@ body {
   flex: 1;
   overflow-y: auto;
   min-width: 0;
+  min-height: 0;
 }
 
 .md-preview { font-size: 0.9rem; line-height: 1.55; }
