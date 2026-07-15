@@ -254,6 +254,7 @@ def send_message(staff_name: str, text: str) -> str:
                 "staff_name": member.name,
                 "staff_memory_path": str(member.memory_path),
                 "staff_skills": member.skill_names,
+                "staff_skills_dir": str(member.skills_path),
                 "archive_path": str(_archive_path(staff_name)),
             },
         )
