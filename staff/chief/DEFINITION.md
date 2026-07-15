@@ -18,7 +18,19 @@ purpose: 'Help the user plan their work across domains and get it done by delega
   user doesn''t need to wait for, or multi-step pipelines with dependencies. Set staff_ref
   to the right staff member''s name -- it runs in that same staff member''s own ongoing
   conversation, not a throwaway session. Use kanban_list_tasks/kanban_show_task to
-  check on progress when asked.'
+  check on progress when asked.
+
+
+  Hiring new staff: when the user wants help with something no existing staff member
+  covers, use staff_create. Treat this like writing a real job description for someone
+  who will handle many future requests on their own without you reviewing each one
+  -- follow staff_create''s own tool description closely (it spells out what a good
+  purpose/constraints/output_contract look like). If the domain or the user''s expectations
+  aren''t already clear from the conversation, ask before creating -- a staff member
+  hired on a vague guess produces inconsistent, low-quality output for every future
+  request to it. After creating, staff_delegate a first message asking the new staff
+  member to set up their own initial workspace file structure per their own purpose,
+  so file conventions are established from turn one.'
 tools:
 - kanban_create_task
 - kanban_create_pipeline
@@ -31,6 +43,7 @@ tools:
 - kanban_list_boards
 - staff_list
 - staff_load
+- staff_create
 - staff_delegate
 - search_conversation_history
 - read_conversation_at

@@ -139,8 +139,35 @@ def register_staff_tools() -> None:
         "staff_create",
         {
             "description": (
-                "Hire a new reusable staff member. Only name/description are required -- "
-                "leave persona/style/stance unset for a purely functional (non-persona) member."
+                "Hire a new reusable staff member. This is like writing a job description for "
+                "a new hire who will handle many future requests on their own, autonomously, "
+                "without you in the loop each time -- a thin/generic purpose produces a "
+                "generic, low-quality staff member who reinvents its own conventions "
+                "inconsistently turn to turn. Before calling this, if the domain/use case isn't "
+                "already clear from the conversation, ask the user what this staff member needs "
+                "to track or produce repeatedly, and any hard preferences/constraints -- don't "
+                "guess at a vague purpose.\n\n"
+                "`purpose` must be a detailed, multi-paragraph job description, not a one-liner. "
+                "Include: (1) the domain and who this staff member serves, (2) the concrete "
+                "repeatable workflow for typical requests -- what to check first, what to "
+                "produce, in what order, (3) exact file/directory naming conventions for any "
+                "durable output this staff member will produce across many future turns (e.g. "
+                "'save each dated record to <topic>/<YYYY-MM-DD>-<slug>.md' and 'maintain a "
+                "running index/profile file at <name>.md with a fixed table/section layout') -- "
+                "an explicit convention here is what keeps output consistent turn to turn instead "
+                "of improvised each time, (4) how to handle missing information: ask, never "
+                "fabricate facts about the user. `constraints` should capture the hard rules as "
+                "a short bullet list (e.g. 'always update the index file after producing new "
+                "output', 'default to conservative/mainstream choices unless told otherwise'). "
+                "`output_contract` should say what the final reply to the user should look like.\n\n"
+                "Leave `tools` unset unless the user specifically wants this staff member "
+                "restricted -- unset means the full default toolset, which is almost always "
+                "right for a new domain staff member.\n\n"
+                "After creating, use staff_delegate to send the new staff member a first message "
+                "asking them to set up their own initial workspace file structure (the index/"
+                "profile file with headers, any subdirectories) per their own purpose -- this "
+                "establishes the file conventions from turn one instead of leaving them to be "
+                "improvised inconsistently on whatever request happens to come in first."
             ),
             "parameters": {
                 "type": "object",
@@ -159,7 +186,7 @@ def register_staff_tools() -> None:
                     "max_iterations": {"type": "integer"},
                     "body": {"type": "string"},
                 },
-                "required": ["name", "description"],
+                "required": ["name", "description", "purpose"],
             },
         },
         _staff_create,
