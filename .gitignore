@@ -6,3 +6,5 @@ __pycache__/
 /conciergedesk/.agentbrowser/
 /sessions/.tool_cache/
 /sessions
+/conciergedesk/web/frontend/node_modules/
+/conciergedesk/web/frontend/dist/
