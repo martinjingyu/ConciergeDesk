@@ -180,6 +180,7 @@ def send_message(staff_name: str, text: str) -> str:
         ui=ConsoleUI(enabled=False),
         sub_agent=True,
         agent_role="persona_chat",
+        workspace_root=member.workspace_path,
         extra_runtime={
             "staff_name": member.name,
             "staff_memory_path": str(member.memory_path),
