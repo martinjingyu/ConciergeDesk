@@ -23,6 +23,8 @@ search_files/read_file): a small default index/context, full detail on demand.
 from __future__ import annotations
 
 import json
+import os
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -57,6 +59,51 @@ def _working_history_path(staff_name: str) -> Path:
 
 def _archive_path(staff_name: str) -> Path:
     return _chat_dir(staff_name) / "archive.jsonl"
+
+
+def _lock_path(staff_name: str) -> Path:
+    return _chat_dir(staff_name) / ".lock"
+
+
+_LOCK_TIMEOUT_SECONDS = 300
+_LOCK_POLL_SECONDS = 0.2
+
+
+class _ChatLock:
+    """Cross-process lock so a staff member processes one turn at a time -- a direct
+    web chat message and a kanban-dispatched staff_ref task can now both call
+    send_message() for the same staff member from different processes, and without
+    this they'd race to read-modify-write the same working_history.json. A lock file
+    older than the timeout is treated as abandoned (crashed holder) and reclaimed
+    rather than deadlocking forever."""
+
+    def __init__(self, staff_name: str):
+        self._path = _lock_path(staff_name)
+        self._fd: int | None = None
+
+    def __enter__(self) -> "_ChatLock":
+        deadline = time.monotonic() + _LOCK_TIMEOUT_SECONDS
+        while True:
+            try:
+                self._fd = os.open(str(self._path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - self._path.stat().st_mtime > _LOCK_TIMEOUT_SECONDS:
+                        self._path.unlink(missing_ok=True)
+                        continue
+                except OSError:
+                    continue
+                if time.monotonic() > deadline:
+                    raise TimeoutError(
+                        f"Timed out waiting for {self._path} -- another turn may be stuck."
+                    )
+                time.sleep(_LOCK_POLL_SECONDS)
+
+    def __exit__(self, *exc: object) -> None:
+        if self._fd is not None:
+            os.close(self._fd)
+        self._path.unlink(missing_ok=True)
 
 
 def load_working_history(staff_name: str) -> list[dict[str, Any]]:
@@ -140,7 +187,7 @@ _CHIEF_TOOLS = [
     "kanban_create_task", "kanban_create_pipeline", "kanban_dispatch",
     "kanban_list_tasks", "kanban_show_task", "kanban_update_task", "kanban_retry_task",
     "kanban_notify_subscribe", "kanban_list_boards",
-    "staff_list", "staff_load",
+    "staff_list", "staff_load", "staff_delegate",
     "search_conversation_history", "read_conversation_at",
 ]
 
@@ -154,12 +201,22 @@ def ensure_chief_staff() -> staff_api.StaffMember:
             description="The chief Concierge -- plans work and dispatches domain agents.",
             purpose=(
                 "Help the user plan their work across domains and get it done by "
-                "delegating to their staff rather than doing it yourself. Use "
+                "delegating to their staff rather than doing it yourself -- never do a "
+                "domain task in this conversation that a staff member should own. Use "
                 "staff_list/staff_load to see which staff members exist and what each is "
-                "for. Use kanban_create_task (or kanban_create_pipeline for multi-step "
-                "work) with staff_ref set to the right staff member's name, then "
-                "kanban_dispatch to actually start it. Use kanban_list_tasks/"
-                "kanban_show_task to check on progress when asked."
+                "for.\n\n"
+                "Two ways to delegate, pick based on whether you need the answer in this "
+                "turn:\n"
+                "- staff_delegate: hand off a request and wait for that staff member's full "
+                "reply, then relay/summarize it back to the user in this same turn. Write "
+                "the prompt argument as a complete, self-contained request exactly as the "
+                "user would say it directly to that staff member. Use this for anything the "
+                "user is waiting on right now.\n"
+                "- kanban_create_task/kanban_create_pipeline + kanban_dispatch: background "
+                "work the user doesn't need to wait for, or multi-step pipelines with "
+                "dependencies. Set staff_ref to the right staff member's name -- it runs in "
+                "that same staff member's own ongoing conversation, not a throwaway session. "
+                "Use kanban_list_tasks/kanban_show_task to check on progress when asked."
             ),
             tools=_CHIEF_TOOLS,
         )
@@ -167,27 +224,28 @@ def ensure_chief_staff() -> staff_api.StaffMember:
 
 def send_message(staff_name: str, text: str) -> str:
     member = staff_api.load_staff(staff_name)
-    working_history = load_working_history(staff_name)
-    working_history = _maybe_compact(member, working_history)
+    with _ChatLock(staff_name):
+        working_history = load_working_history(staff_name)
+        working_history = _maybe_compact(member, working_history)
 
-    registry = _build_staff_registry(member)
-    agent = GeneralAgent(
-        model=member.model,
-        provider=member.provider,
-        max_iterations=member.max_iterations,
-        self_review=False,
-        registry=registry,
-        ui=ConsoleUI(enabled=False),
-        sub_agent=True,
-        agent_role="persona_chat",
-        workspace_root=member.workspace_path,
-        extra_runtime={
-            "staff_name": member.name,
-            "staff_memory_path": str(member.memory_path),
-            "staff_skills": member.skill_names,
-            "archive_path": str(_archive_path(staff_name)),
-        },
-    )
-    result = agent.run(text, history=working_history, system_prompt=staff_api.staff_system_prompt(member))
-    save_working_history(staff_name, result["messages"])
-    return result.get("final") or ""
+        registry = _build_staff_registry(member)
+        agent = GeneralAgent(
+            model=member.model,
+            provider=member.provider,
+            max_iterations=member.max_iterations,
+            self_review=False,
+            registry=registry,
+            ui=ConsoleUI(enabled=False),
+            sub_agent=True,
+            agent_role="persona_chat",
+            workspace_root=member.workspace_path,
+            extra_runtime={
+                "staff_name": member.name,
+                "staff_memory_path": str(member.memory_path),
+                "staff_skills": member.skill_names,
+                "archive_path": str(_archive_path(staff_name)),
+            },
+        )
+        result = agent.run(text, history=working_history, system_prompt=staff_api.staff_system_prompt(member))
+        save_working_history(staff_name, result["messages"])
+        return result.get("final") or ""

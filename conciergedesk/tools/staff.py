@@ -99,6 +99,21 @@ def _staff_memory(args: dict, runtime: dict) -> str:
     return json_result(success=False, error="action must be read, add, replace, or remove")
 
 
+def _staff_delegate(args: dict, runtime: dict) -> str:
+    name = str(args.get("staff_name") or "")
+    prompt = str(args.get("prompt") or "").strip()
+    if not name:
+        return json_result(success=False, error="staff_name is required")
+    if not prompt:
+        return json_result(success=False, error="prompt is required")
+    from .. import persona_chat  # deferred -- persona_chat imports this module
+    try:
+        reply = persona_chat.send_message(name, prompt)
+    except FileNotFoundError:
+        return json_result(success=False, error=f"Staff not found: {name}")
+    return json_result(success=True, staff=name, reply=reply)
+
+
 def register_staff_tools() -> None:
     registry.register(
         "staff_list",
@@ -164,4 +179,28 @@ def register_staff_tools() -> None:
             },
         },
         _staff_memory,
+    )
+    registry.register(
+        "staff_delegate",
+        {
+            "description": (
+                "Hand a request off to a staff member to actually do the work, instead of doing "
+                "it yourself. Write `prompt` as a complete, self-contained request exactly as "
+                "you'd say it directly to that staff member -- they only see this text plus "
+                "their own persistent memory/history, nothing else from this conversation. This "
+                "runs synchronously against that staff member's own ongoing conversation (the "
+                "same one they'd have if the user messaged them directly, not a throwaway "
+                "session) and returns their full reply for you to relay/summarize back to the "
+                "user."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "staff_name": {"type": "string"},
+                    "prompt": {"type": "string"},
+                },
+                "required": ["staff_name", "prompt"],
+            },
+        },
+        _staff_delegate,
     )

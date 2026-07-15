@@ -129,8 +129,38 @@ def _load_extra_tools(extra_tools: list[str]) -> None:
             register_moderator_tools()
 
 
+def _run_staff_task(staff_ref: str, prompt: str, payload: dict[str, Any], cache_path: Path) -> None:
+    """staff_ref (set via kanban_create_task/kanban_create_pipeline's staff_ref field):
+    route the task straight through that staff member's own persistent chat instead of
+    spinning up a disposable blank-history session -- a kanban-dispatched request should
+    land in the exact same ongoing conversation a direct/chief-relayed chat message
+    would. persona_chat.send_message() locks per-staff internally, so this safely
+    serializes against a concurrent direct chat with the same staff member."""
+    from . import persona_chat
+    final = persona_chat.send_message(staff_ref, prompt)
+    cached = {
+        "kind": payload.get("kind") or "tool_subagent",
+        "status": "completed",
+        "started_at": payload.get("started_at"),
+        "completed_at": _now(),
+        "parent_session_id": payload.get("parent_session_id"),
+        "parent_task_id": payload.get("parent_task_id"),
+        "user_prompt": prompt,
+        "auto_compact": bool(payload.get("auto_compact", True)),
+        "final": final,
+        "staff_ref": staff_ref,
+    }
+    _write_cache(cache_path, cached)
+    _auto_advance(payload)
+
+
 def _run_agent(payload: dict[str, Any], cache_path: Path) -> None:
     prompt = str(payload.get("user_prompt") or "")
+    staff_ref = payload.get("staff_ref")
+    if staff_ref:
+        _run_staff_task(str(staff_ref), prompt, payload, cache_path)
+        return
+
     _load_extra_tools(payload.get("extra_tools") or [])
     agent_role = str(payload.get("agent_role") or "tool_subagent")
     auto_compact = bool(payload.get("auto_compact", True))
@@ -140,33 +170,11 @@ def _run_agent(payload: dict[str, Any], cache_path: Path) -> None:
         load_builtin_tools()
         registry = global_registry.without(_TOOL_SUBAGENT_EXCLUDED)
 
-    # staff_ref (set via kanban_create_task/kanban_create_pipeline's staff_ref field):
-    # this worker runs AS that staff member -- same identity/memory/workspace/tool-
-    # allowlist wiring Agent-Meeting's _execute_turn and persona_chat.send_message
-    # already use, ported here rather than redesigned.
-    staff_ref = payload.get("staff_ref")
     system_prompt = str(payload.get("system_prompt") or "") or None
     extra_runtime: dict[str, Any] = {}
     workspace_root = None
     model = payload.get("model")
     provider = payload.get("provider")
-    if staff_ref:
-        from . import staff as staff_api
-        from .tools import load_builtin_tools, registry as global_registry
-        load_builtin_tools()
-        member = staff_api.load_staff(str(staff_ref))
-        system_prompt = staff_api.staff_system_prompt(member)
-        model = model or member.model
-        provider = provider or member.provider
-        workspace_root = member.workspace_path
-        extra_runtime["staff_name"] = member.name
-        extra_runtime["staff_memory_path"] = str(member.memory_path)
-        extra_runtime["staff_skills"] = member.skill_names
-        if member.tool_names is not None:
-            keep = set(member.tool_names)
-            registry = global_registry.without(global_registry.names - keep)
-        else:
-            registry = global_registry.without(_TOOL_SUBAGENT_EXCLUDED)
 
     agent = GeneralAgent(
         model=model,
