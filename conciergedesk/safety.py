@@ -14,7 +14,9 @@ _DESTRUCTIVE_PATTERNS = [
     r"\brmdir\s+/s\b",
     r"\bgit\s+reset\s+--hard\b",
     r"\bgit\s+checkout\s+--\b",
-    r"\bformat\b",
+    r"\bformat\s+[a-zA-Z]:",  # disk-format commands only (format c:, format C:\) --
+    # deliberately narrow so it doesn't false-positive on PowerShell's -Format flag
+    # or Format-Table/Format-List/etc. cmdlets, which are common and harmless.
 ]
 
 
