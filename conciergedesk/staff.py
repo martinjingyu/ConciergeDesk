@@ -48,6 +48,11 @@ class StaffMember:
     directory for this staff member's file/terminal tool use -- callers should pass
     this as GeneralAgent's workspace_root= so their files never land in another staff
     member's or the shared default workspace."""
+    skills_path: Path | None = None
+    """Private per-staff skill store, separate from the shared/global SKILLS_DIR --
+    isolation here is structural (each run only ever gets its own path via runtime),
+    not an audience-string convention, so one staff member can never read or edit
+    another's private skills."""
 
     @property
     def description(self) -> str:
@@ -104,6 +109,10 @@ def _workspace_path(name: str) -> Path:
     return _staff_dir(name) / "workspace"
 
 
+def _skills_path(name: str) -> Path:
+    return _staff_dir(name) / "skills"
+
+
 def _parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     if not text.startswith("---"):
         return {}, text
@@ -146,6 +155,7 @@ def load_staff(name: str, *, refresh: bool = False) -> StaffMember:
         body=body.strip(),
         memory_path=_memory_path(name),
         workspace_path=_workspace_path(name),
+        skills_path=_skills_path(name),
     )
     staff[name] = member
     return member
@@ -243,6 +253,23 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
         if lines:
             parts.append(
                 "Assigned skills (use skill_view to read full details):\n" + "\n".join(lines)
+            )
+
+    if member.skills_path is not None and member.skills_path.exists():
+        lines = []
+        for skill_md in sorted(member.skills_path.glob("*/SKILL.md")):
+            try:
+                frontmatter, _ = _parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                continue
+            skill_name = str(frontmatter.get("name") or skill_md.parent.name)
+            desc = str(frontmatter.get("description") or "").strip()
+            lines.append(f"- {skill_name}" + (f" — {desc}" if desc else ""))
+        if lines:
+            parts.append(
+                "Your own private skills -- yours only, no other staff member can see or edit "
+                "these (use staff_skill_view to read the full procedure, staff_skill_save to add "
+                "or update one when you find a reusable pattern worth keeping):\n" + "\n".join(lines)
             )
 
     if include_memory:
