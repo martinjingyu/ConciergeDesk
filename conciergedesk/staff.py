@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -195,7 +196,22 @@ def append_staff_memory(member: StaffMember, content: str) -> None:
 
 
 def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str:
-    parts: list[str] = [f"You are {member.name}."]
+    parts: list[str] = [
+        f"You are {member.name}.",
+        f"Today's date is {date.today().isoformat()}. This is the authoritative current date -- "
+        "use it exactly for any 'today'/date-stamping purpose. Do not infer or guess a different "
+        "date from prior files, session count, or how many times you've been called; it does not "
+        "advance between messages just because this is a new turn or a new lesson.",
+    ]
+
+    if member.workspace_path is not None:
+        parts.append(
+            "Your file tools (write_file, read_file, list_files, search_files, etc.) are "
+            "already sandboxed to your own private workspace directory -- it IS the root. "
+            "Use paths relative to that root directly (e.g. 'notes/today.md'), never prefix "
+            "paths with 'workspace/' or your own name -- doing so creates a nested "
+            "workspace/workspace/ folder instead of writing where you intended."
+        )
 
     for key, label in _PROMPT_FIELDS:
         value = member.frontmatter.get(key)
