@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
-import { api, type RoleDetail } from "./api";
+import { api, type StaffDetail } from "./api";
 import FileBrowser from "./FileBrowser";
 import QuestBoard from "./QuestBoard";
 import { avatarFor } from "./VillageMap";
 
 type Tab = "stats" | "abilities" | "journal" | "quests";
 
-export default function CharacterSheet({ roleName, isChief }: { roleName: string; isChief: boolean }) {
-  const [detail, setDetail] = useState<RoleDetail | null>(null);
+export default function CharacterSheet({ staffName, isChief }: { staffName: string; isChief: boolean }) {
+  const [detail, setDetail] = useState<StaffDetail | null>(null);
   const [tab, setTab] = useState<Tab>("stats");
 
   useEffect(() => {
     setDetail(null);
     setTab("stats");
-    api.getRole(roleName).then(setDetail).catch(() => setDetail(null));
-  }, [roleName]);
+    api.getStaff(staffName).then(setDetail).catch(() => setDetail(null));
+  }, [staffName]);
 
   if (!detail) {
     return (
@@ -30,9 +30,9 @@ export default function CharacterSheet({ roleName, isChief }: { roleName: string
   return (
     <div className="panel sheet-col">
       <div className="sheet-header">
-        <span className="dialogue-portrait">{isChief ? "🎩" : avatarFor(roleName)}</span>
+        <span className="dialogue-portrait">{isChief ? "🎩" : avatarFor(staffName)}</span>
         <div>
-          <h2>{isChief ? "Chief Concierge" : roleName}</h2>
+          <h2>{isChief ? "Chief Concierge" : staffName}</h2>
           <p>{detail.description || "—"}</p>
         </div>
       </div>
@@ -114,7 +114,7 @@ export default function CharacterSheet({ roleName, isChief }: { roleName: string
             <hr className="journal-divider" />
             <h3>Pages &amp; notes</h3>
             <div style={{ height: 320, marginTop: 8 }}>
-              <FileBrowser roleName={roleName} />
+              <FileBrowser staffName={staffName} />
             </div>
           </>
         )}

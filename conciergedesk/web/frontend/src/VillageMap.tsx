@@ -1,4 +1,4 @@
-import type { RoleSummary } from "./api";
+import type { StaffSummary } from "./api";
 
 const AVATARS = ["🦊", "🐻", "🐰", "🦉", "🐿️", "🦔", "🐢", "🐨"];
 export function avatarFor(name: string): string {
@@ -8,13 +8,13 @@ export function avatarFor(name: string): string {
 }
 
 interface Props {
-  roles: RoleSummary[];
+  staff: StaffSummary[];
   selected: string | null; // null => chief
   onSelect: (name: string | null) => void;
-  onNewRole: () => void;
+  onNewStaff: () => void;
 }
 
-export default function VillageMap({ roles, selected, onSelect, onNewRole }: Props) {
+export default function VillageMap({ staff, selected, onSelect, onNewStaff }: Props) {
   return (
     <div className="village-map">
       <span className="village-title">🏡 ConciergeDesk</span>
@@ -24,7 +24,7 @@ export default function VillageMap({ roles, selected, onSelect, onNewRole }: Pro
         <span className="tile-label">Town Hall</span>
       </button>
 
-      {roles.map((r) => (
+      {staff.map((r) => (
         <button
           key={r.name}
           className={`tile-btn ${selected === r.name ? "active" : ""}`}
@@ -36,7 +36,7 @@ export default function VillageMap({ roles, selected, onSelect, onNewRole }: Pro
         </button>
       ))}
 
-      <button className="tile-btn new-tile" onClick={onNewRole}>
+      <button className="tile-btn new-tile" onClick={onNewStaff}>
         <span className="tile-icon">➕</span>
         <span className="tile-label">Recruit</span>
       </button>

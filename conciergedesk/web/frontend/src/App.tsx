@@ -1,27 +1,27 @@
 import { useEffect, useState } from "react";
-import { api, type RoleSummary } from "./api";
+import { api, type StaffSummary } from "./api";
 import VillageMap, { avatarFor } from "./VillageMap";
 import DialogueBox from "./DialogueBox";
 import CharacterSheet from "./CharacterSheet";
-import NewRoleModal from "./NewRoleModal";
+import NewStaffModal from "./NewStaffModal";
 
 export default function App() {
-  const [roles, setRoles] = useState<RoleSummary[]>([]);
+  const [staff, setStaff] = useState<StaffSummary[]>([]);
   const [selected, setSelected] = useState<string | null>(null); // null => chief
-  const [showNewRole, setShowNewRole] = useState(false);
+  const [showNewStaff, setShowNewStaff] = useState(false);
 
-  function refreshRoles() {
-    api.listRoles().then((r) => setRoles(r.roles.filter((x) => x.name !== "chief")));
+  function refreshStaff() {
+    api.listStaff().then((r) => setStaff(r.staff.filter((x) => x.name !== "chief")));
   }
-  useEffect(refreshRoles, []);
+  useEffect(refreshStaff, []);
 
   const isChief = selected === null;
-  const currentDescription = roles.find((r) => r.name === selected)?.description;
-  const activeRoleName = isChief ? "chief" : selected!;
+  const currentDescription = staff.find((r) => r.name === selected)?.description;
+  const activeStaffName = isChief ? "chief" : selected!;
 
   return (
     <div className="app-shell">
-      <VillageMap roles={roles} selected={selected} onSelect={setSelected} onNewRole={() => setShowNewRole(true)} />
+      <VillageMap staff={staff} selected={selected} onSelect={setSelected} onNewStaff={() => setShowNewStaff(true)} />
 
       <div className="stage">
         {isChief ? (
@@ -39,19 +39,19 @@ export default function App() {
             subtitle={currentDescription}
             avatar={avatarFor(selected!)}
             reloadKey={selected!}
-            loadHistory={() => api.roleChatHistory(selected!)}
-            send={(msg) => api.sendRoleChat(selected!, msg)}
+            loadHistory={() => api.staffChatHistory(selected!)}
+            send={(msg) => api.sendStaffChat(selected!, msg)}
           />
         )}
-        <CharacterSheet roleName={activeRoleName} isChief={isChief} key={activeRoleName} />
+        <CharacterSheet staffName={activeStaffName} isChief={isChief} key={activeStaffName} />
       </div>
 
-      {showNewRole && (
-        <NewRoleModal
-          onClose={() => setShowNewRole(false)}
+      {showNewStaff && (
+        <NewStaffModal
+          onClose={() => setShowNewStaff(false)}
           onCreated={(name) => {
-            setShowNewRole(false);
-            refreshRoles();
+            setShowNewStaff(false);
+            refreshStaff();
             setSelected(name);
           }}
         />

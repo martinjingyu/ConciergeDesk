@@ -6,7 +6,7 @@ interface Quest {
   id: string;
   title: string;
   status: string;
-  role_ref?: string | null;
+  staff_ref?: string | null;
 }
 
 export default function QuestBoard() {
@@ -30,7 +30,7 @@ export default function QuestBoard() {
               id: String(t.id),
               title: String(t.title || t.id),
               status: String(t.status || "?"),
-              role_ref: (t.role_ref as string | null) ?? null,
+              staff_ref: (t.staff_ref as string | null) ?? null,
             });
           }
         });
@@ -50,7 +50,7 @@ export default function QuestBoard() {
       {quests.map((q) => (
         <div className="quest-card" key={`${q.board}/${q.id}`}>
           <div className="quest-title">{q.title}</div>
-          <div className="quest-meta">{q.role_ref ? `assigned: ${q.role_ref}` : "unassigned"}</div>
+          <div className="quest-meta">{q.staff_ref ? `assigned: ${q.staff_ref}` : "unassigned"}</div>
           <div className="quest-meta">board: {q.board}</div>
           <span className={`quest-status ${q.status}`}>{q.status}</span>
         </div>
