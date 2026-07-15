@@ -13,14 +13,60 @@ _SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv"}
 _MAX_SNIPPET_CHARS = 500
 _SEARCH_REPEAT_STATE: dict[str, tuple[tuple[object, ...], int]] = {}
 
+CHIEF_STAFF_NAME = "chief"
+"""Duplicated from persona_chat.CHIEF_STAFF_NAME (not imported directly -- persona_chat
+imports this tools package, so importing back would cycle)."""
 
-def _resolve_readable_path(raw_path: str | None) -> Path:
+
+def _check_staff_read_allowed(path: Path, runtime: dict) -> None:
+    """Block a staff member from reading another staff member's workspace.
+
+    write_file/append_file/list_files are already sandboxed per-staff via the
+    thread-local workspace_root() override, so escaping is a hard error there. Reads
+    are deliberately more permissive (agents legitimately read files outside their own
+    workspace -- shared reports, other projects, etc.), so this only blocks the one
+    path that matters: reading into staff/<other-name>/ when the caller is a staff
+    member other than that one. Runs with no staff identity (main agent) and the chief
+    are unrestricted -- the chief's whole job is overseeing every staff member.
+    """
+    caller = runtime.get("staff_name")
+    if not caller or caller == CHIEF_STAFF_NAME:
+        return
+    from ..paths import staff_root
+    root = staff_root()
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
+        return
+    if not rel.parts:
+        return
+    target = rel.parts[0]
+    if target != caller:
+        raise ValueError(
+            f"Staff member '{caller}' cannot read another staff member's workspace ('{target}')."
+        )
+
+
+def _staff_read_denied(path: Path, runtime: dict) -> bool:
+    """Non-raising form of _check_staff_read_allowed, for filtering search results --
+    a broad root (e.g. the project root) can recurse into staff/<other-name>/ even when
+    the root itself passed the check, so each matched file needs its own check too."""
+    try:
+        _check_staff_read_allowed(path, runtime)
+        return False
+    except ValueError:
+        return True
+
+
+def _resolve_readable_path(raw_path: str | None, runtime: dict | None = None) -> Path:
     if not raw_path:
         raise ValueError("path is required")
     try:
-        return resolve_workspace_path(raw_path)
+        path = resolve_workspace_path(raw_path)
     except ValueError:
-        return Path(raw_path).expanduser().resolve()
+        path = Path(raw_path).expanduser().resolve()
+    _check_staff_read_allowed(path, runtime or {})
+    return path
 
 
 def _extract_docx_text(path: Path) -> str:
@@ -65,7 +111,7 @@ def _read_file(args: dict, runtime: dict) -> str:
     raw_path = args.get("path")
     max_chars = int(args.get("max_chars") or 20000)
     offset = max(0, int(args.get("offset") or 0))
-    path = _resolve_readable_path(raw_path)
+    path = _resolve_readable_path(raw_path, runtime)
     if not path.is_file():
         return json_result(success=False, error=f"File not found: {path}")
     suffix = path.suffix.lower()
@@ -212,7 +258,7 @@ def _search_files(args: dict, runtime: dict) -> str:
     output_mode = str(args.get("output_mode") or "content")
     file_glob = args.get("file_glob")
     file_glob = str(file_glob) if file_glob else None
-    root = _resolve_readable_path(args.get("path") or ".")
+    root = _resolve_readable_path(args.get("path") or ".", runtime)
     limit = _coerce_int(args.get("limit", args.get("max_results")), 50, 1, 500)
     offset = _coerce_int(args.get("offset"), 0, 0)
     context = _coerce_int(args.get("context"), 0, 0, 20)
@@ -233,6 +279,8 @@ def _search_files(args: dict, runtime: dict) -> str:
             if time.monotonic() > deadline:
                 timed_out = True
                 break
+            if _staff_read_denied(path, runtime):
+                continue
             if fnmatch.fnmatch(path.name, query) or fnmatch.fnmatch(str(path), query) or query.lower() in path.name.lower():
                 files.append(path)
         files.sort(key=lambda p: p.stat().st_mtime if p.exists() else 0, reverse=True)
@@ -255,6 +303,8 @@ def _search_files(args: dict, runtime: dict) -> str:
         if time.monotonic() > deadline:
             timed_out = True
             break
+        if _staff_read_denied(path, runtime):
+            continue
         try:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
             char_offset = 0
@@ -460,7 +510,7 @@ registry.register(
 
 
 def _read_pdf(args: dict, runtime: dict) -> str:
-    path = _resolve_readable_path(args.get("path"))
+    path = _resolve_readable_path(args.get("path"), runtime)
     max_chars = int(args.get("max_chars") or 50000)
     if not path.is_file():
         return json_result(success=False, error=f"File not found: {path}")
