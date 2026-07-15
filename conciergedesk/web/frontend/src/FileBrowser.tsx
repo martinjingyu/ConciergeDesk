@@ -80,21 +80,29 @@ export default function FileBrowser({ staffName }: { staffName: string }) {
     api.staffFiles(staffName).then((r) => setTree(r.tree)).catch(() => setTree([]));
   }, [staffName]);
 
-  if (tree === null) return <div className="empty-state">Loading…</div>;
-  if (tree.length === 0) {
-    return <div className="empty-state">No files yet — anything this agent writes lands here (Obsidian-vault-compatible).</div>;
-  }
-
   return (
-    <div className="file-browser">
-      <div className="file-tree">
-        {tree.map((n) => (
-          <TreeNode key={n.path} node={n} depth={0} selectedPath={selected} onSelect={setSelected} />
-        ))}
+    <div className="file-browser-wrap">
+      <div className="file-browser-toolbar">
+        <button className="ghost-btn" onClick={() => api.openStaffFiles(staffName).catch(() => {})}>
+          📂 Open in Explorer
+        </button>
       </div>
-      <div className="file-content">
-        {selected ? <FilePreview staffName={staffName} path={selected} /> : <div className="empty-state">Select a file</div>}
-      </div>
+      {tree === null ? (
+        <div className="empty-state">Loading…</div>
+      ) : tree.length === 0 ? (
+        <div className="empty-state">No files yet — anything this agent writes lands here (Obsidian-vault-compatible).</div>
+      ) : (
+        <div className="file-browser">
+          <div className="file-tree">
+            {tree.map((n) => (
+              <TreeNode key={n.path} node={n} depth={0} selectedPath={selected} onSelect={setSelected} />
+            ))}
+          </div>
+          <div className="file-content">
+            {selected ? <FilePreview staffName={staffName} path={selected} /> : <div className="empty-state">Select a file</div>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
