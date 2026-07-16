@@ -147,16 +147,60 @@ def archive_messages(staff_name: str, messages: list[dict[str, Any]]) -> None:
 def _build_staff_registry(member: staff_api.StaffMember):
     load_builtin_tools()
     register_persona_chat_tools()
-    from .tools.staff import register_staff_tools
+    from .tools.staff import CHIEF_ONLY_TOOLS, register_staff_tools
     register_staff_tools()  # staff_list/staff_load -- harmless to register globally, gated by each member's own tool_names allowlist below
     allowed = member.tool_names
     if allowed is None:
-        return global_registry.without(set())
+        # "Unrestricted" means the full default toolset, not literally everything --
+        # CHIEF_ONLY_TOOLS (reading another staff member's private memory/workspace)
+        # is deliberately excluded here so it stays chief-exclusive by construction,
+        # not by every other staff member happening to not ask for it.
+        return global_registry.without(CHIEF_ONLY_TOOLS)
     keep = set(allowed) | {"search_conversation_history", "read_conversation_at"}
     return global_registry.without(global_registry.names - keep)
 
 
-def _memory_update_control_message() -> dict[str, str]:
+def _cross_staff_memory_snapshot() -> str:
+    """All OTHER staff members' memory entries, gathered for chief's own compaction-time
+    profile synthesis -- chief is the one place that's supposed to have a holistic view
+    of the user across domains, mirroring a real chief-of-staff who's briefed on
+    everything rather than each domain staying siloed in its own memory.md."""
+    sections: list[str] = []
+    for name in staff_api.list_staff():
+        if name == CHIEF_STAFF_NAME:
+            continue
+        try:
+            other = staff_api.load_staff(name)
+            entries = staff_api.staff_memory_entries(other)
+        except Exception:
+            continue
+        if not entries:
+            continue
+        lines = "\n".join(f"- {e}" for e in entries)
+        sections.append(f"## {name}\n{lines}")
+    return "\n\n".join(sections)
+
+
+def _memory_update_control_message(profile_context: str | None = None) -> dict[str, str]:
+    profile_section = ""
+    if profile_context is not None:
+        current_profile, cross_staff = profile_context
+        profile_section = (
+            "\n\nYou are the chief -- you're also the one place with a holistic view of "
+            "the user across every domain, so this pass also synthesizes user_profile.md: "
+            "a running picture of who the user is (career stage, appearance/style "
+            "preferences, academics, anything durable and cross-cutting), built from your "
+            "own conversation with them PLUS what every other staff member's memory "
+            "already knows.\n\n"
+            f"Current user_profile.md (may be empty if this is the first pass):\n{current_profile or '(empty)'}\n\n"
+            f"What other staff members currently have in their own memory:\n{cross_staff or '(nothing yet)'}\n\n"
+            "Produce the COMPLETE new user_profile.md content (not a diff) -- merge in "
+            "anything new from this conversation or from other staff's memory, keep "
+            "what's still accurate, drop anything superseded. Organize it into clear "
+            "sections (e.g. ## Career, ## Appearance & Style, ## Academics) rather than a "
+            "flat list. If truly nothing should change from the current version, return "
+            "it unchanged rather than omitting the field."
+        )
     content = (
         '<runtime_control mode="memory_update">\n'
         "The conversation above is about to be compacted -- this is your one chance to decide "
@@ -169,7 +213,8 @@ def _memory_update_control_message() -> dict[str, str]:
         "remembering -- but re-derive the final set yourself from the whole transcript rather "
         "than replaying those calls literally: merge near-duplicates, drop anything a later "
         "message superseded or corrected, and phrase each entry as a clean standalone fact (not "
-        "a fragment that only makes sense next to the message that prompted it).\n"
+        "a fragment that only makes sense next to the message that prompted it)."
+        f"{profile_section}\n"
         "\n"
         "Rules:\n"
         "- Do not answer the user's original task. Do not execute the task.\n"
@@ -188,7 +233,9 @@ def _memory_update_control_message() -> dict[str, str]:
         '{"action": "add", "content": "..."} | '
         '{"action": "replace", "old_text": "...", "content": "..."} | '
         '{"action": "remove", "old_text": "..."}'
-        '], "description_update": "..." (or null)}\n'
+        '], "description_update": "..." (or null)'
+        + (', "profile_markdown": "..." (the complete new user_profile.md content)' if profile_context is not None else "")
+        + "}\n"
         "</runtime_control>"
     )
     return {"role": "user", "content": content}
@@ -221,14 +268,25 @@ def _apply_memory_update(member: staff_api.StaffMember, response: Any) -> None:
     if isinstance(description_update, str) and description_update.strip():
         staff_api.update_staff_description(member, description_update)
 
+    profile_markdown = parsed.get("profile_markdown")
+    if isinstance(profile_markdown, str) and profile_markdown.strip() and member.workspace_path is not None:
+        member.workspace_path.mkdir(parents=True, exist_ok=True)
+        (member.workspace_path / "user_profile.md").write_text(profile_markdown.strip() + "\n", encoding="utf-8")
+
 
 def _run_memory_update(
     member: staff_api.StaffMember, messages: list[dict[str, Any]], system_prompt: str, registry, llm: LLMClient
 ) -> None:
+    profile_context = None
+    if member.name == CHIEF_STAFF_NAME and member.workspace_path is not None:
+        profile_path = member.workspace_path / "user_profile.md"
+        current_profile = profile_path.read_text(encoding="utf-8", errors="replace") if profile_path.exists() else ""
+        profile_context = (current_profile, _cross_staff_memory_snapshot())
+
     api_messages = (
         [{"role": "system", "content": system_prompt}]
         + messages
-        + [_memory_update_control_message()]
+        + [_memory_update_control_message(profile_context)]
     )
     try:
         response = llm.chat(api_messages, registry.definitions())
@@ -284,7 +342,8 @@ _CHIEF_TOOLS = [
     "kanban_create_task", "kanban_create_pipeline", "kanban_dispatch",
     "kanban_list_tasks", "kanban_show_task", "kanban_update_task", "kanban_retry_task",
     "kanban_notify_subscribe", "kanban_list_boards",
-    "staff_list", "staff_load", "staff_create", "staff_delegate",
+    "staff_list", "staff_load", "staff_create",
+    "staff_peek_memory", "staff_peek_files",
     "staff_skill_list", "staff_skill_view", "staff_skill_save", "staff_memory",
     "search_conversation_history", "read_conversation_at", "respond_to_user",
 ]
@@ -303,18 +362,19 @@ def ensure_chief_staff() -> staff_api.StaffMember:
                 "domain task in this conversation that a staff member should own. Use "
                 "staff_list/staff_load to see which staff members exist and what each is "
                 "for.\n\n"
-                "Two ways to delegate, pick based on whether you need the answer in this "
-                "turn:\n"
-                "- staff_delegate: hand off a request and wait for that staff member's full "
-                "reply, then relay/summarize it back to the user in this same turn. Write "
-                "the prompt argument as a complete, self-contained request exactly as the "
-                "user would say it directly to that staff member. Use this for anything the "
-                "user is waiting on right now.\n"
-                "- kanban_create_task/kanban_create_pipeline + kanban_dispatch: background "
-                "work the user doesn't need to wait for, or multi-step pipelines with "
-                "dependencies. Set staff_ref to the right staff member's name -- it runs in "
-                "that same staff member's own ongoing conversation, not a throwaway session. "
-                "Use kanban_list_tasks/kanban_show_task to check on progress when asked.\n\n"
+                "There is no synchronous hand-off tool, and no scenario should make you "
+                "wait on a staff member mid-turn:\n"
+                "- Need information a staff member already has stored (their profile, notes, "
+                "a fact from their memory)? Use staff_peek_memory/staff_peek_files -- instant, "
+                "no LLM call, reads their private memory/workspace directly. This is almost "
+                "always what you want when the user asks you something that lives in another "
+                "staff member's domain.\n"
+                "- Need actual work done (research, writing, anything requiring that staff "
+                "member's own judgment or tool use)? kanban_create_task/kanban_create_pipeline "
+                "+ kanban_dispatch, with staff_ref set to the right staff member's name -- it "
+                "runs in that same staff member's own ongoing conversation, not a throwaway "
+                "session. Then respond_to_user and end your turn -- see the "
+                "kanban-background-dispatch skill for exactly how (subscribe, don't poll).\n\n"
                 "Hiring new staff: when the user wants help with something no existing staff "
                 "member covers, use staff_create. Treat this like writing a real job "
                 "description for someone who will handle many future requests on their own "
@@ -323,9 +383,10 @@ def ensure_chief_staff() -> staff_api.StaffMember:
                 "like). If the domain or the user's expectations aren't already clear from the "
                 "conversation, ask before creating -- a staff member hired on a vague guess "
                 "produces inconsistent, low-quality output for every future request to it. "
-                "After creating, staff_delegate a first message asking the new staff member to "
-                "set up their own initial workspace file structure per their own purpose, so "
-                "file conventions are established from turn one."
+                "After creating, kanban_create_task (staff_ref set to the new name) + "
+                "kanban_dispatch a first task asking the new staff member to set up their own "
+                "initial workspace file structure per their own purpose, so file conventions "
+                "are established from turn one."
             ),
             tools=_CHIEF_TOOLS,
         )
