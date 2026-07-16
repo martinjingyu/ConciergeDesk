@@ -30,8 +30,8 @@ kanban_show_task or kanban_list_tasks again immediately afterward will just show
   within the same turn. If you find yourself about to call one of these a second time
   in a row without new information, stop -- subscribe and respond_to_user instead.
 - Do not tell the user "let me check on that" and then immediately poll -- that
-  defeats the point of background dispatch; the whole reason to use kanban instead of
-  staff_delegate was so the user DIDN'T have to wait.
+  defeats the entire point of background dispatch: the user should never have to wait
+  on you waiting on a staff member.
 
 ## Multiple tasks in flight
 

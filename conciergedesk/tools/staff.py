@@ -24,6 +24,14 @@ from .registry import json_result, registry
 
 _SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
+CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files"}
+"""Registered globally (register_staff_tools() runs for every staff member so
+staff_list/staff_memory/staff_skill_* are available to all), but reading another
+staff member's private memory/workspace should not be something every staff member
+can do to every other one -- persona_chat._build_staff_registry() excludes this set
+from any staff whose tool_names is unset (the 'full default toolset' case), so only
+the chief (which explicitly allowlists these) actually gets them."""
+
 
 def _parse_skill_frontmatter(text: str) -> tuple[dict, str]:
     if not text.startswith("---"):
@@ -155,19 +163,50 @@ def _staff_skill_save(args: dict, runtime: dict) -> str:
     return json_result(success=True, message=f"Private skill '{name}' saved", path=str(skill_dir / "SKILL.md"))
 
 
-def _staff_delegate(args: dict, runtime: dict) -> str:
+_PEEK_MAX_CHARS = 20_000
+
+
+def _staff_peek_memory(args: dict, runtime: dict) -> str:
     name = str(args.get("staff_name") or "")
-    prompt = str(args.get("prompt") or "").strip()
-    if not name:
-        return json_result(success=False, error="staff_name is required")
-    if not prompt:
-        return json_result(success=False, error="prompt is required")
-    from .. import persona_chat  # deferred -- persona_chat imports this module
     try:
-        reply = persona_chat.send_message(name, prompt)
+        target = staff_api.load_staff(name)
     except FileNotFoundError:
         return json_result(success=False, error=f"Staff not found: {name}")
-    return json_result(success=True, staff=name, reply=reply)
+    return json_result(success=True, staff=name, entries=staff_api.staff_memory_entries(target))
+
+
+def _staff_peek_files(args: dict, runtime: dict) -> str:
+    name = str(args.get("staff_name") or "")
+    try:
+        target = staff_api.load_staff(name)
+    except FileNotFoundError:
+        return json_result(success=False, error=f"Staff not found: {name}")
+    base = target.workspace_path
+    if base is None or not base.exists():
+        return json_result(success=True, staff=name, files=[])
+
+    raw_path = str(args.get("path") or "").strip()
+    if not raw_path:
+        files = sorted(
+            str(p.relative_to(base)).replace("\\", "/")
+            for p in base.rglob("*")
+            if p.is_file() and not any(part.startswith(".") for part in p.relative_to(base).parts)
+        )
+        return json_result(success=True, staff=name, files=files)
+
+    rel = Path(raw_path)
+    if rel.is_absolute() or ".." in rel.parts:
+        return json_result(success=False, error="path must be relative and cannot contain ..")
+    target_path = (base / rel).resolve()
+    if base.resolve() not in target_path.parents:
+        return json_result(success=False, error="path escapes workspace")
+    if not target_path.is_file():
+        return json_result(success=False, error=f"File not found: {raw_path}")
+    content = target_path.read_text(encoding="utf-8", errors="replace")
+    truncated = len(content) > _PEEK_MAX_CHARS
+    if truncated:
+        content = content[:_PEEK_MAX_CHARS] + "\n\n[truncated]"
+    return json_result(success=True, staff=name, path=raw_path, content=content, truncated=truncated)
 
 
 def register_staff_tools() -> None:
@@ -219,11 +258,12 @@ def register_staff_tools() -> None:
                 "Leave `tools` unset unless the user specifically wants this staff member "
                 "restricted -- unset means the full default toolset, which is almost always "
                 "right for a new domain staff member.\n\n"
-                "After creating, use staff_delegate to send the new staff member a first message "
-                "asking them to set up their own initial workspace file structure (the index/"
-                "profile file with headers, any subdirectories) per their own purpose -- this "
-                "establishes the file conventions from turn one instead of leaving them to be "
-                "improvised inconsistently on whatever request happens to come in first."
+                "After creating, kanban_create_task (staff_ref set to the new name) + "
+                "kanban_dispatch a first task asking them to set up their own initial workspace "
+                "file structure (the index/profile file with headers, any subdirectories) per "
+                "their own purpose -- this establishes the file conventions from turn one instead "
+                "of leaving them to be improvised inconsistently on whatever request happens to "
+                "come in first."
             ),
             "parameters": {
                 "type": "object",
@@ -321,26 +361,39 @@ def register_staff_tools() -> None:
         _staff_skill_save,
     )
     registry.register(
-        "staff_delegate",
+        "staff_peek_memory",
         {
             "description": (
-                "Hand a request off to a staff member to actually do the work, instead of doing "
-                "it yourself. Write `prompt` as a complete, self-contained request exactly as "
-                "you'd say it directly to that staff member -- they only see this text plus "
-                "their own persistent memory/history, nothing else from this conversation. This "
-                "runs synchronously against that staff member's own ongoing conversation (the "
-                "same one they'd have if the user messaged them directly, not a throwaway "
-                "session) and returns their full reply for you to relay/summarize back to the "
-                "user."
+                "Read another staff member's persistent memory entries directly -- no LLM call, "
+                "instant, does not wait on them. Use this instead of asking them and waiting "
+                "whenever what you need is information they already have stored, not a judgment "
+                "call only they can make."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {"staff_name": {"type": "string"}},
+                "required": ["staff_name"],
+            },
+        },
+        _staff_peek_memory,
+    )
+    registry.register(
+        "staff_peek_files",
+        {
+            "description": (
+                "Browse or read another staff member's workspace files directly -- no LLM call, "
+                "instant. Omit `path` to list every file in their workspace; set `path` to read "
+                "one file's content. Use this to look something up (their profile/index/notes "
+                "files) instead of asking them and waiting."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "staff_name": {"type": "string"},
-                    "prompt": {"type": "string"},
+                    "path": {"type": "string", "description": "Relative file path; omit to list all files instead."},
                 },
-                "required": ["staff_name", "prompt"],
+                "required": ["staff_name"],
             },
         },
-        _staff_delegate,
+        _staff_peek_files,
     )
