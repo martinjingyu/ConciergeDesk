@@ -5,13 +5,12 @@ autonomously decide to pull an existing staff member into a meeting or hire a ne
 today's deterministic orchestrators (e.g. Agent-Meeting's parallel_qa) only need the
 plain Python API in conciergedesk/staff.py and don't need to register these.
 
-staff_memory is scoped per-run via runtime["staff_memory_path"] (set through
-GeneralAgent's extra_runtime constructor param) rather than a global override -- safe
-across concurrent participant threads, each with their own runtime dict. staff_skill_*
-follows the same pattern via runtime["staff_skills_dir"] -- each staff member only
-ever gets its own private skills directory threaded in, never another's, so isolation
-is structural rather than an audience-string convention like the global skill_manage
-tool uses.
+staff_memory does not write anywhere itself -- see _staff_memory's docstring below for
+why. staff_skill_* is scoped per-run via runtime["staff_skills_dir"] (set through
+GeneralAgent's extra_runtime constructor param) rather than a global override -- each
+staff member only ever gets its own private skills directory threaded in, never
+another's, so isolation is structural rather than an audience-string convention like
+the global skill_manage tool uses.
 """
 from __future__ import annotations
 
@@ -20,7 +19,6 @@ from pathlib import Path
 
 import yaml
 
-from ..md_entries import read_entries, write_entries
 from .. import staff as staff_api
 from .registry import json_result, registry
 
@@ -85,39 +83,22 @@ def _staff_create(args: dict, runtime: dict) -> str:
 
 
 def _staff_memory(args: dict, runtime: dict) -> str:
-    path = runtime.get("staff_memory_path")
-    if not path:
-        return json_result(success=False, error="No staff_memory_path in runtime for this run")
-    path = Path(path)
-    action = str(args.get("action") or "read")
-    entries = read_entries(path)
-
-    if action == "read":
-        return json_result(success=True, entries=entries)
-    if action == "add":
-        content = str(args.get("content") or "").strip()
-        if not content:
-            return json_result(success=False, error="content is required")
-        if content not in entries:
-            entries.append(content)
-            write_entries(path, entries)
-        return json_result(success=True, message="Entry added")
-    if action == "replace":
-        old_text = str(args.get("old_text") or "")
-        content = str(args.get("content") or "").strip()
-        matches = [i for i, entry in enumerate(entries) if old_text and old_text in entry]
-        if len(matches) != 1:
-            return json_result(success=False, error=f"Expected one match, found {len(matches)}")
-        entries[matches[0]] = content
-        write_entries(path, entries)
-        return json_result(success=True, message="Entry replaced")
-    if action == "remove":
-        old_text = str(args.get("old_text") or "")
-        new_entries = [entry for entry in entries if old_text not in entry]
-        removed = len(entries) - len(new_entries)
-        write_entries(path, new_entries)
-        return json_result(success=True, message="Entries removed", removed=removed)
-    return json_result(success=False, error="action must be read, add, replace, or remove")
+    # Deliberately does not touch memory.md -- this call's only real effect is that its
+    # own arguments stay visible in this turn's message history as a flag of intent.
+    # persona_chat's compaction step reviews the FULL transcript (including these calls)
+    # in one pass and decides the actual memory writes then -- see persona_chat.py's
+    # memory-update control message. Applying writes immediately here would mean every
+    # staff_memory call changes the system prompt for the very next turn, invalidating
+    # prompt-cache for the entire conversation that follows it; deferring to the (much
+    # rarer) compaction boundary means memory writes only ever coincide with a cache
+    # invalidation that was going to happen anyway.
+    action = str(args.get("action") or "")
+    if action not in ("add", "replace", "remove"):
+        return json_result(success=False, error="action must be add, replace, or remove")
+    return json_result(
+        success=True,
+        message="Noted -- this will be folded into memory the next time the conversation is compacted, not immediately.",
+    )
 
 
 def _staff_skills_dir(runtime: dict) -> Path | None:
@@ -269,11 +250,22 @@ def register_staff_tools() -> None:
     registry.register(
         "staff_memory",
         {
-            "description": "Read or update this staff member's own persistent memory (carries over across meetings).",
+            "description": (
+                "Flag something for your persistent memory (carries over across sessions). "
+                "This does NOT take effect immediately and has no read -- it only marks intent; "
+                "the actual memory file is rewritten in one pass, holistically, the next time "
+                "this conversation is compacted (which reviews the full transcript, including "
+                "this call, and decides the final set of changes itself -- so don't expect this "
+                "call's exact wording to be preserved verbatim). Do not call this repeatedly to "
+                "check whether it 'worked' -- there is nothing to read back. For anything you "
+                "need to recall right now, rely on the current conversation, not this. The "
+                "'[Persistent staff memory]' section of your own system prompt is a snapshot as "
+                "of your last compaction, not live."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "action": {"type": "string", "enum": ["read", "add", "replace", "remove"]},
+                    "action": {"type": "string", "enum": ["add", "replace", "remove"]},
                     "content": {"type": "string"},
                     "old_text": {"type": "string"},
                 },
