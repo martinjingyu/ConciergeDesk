@@ -127,6 +127,9 @@ def _load_extra_tools(extra_tools: list[str]) -> None:
         if name == "meeting":
             from .tools.meeting import register_moderator_tools
             register_moderator_tools()
+        elif name == "planning_meeting":
+            from .tools.planning_meeting import register_planning_meeting_tools
+            register_planning_meeting_tools()
 
 
 def _run_staff_task(staff_ref: str, prompt: str, payload: dict[str, Any], cache_path: Path) -> None:

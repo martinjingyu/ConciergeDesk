@@ -187,6 +187,7 @@ def _run_participant(
         agent = GeneralAgent(
             model=participant.get("model"),
             provider=participant.get("provider"),
+            reasoning_effort=participant.get("reasoning_effort"),
             max_iterations=int(participant.get("max_iterations") or 8),
             self_review=False,
             registry=participant_registry,
