@@ -16,7 +16,7 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command")
 
     web_p = subparsers.add_parser("web", help="Launch the web dashboard")
-    web_p.add_argument("--port", type=int, default=7654)
+    web_p.add_argument("--port", type=int, default=7855)
     web_p.add_argument("--host", default="127.0.0.1")
 
     parser.add_argument("prompt", nargs="?", help="Task for the agent")

@@ -1192,7 +1192,7 @@ async def chief_chat_history_route() -> dict:
 
 # ── Dev server launcher ───────────────────────────────────────────────────
 
-def run(port: int = 7654, host: str = "127.0.0.1") -> None:
+def run(port: int = 7855, host: str = "127.0.0.1") -> None:
     import os
     import uvicorn
     os.environ["AGENT_PARENT_PID"] = str(os.getpid())
