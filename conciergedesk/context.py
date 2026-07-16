@@ -39,9 +39,14 @@ def _control_message(protect_last: int, focus: str | None) -> dict[str, str]:
         "user constraints when relevant. Prefer concrete facts over vague summaries.\n"
         "- Write in the user's primary language unless exact source text must be preserved.\n"
         "- Use past tense for completed actions. Keep unresolved work explicit.\n"
+        "- Anything that should be remembered permanently (beyond just continuing this task) "
+        "belongs in memory, not here -- this checkpoint itself is temporary and will be "
+        "further summarized or discarded by a future compaction.\n"
         "\n"
-        "Call compact_checkpoint(checkpoint=...) with Markdown using exactly these section "
-        "headers, in this order (omit a section only if it is genuinely empty):\n"
+        "Respond with ONLY a single JSON object, no other text, no markdown code fences, no "
+        "tool calls: {\"checkpoint\": \"<markdown checkpoint text>\"}. The checkpoint text "
+        "itself must use exactly these Markdown section headers, in this order (omit a "
+        "section only if it is genuinely empty):\n"
         "## Goal\n## Current State\n## Hard Constraints\n## User Preferences\n"
         "## Completed Work\n## Key Decisions\n## Failed Attempts\n## Relevant Artifacts\n"
         "## Tool Results\n## Open Questions\n## Next Steps\n## Risks / Caveats"
@@ -51,8 +56,38 @@ def _control_message(protect_last: int, focus: str | None) -> dict[str, str]:
     return {"role": "user", "content": content}
 
 
+def parse_json_content(content: Any) -> dict | None:
+    """Best-effort JSON object extraction from a plain-text model response -- strips a
+    ```json ... ``` fence if the model wrapped its answer despite being told not to, and
+    returns None (never raises) on anything that isn't a parseable JSON object. Shared by
+    compact's checkpoint extraction and persona_chat's memory-update call, both of which
+    ask the model to respond with a bare JSON object instead of a tool call so the request
+    still offers the caller's real tool registry (for cache-prefix parity with normal
+    turns) without the model actually invoking any of it."""
+    if not isinstance(content, str):
+        return None
+    text = content.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        if text.startswith("json"):
+            text = text[4:]
+        text = text.strip()
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
 def _extract_checkpoint(response: Any) -> str | None:
     message = response.choices[0].message
+    content = getattr(message, "content", None)
+    parsed = parse_json_content(content)
+    if parsed is not None:
+        checkpoint = parsed.get("checkpoint")
+        if isinstance(checkpoint, str) and checkpoint.strip():
+            return checkpoint.strip()
+    # Fallback for models that ignore the JSON instruction and still emit a tool call.
     for tc in getattr(message, "tool_calls", None) or []:
         function = getattr(tc, "function", None)
         if function is None or function.name != COMPACT_CHECKPOINT_TOOL:
@@ -64,7 +99,7 @@ def _extract_checkpoint(response: Any) -> str | None:
         checkpoint = args.get("checkpoint") if isinstance(args, dict) else None
         if isinstance(checkpoint, str) and checkpoint.strip():
             return checkpoint.strip()
-    content = getattr(message, "content", None)
+    # Last resort: treat raw content as the checkpoint verbatim rather than losing it.
     return content.strip() if isinstance(content, str) and content.strip() else None
 
 

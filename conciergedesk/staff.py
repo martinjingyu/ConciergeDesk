@@ -191,6 +191,18 @@ def create_staff(
     return load_staff(name, refresh=True)
 
 
+def update_staff_description(member: StaffMember, new_description: str) -> None:
+    """Rewrites just the description field, preserving every other frontmatter field
+    and the body verbatim -- used by persona_chat's compaction-time memory update when
+    the LLM decides a staff member's own self-description should evolve based on how
+    it's actually been used."""
+    new_description = new_description.strip()
+    if not new_description:
+        return
+    frontmatter = {k: v for k, v in member.frontmatter.items() if k not in ("name", "description")}
+    create_staff(member.name, new_description, member.body, overwrite=True, **frontmatter)
+
+
 def staff_memory_entries(member: StaffMember) -> list[str]:
     if member.memory_path is None:
         return []
@@ -206,6 +218,48 @@ def append_staff_memory(member: StaffMember, content: str) -> None:
         write_entries(member.memory_path, entries)
 
 
+def replace_staff_memory(member: StaffMember, old_text: str, content: str) -> bool:
+    """Best-effort: replaces the entry containing old_text if exactly one matches.
+    Silently no-ops on zero or multiple matches -- this is applied automatically from an
+    LLM-produced batch of ops (persona_chat's compaction-time memory update), not a
+    single user-driven call, so there's no one watching to correct a validation error;
+    skipping an ambiguous op is safer than guessing which entry was meant."""
+    if member.memory_path is None or not old_text.strip():
+        return False
+    entries = read_entries(member.memory_path)
+    matches = [i for i, entry in enumerate(entries) if old_text in entry]
+    if len(matches) != 1:
+        return False
+    entries[matches[0]] = content
+    write_entries(member.memory_path, entries)
+    return True
+
+
+def remove_staff_memory(member: StaffMember, old_text: str) -> int:
+    """Removes every entry containing old_text. Returns the count removed."""
+    if member.memory_path is None or not old_text.strip():
+        return 0
+    entries = read_entries(member.memory_path)
+    kept = [entry for entry in entries if old_text not in entry]
+    removed = len(entries) - len(kept)
+    if removed:
+        write_entries(member.memory_path, kept)
+    return removed
+
+
+_STAFF_OPERATING_MODES = """Operating modes:
+You may occasionally receive a <runtime_control mode="..."> instruction appended to the
+conversation instead of a normal user message. When you do, follow it exactly and
+respond ONLY as it specifies (plain JSON, no other text, no tool calls) -- these never
+happen during a normal turn, only when this module explicitly triggers one:
+- mode="compact": produce a continuation checkpoint summarizing the conversation so far.
+- mode="memory_update": review the full conversation and decide what belongs in your
+  permanent memory (see staff_memory's own tool description for how that connects).
+Both instructions carry their own complete format in the moment; you don't need to
+memorize the shape now, just recognize that this is a different mode than a normal
+reply when you see one."""
+
+
 def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str:
     parts: list[str] = [
         f"You are {member.name}.",
@@ -215,6 +269,7 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
         "advance between messages just because this is a new turn or a new lesson.",
         shell_context(),
         COMMON_AGENT_NOTES.strip(),
+        _STAFF_OPERATING_MODES.strip(),
     ]
 
     if member.workspace_path is not None:
@@ -276,6 +331,9 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
         entries = staff_memory_entries(member)
         if entries:
             lines = "\n".join(f"- {e}" for e in entries)
-            parts.append(f"[Persistent staff memory]\n{lines}")
+            parts.append(
+                "[Persistent staff memory -- snapshot as of your last context compaction, not "
+                f"live. Anything flagged via staff_memory since then is not reflected here yet.]\n{lines}"
+            )
 
     return "\n\n".join(parts)
