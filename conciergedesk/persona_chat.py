@@ -285,7 +285,8 @@ _CHIEF_TOOLS = [
     "kanban_list_tasks", "kanban_show_task", "kanban_update_task", "kanban_retry_task",
     "kanban_notify_subscribe", "kanban_list_boards",
     "staff_list", "staff_load", "staff_create", "staff_delegate",
-    "search_conversation_history", "read_conversation_at",
+    "staff_skill_list", "staff_skill_view", "staff_skill_save", "staff_memory",
+    "search_conversation_history", "read_conversation_at", "respond_to_user",
 ]
 
 
