@@ -579,6 +579,15 @@ body {
   color: var(--ink);
 }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.modal:has(.browser-setup-option) { width: 460px; }
+.browser-setup-option {
+  border: 1.5px solid var(--wood);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+.browser-setup-option strong { display: block; margin-bottom: 4px; }
+.browser-setup-option p { margin: 4px 0 10px; font-size: 0.85rem; color: var(--ink-soft); }
 .ghost-btn {
   background: transparent;
   border: 1.5px solid var(--wood);

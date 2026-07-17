@@ -1119,6 +1119,66 @@ async def chief_chat_history_route() -> dict:
     return _persona_chat_history(persona_chat.CHIEF_STAFF_NAME)
 
 
+# ── Browser profile setup (one-time, from the UI instead of a CLI flag) ────
+# login_session() blocks until the user closes the Chrome window it opens, and
+# setup_profile() does file/sqlite copying that can take a few seconds for a large
+# profile -- both run in a background thread so the HTTP request returns immediately;
+# the frontend polls _browser_action_state via GET to know when it's done.
+
+_browser_action_state: dict[str, Any] = {"kind": None, "status": "idle", "message": ""}
+_browser_action_lock = threading.Lock()
+
+
+def _run_browser_action(kind: str, fn) -> None:
+    try:
+        fn()
+        with _browser_action_lock:
+            _browser_action_state.update(kind=kind, status="done", message="")
+    except Exception as exc:
+        with _browser_action_lock:
+            _browser_action_state.update(kind=kind, status="error", message=str(exc))
+
+
+@app.get("/api/browser/status")
+async def browser_status_route() -> dict:
+    with _browser_action_lock:
+        return dict(_browser_action_state)
+
+
+@app.post("/api/browser/login")
+async def browser_login_route() -> dict:
+    """Opens a real, visible Chrome window under the agent's own dedicated profile
+    (not the user's regular Chrome) for manual login -- the safer of the two setup
+    paths since it never touches the user's real browsing/cookie data, and what
+    gets logged in is exactly what the user chooses to log in during that window."""
+    from .. import browser_profile
+    with _browser_action_lock:
+        if _browser_action_state["status"] == "running":
+            raise HTTPException(status_code=409, detail="A browser setup action is already running")
+        _browser_action_state.update(kind="login", status="running", message="")
+    threading.Thread(target=_run_browser_action, args=("login", browser_profile.login_session), daemon=True).start()
+    return {"ok": True, "status": "running"}
+
+
+@app.post("/api/browser/setup-profile")
+async def browser_setup_profile_route(body: dict | None = None) -> dict:
+    """Copies the user's existing (real) Chrome profile -- all its cookies/login
+    state -- into the agent's shared profile, so already-logged-in sites work without
+    a fresh manual login. This hands the agent every login the user's real Chrome
+    already has, so it's kept as an explicit, separate opt-in from browser_login_route
+    rather than something offered as the default."""
+    from .. import browser_profile
+    profile_name = str((body or {}).get("profile_name") or "").strip() or None
+    with _browser_action_lock:
+        if _browser_action_state["status"] == "running":
+            raise HTTPException(status_code=409, detail="A browser setup action is already running")
+        _browser_action_state.update(kind="setup-profile", status="running", message="")
+    threading.Thread(
+        target=_run_browser_action, args=("setup-profile", lambda: browser_profile.setup_profile(profile_name)), daemon=True
+    ).start()
+    return {"ok": True, "status": "running"}
+
+
 # ── Dev server launcher ───────────────────────────────────────────────────
 
 def run(port: int = 7855, host: str = "127.0.0.1") -> None:

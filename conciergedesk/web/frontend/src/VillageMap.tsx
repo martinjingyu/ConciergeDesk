@@ -12,9 +12,10 @@ interface Props {
   selected: string | null; // null => chief
   onSelect: (name: string | null) => void;
   onNewStaff: () => void;
+  onBrowserSetup: () => void;
 }
 
-export default function VillageMap({ staff, selected, onSelect, onNewStaff }: Props) {
+export default function VillageMap({ staff, selected, onSelect, onNewStaff, onBrowserSetup }: Props) {
   return (
     <div className="village-map">
       <span className="village-title">🏡 ConciergeDesk</span>
@@ -39,6 +40,11 @@ export default function VillageMap({ staff, selected, onSelect, onNewStaff }: Pr
       <button className="tile-btn new-tile" onClick={onNewStaff}>
         <span className="tile-icon">➕</span>
         <span className="tile-label">Recruit</span>
+      </button>
+
+      <button className="tile-btn new-tile" onClick={onBrowserSetup} title="Set up browser login for staff that browse the web">
+        <span className="tile-icon">🌐</span>
+        <span className="tile-label">Browser Login</span>
       </button>
     </div>
   );

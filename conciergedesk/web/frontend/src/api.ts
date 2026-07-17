@@ -87,4 +87,11 @@ export const api = {
       `/api/staff/${encodeURIComponent(name)}/files/open?path=${encodeURIComponent(path)}`,
       { method: "POST" }
     ),
+  browserStatus: () => req<{ kind: string | null; status: string; message: string }>("/api/browser/status"),
+  browserLogin: () => req<{ ok: boolean; status: string }>("/api/browser/login", { method: "POST" }),
+  browserSetupProfile: (profileName?: string) =>
+    req<{ ok: boolean; status: string }>("/api/browser/setup-profile", {
+      method: "POST",
+      body: JSON.stringify(profileName ? { profile_name: profileName } : {}),
+    }),
 };

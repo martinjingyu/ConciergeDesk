@@ -4,11 +4,13 @@ import VillageMap, { avatarFor } from "./VillageMap";
 import DialogueBox from "./DialogueBox";
 import CharacterSheet from "./CharacterSheet";
 import NewStaffModal from "./NewStaffModal";
+import BrowserSetupModal from "./BrowserSetupModal";
 
 export default function App() {
   const [staff, setStaff] = useState<StaffSummary[]>([]);
   const [selected, setSelected] = useState<string | null>(null); // null => chief
   const [showNewStaff, setShowNewStaff] = useState(false);
+  const [showBrowserSetup, setShowBrowserSetup] = useState(false);
 
   function refreshStaff() {
     api.listStaff().then((r) => setStaff(r.staff.filter((x) => x.name !== "chief")));
@@ -21,7 +23,13 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <VillageMap staff={staff} selected={selected} onSelect={setSelected} onNewStaff={() => setShowNewStaff(true)} />
+      <VillageMap
+        staff={staff}
+        selected={selected}
+        onSelect={setSelected}
+        onNewStaff={() => setShowNewStaff(true)}
+        onBrowserSetup={() => setShowBrowserSetup(true)}
+      />
 
       <div className="stage">
         {isChief ? (
@@ -56,6 +64,8 @@ export default function App() {
           }}
         />
       )}
+
+      {showBrowserSetup && <BrowserSetupModal onClose={() => setShowBrowserSetup(false)} />}
     </div>
   );
 }
