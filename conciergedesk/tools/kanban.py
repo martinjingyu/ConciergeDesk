@@ -335,6 +335,8 @@ def _handle_create_task(args: dict, runtime: dict) -> str:
     prompt = str(args.get("prompt") or args.get("body") or "").strip()
     if not title or not prompt:
         return json_result(success=False, error="title and prompt are required")
+    if not str(args.get("staff_ref") or "").strip():
+        return json_result(success=False, error="staff_ref is required -- every task runs inside a staff member's own persistent chat, there is no generic worker anymore")
     data = _load_board(board_name)
     task = _create_task(
         data,
@@ -373,6 +375,9 @@ def _handle_create_pipeline(args: dict, runtime: dict) -> str:
         prompt = str(raw.get("prompt") or raw.get("body") or "").strip()
         if not title or not prompt:
             return json_result(success=False, error=f"tasks[{index}] requires title and prompt")
+        staff_ref = str(raw.get("staff_ref") or args.get("default_staff_ref") or "").strip()
+        if not staff_ref:
+            return json_result(success=False, error=f"tasks[{index}] requires staff_ref (or set default_staff_ref) -- every task runs inside a staff member's own persistent chat, there is no generic worker anymore")
 
         parents: list[str] = []
         for parent in raw.get("parents") or raw.get("depends_on") or []:
@@ -393,7 +398,7 @@ def _handle_create_pipeline(args: dict, runtime: dict) -> str:
             provider=raw.get("provider") or args.get("provider"),
             model=raw.get("model") or args.get("model"),
             auto_compact=raw.get("auto_compact", args.get("auto_compact")),
-            staff_ref=raw.get("staff_ref") or args.get("default_staff_ref"),
+            staff_ref=staff_ref,
         )
         alias = raw.get("id") or raw.get("alias")
         if alias:
@@ -854,10 +859,10 @@ registry.register("kanban_create_task", {
             "model": {"type": "string"},
             "staff_ref": {
                 "type": "string",
-                "description": "Name of a stored staff member (staff/<name>/) whose identity/memory/workspace/tool allowlist the worker should run as, instead of the generic kanban_worker default.",
+                "description": "Required. Name of a stored staff member (staff/<name>/) whose identity/memory/workspace/tool allowlist the worker runs as -- every task runs inside that staff member's own persistent chat.",
             },
         },
-        "required": ["title", "prompt"],
+        "required": ["title", "prompt", "staff_ref"],
     },
 }, _handle_create_task)
 

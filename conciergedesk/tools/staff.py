@@ -5,12 +5,11 @@ autonomously decide to pull an existing staff member into a meeting or hire a ne
 today's deterministic orchestrators (e.g. Agent-Meeting's parallel_qa) only need the
 plain Python API in conciergedesk/staff.py and don't need to register these.
 
-staff_memory does not write anywhere itself -- see _staff_memory's docstring below for
-why. staff_skill_* is scoped per-run via runtime["staff_skills_dir"] (set through
-GeneralAgent's extra_runtime constructor param) rather than a global override -- each
-staff member only ever gets its own private skills directory threaded in, never
-another's, so isolation is structural rather than an audience-string convention like
-the global skill_manage tool uses.
+memory does not write anywhere itself -- see _staff_memory's docstring below for why.
+skill is scoped per-run via runtime["staff_skills_dir"] (set through GeneralAgent's
+extra_runtime constructor param) rather than a global override -- each staff member
+only ever gets its own private skills directory threaded in, never another's, so
+private-skill isolation is structural rather than an audience-string convention.
 """
 from __future__ import annotations
 
@@ -26,24 +25,33 @@ _SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
 CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files"}
 """Registered globally (register_staff_tools() runs for every staff member so
-staff_list/staff_memory/staff_skill_* are available to all), but reading another
-staff member's private memory/workspace should not be something every staff member
-can do to every other one -- persona_chat._build_staff_registry() excludes this set
-from any staff whose tool_names is unset (the 'full default toolset' case), so only
-the chief (which explicitly allowlists these) actually gets them."""
+staff_list/memory/skill are available to all), but reading another staff member's
+private memory/workspace should not be something every staff member can do to every
+other one -- persona_chat._build_staff_registry() excludes this set from any staff
+whose tool_names is unset (the 'full default toolset' case), so only the chief
+(which explicitly allowlists these) actually gets them."""
 
-
-def _parse_skill_frontmatter(text: str) -> tuple[dict, str]:
-    if not text.startswith("---"):
-        return {}, text
-    match = re.search(r"\n---\s*\n", text[3:])
-    if not match:
-        return {}, text
-    end = match.start() + 3
-    data = yaml.safe_load(text[3:end]) or {}
-    body = text[match.end() + 3:]
-    return (data if isinstance(data, dict) else {}), body
-
+CHIEF_MANAGED_TOOLS = {
+    # Kanban is the chief's dispatch mechanism -- a domain staff member has no
+    # legitimate reason to create/inspect/update kanban tasks itself, that's the
+    # chief's job to orchestrate.
+    "kanban_create_task", "kanban_create_pipeline", "kanban_list_boards",
+    "kanban_list_tasks", "kanban_show_task", "kanban_update_task",
+    "kanban_retry_task", "kanban_notify_subscribe", "kanban_dispatch",
+    # Roster management -- only the chief hires/inspects other staff members.
+    "staff_load", "staff_create",
+    # memory is a no-op flag tool; the compaction-time memory-update pass
+    # re-derives the full memory set from the whole transcript regardless of
+    # whether this was called (see persona_chat._memory_update_control_message),
+    # so a domain staff member doesn't need it to keep its own memory current.
+    "memory",
+    "run_background", "check_background",
+}
+"""Same exclusion mechanism as CHIEF_ONLY_TOOLS, opposite direction: these are
+things every default-toolset staff member used to get for free but shouldn't --
+excluded from the unrestricted ('tool_names is None') default toolset in
+persona_chat._build_staff_registry(). The chief keeps them via its own explicit
+tools: allowlist in staff/chief/DEFINITION.md, unaffected by this set."""
 
 def _staff_list(args: dict, runtime: dict) -> str:
     names = staff_api.list_staff()
@@ -114,34 +122,41 @@ def _staff_skills_dir(runtime: dict) -> Path | None:
     return Path(path) if path else None
 
 
-def _staff_skill_list(args: dict, runtime: dict) -> str:
+def _skill_entry(skill_md: Path, *, scope: str, name_fallback: str) -> dict[str, str]:
+    frontmatter, _ = staff_api.parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+    return {
+        "name": str(frontmatter.get("name") or name_fallback),
+        "description": str(frontmatter.get("description") or "").strip(),
+        "scope": scope,
+    }
+
+
+def _skill_list(args: dict, runtime: dict) -> str:
     root = _staff_skills_dir(runtime)
-    if root is None:
-        return json_result(success=False, error="No staff_skills_dir in runtime for this run")
-    skills = []
-    if root.exists():
+    skills: list[dict[str, str]] = []
+    if root is not None and root.exists():
         for skill_md in sorted(root.glob("*/SKILL.md")):
-            frontmatter, _ = _parse_skill_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
-            skills.append({
-                "name": str(frontmatter.get("name") or skill_md.parent.name),
-                "description": str(frontmatter.get("description") or "").strip(),
-            })
+            skills.append(_skill_entry(skill_md, scope="private", name_fallback=skill_md.parent.name))
+    for skill_md in staff_api.iter_shared_skills():
+        skills.append(_skill_entry(skill_md, scope="shared", name_fallback=skill_md.parent.name))
     return json_result(success=True, skills=skills, count=len(skills))
 
 
-def _staff_skill_view(args: dict, runtime: dict) -> str:
-    root = _staff_skills_dir(runtime)
-    if root is None:
-        return json_result(success=False, error="No staff_skills_dir in runtime for this run")
+def _skill_view(args: dict, runtime: dict) -> str:
     name = str(args.get("name") or "")
-    skill_md = root / name / "SKILL.md"
-    if not skill_md.is_file():
-        return json_result(success=False, error=f"Private skill not found: {name}")
-    content = skill_md.read_text(encoding="utf-8", errors="replace")
-    return json_result(success=True, name=name, content=content)
+    root = _staff_skills_dir(runtime)
+    if root is not None:
+        skill_md = root / name / "SKILL.md"
+        if skill_md.is_file():
+            return json_result(success=True, name=name, scope="private", content=skill_md.read_text(encoding="utf-8", errors="replace"))
+    for skill_md in staff_api.iter_shared_skills():
+        frontmatter, _ = staff_api.parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+        if skill_md.parent.name == name or frontmatter.get("name") == name:
+            return json_result(success=True, name=name, scope="shared", content=skill_md.read_text(encoding="utf-8", errors="replace"))
+    return json_result(success=False, error=f"Skill not found (checked your private skills and the shared library): {name}")
 
 
-def _staff_skill_save(args: dict, runtime: dict) -> str:
+def _skill_manage(args: dict, runtime: dict) -> str:
     root = _staff_skills_dir(runtime)
     if root is None:
         return json_result(success=False, error="No staff_skills_dir in runtime for this run")
@@ -288,10 +303,11 @@ def register_staff_tools() -> None:
         _staff_create,
     )
     registry.register(
-        "staff_memory",
+        "memory",
         {
             "description": (
-                "Flag something for your persistent memory (carries over across sessions). "
+                "Flag something for your persistent memory (carries over across sessions). This "
+                "is your own memory -- there is no separate global/shared memory store. "
                 "This does NOT take effect immediately and has no read -- it only marks intent; "
                 "the actual memory file is rewritten in one pass, holistically, the next time "
                 "this conversation is compacted (which reviews the full transcript, including "
@@ -315,38 +331,48 @@ def register_staff_tools() -> None:
         _staff_memory,
     )
     registry.register(
-        "staff_skill_list",
+        "skill_list",
         {
-            "description": "List your own private skills (name + description) -- yours only, no other staff member can see these.",
+            "description": (
+                "List skills available to you (name + description + scope). Two scopes: "
+                "\"private\" -- yours only, no other staff member can see these -- and \"shared\" "
+                "-- a pre-built library everyone can read but nobody can write to. Check this "
+                "before writing a new private skill, so you don't duplicate something already in "
+                "the shared library. Chief and every staff member use this same tool -- what you "
+                "see is scoped to your own private skills plus the shared library, never another "
+                "staff member's private ones."
+            ),
             "parameters": {"type": "object", "properties": {}},
         },
-        _staff_skill_list,
+        _skill_list,
     )
     registry.register(
-        "staff_skill_view",
+        "skill_view",
         {
-            "description": "Read the full procedure of one of your own private skills, previously saved with staff_skill_save.",
+            "description": "Read the full procedure of a skill by name -- checks your own private skills first, then the shared library.",
             "parameters": {
                 "type": "object",
                 "properties": {"name": {"type": "string"}},
                 "required": ["name"],
             },
         },
-        _staff_skill_view,
+        _skill_view,
     )
     registry.register(
-        "staff_skill_save",
+        "skill_manage",
         {
             "description": (
                 "Save or update one of your own private, reusable skills -- procedural memory for a "
-                "task class you handle repeatedly, visible and editable by you only (never shared "
-                "with other staff members or the global skill library). Use this when you notice a "
-                "pattern worth keeping for next time: a checklist, a format you settled on, a "
-                "mistake to avoid. `name` must be lowercase/reusable/class-level (not a one-off "
-                "date, company, or task name -- e.g. 'interview-prep-checklist', not "
-                "'google-interview-notes'). `body` is the full procedure in your own words. Calling "
-                "this again with the same name overwrites it -- read the existing one with "
-                "staff_skill_view first if you're refining rather than replacing."
+                "task class you handle repeatedly, visible and editable by you only (you cannot "
+                "write to the shared library). Use this when you notice a pattern worth keeping "
+                "for next time: a checklist, a format you settled on, a mistake to avoid. Check "
+                "skill_list first -- if something close already exists in the shared library, "
+                "there's no need to duplicate it privately. `name` must be lowercase/reusable/"
+                "class-level (not a one-off date, company, or task name -- e.g. "
+                "'interview-prep-checklist', not 'google-interview-notes'). `body` is the full "
+                "procedure in your own words. Calling this again with the same name overwrites it "
+                "-- read the existing one with skill_view first if you're refining rather than "
+                "replacing."
             ),
             "parameters": {
                 "type": "object",
@@ -358,7 +384,7 @@ def register_staff_tools() -> None:
                 "required": ["name", "description", "body"],
             },
         },
-        _staff_skill_save,
+        _skill_manage,
     )
     registry.register(
         "staff_peek_memory",

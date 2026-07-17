@@ -202,12 +202,6 @@ class ConsoleUI:
         else:
             print(line, flush=True)
 
-    def self_review_start(self) -> None:
-        self.event("self-review", "starting")
-
-    def self_review_done(self) -> None:
-        self.event("self-review", "complete")
-
     # ── error recording ───────────────────────────────────────────────────
 
     def _record_error(self, result: str) -> None:

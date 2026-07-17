@@ -12,7 +12,6 @@ from .context import compact_messages, rough_tokens
 from .llm import LLMClient
 from .paths import SESSIONS_DIR, ensure_project_dirs, set_workspace_root
 from .prompts import build_system_prompt
-from .self_review import trigger_self_review
 from .state import new_session_id, save_session
 from .text_clean import clean_text
 from .tools import load_builtin_tools, registry as _global_registry
@@ -196,7 +195,6 @@ class GeneralAgent:
         context_threshold_tokens: int = 90000,
         auto_compact: bool = True,
         semantic_review: bool = False,
-        self_review: bool = False,
         ui: ConsoleUI | None = None,
         live_cache_path: str | Path | None = None,
         live_cache_metadata: dict[str, Any] | None = None,
@@ -224,11 +222,10 @@ class GeneralAgent:
         # decide whether to compact, which adds latency/cost that most turns don't need.
         # The threshold-based triggers (token/char count) already catch runaway growth.
         self.semantic_review = semantic_review
-        self.self_review_enabled = self_review
         self.ui = ui or ConsoleUI(enabled=True)
         self.session_id = session_id or new_session_id()
         self._sub_agent = sub_agent
-        self.agent_role = agent_role or ("tool_subagent" if sub_agent else "main")
+        self.agent_role = agent_role or "main"
         self.task_id = f"task_{uuid.uuid4().hex[:8]}"
         self._spill_dir = SESSIONS_DIR / ".tool_cache" / self.session_id
         self._spill_counter = 0
@@ -259,21 +256,19 @@ class GeneralAgent:
             return False
 
     def _skills_index(self) -> str:
-        if "skills_list" not in self._registry.names:
+        # skill_list is a staff-scoped tool (tools/staff.py, needs runtime["staff_skills_dir"])
+        # -- this generic, non-staff agent path never has it registered, so there's no
+        # shared skill index to summarize here.
+        if "skill_list" not in self._registry.names:
             return ""
         result = self._registry.dispatch(
-            "skills_list",
+            "skill_list",
             {},
             {"task_id": self.task_id, "agent_role": self.agent_role},
         )
         try:
             data = json.loads(result)
-            lines = []
-            for skill in data.get("skills", []):
-                cat = f"{skill.get('category')}/" if skill.get("category") else ""
-                audience = skill.get("audience")
-                audience_text = f" [audience: {audience}]" if audience else ""
-                lines.append(f"- {cat}{skill.get('name')}{audience_text}: {skill.get('description')}")
+            lines = [f"- {s.get('name')} [{s.get('scope')}]: {s.get('description')}" for s in data.get("skills", [])]
             return "\n".join(lines)
         except Exception:
             return ""
@@ -715,16 +710,6 @@ class GeneralAgent:
         self._write_live_cache("completed", messages, final_text=final_text, session_path=str(session_path))
         self.ui.final_answer(final_text, iteration)
         self.ui.saved(str(session_path))
-        if final_text and self.self_review_enabled:
-            trigger_self_review(
-                session_id=self.session_id,
-                task_id=self.task_id,
-                messages=messages,
-                skills_index=self._skills_index(),
-                model=self.llm.model,
-                provider=self.llm.provider,
-                background=True,
-            )
 
         return {
             "session_id": self.session_id,

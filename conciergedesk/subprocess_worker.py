@@ -9,31 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from .agent import GeneralAgent
 from .env import load_dotenv
-from .ui import ConsoleUI
-
-
-_TOOL_SUBAGENT_EXCLUDED = {
-    "tool_subagent",
-    "meeting_create_participants",
-    "meeting_set_agenda",
-    "meeting_add_notes",
-    "meeting_ask_one",
-    "meeting_chain",
-    "meeting_group_discuss",
-    "meeting_conclude",
-    "kanban_create_task",
-    "kanban_list_tasks",
-    "kanban_show_task",
-    "kanban_update_task",
-    "kanban_retry_task",
-    "kanban_dispatch",
-    "kanban_notify_subscribe",
-    "kanban_create_pipeline",
-    "kanban_create_meeting_task",
-    "kanban_list_boards",
-}
 
 
 def _now() -> str:
@@ -121,12 +97,6 @@ def _start_parent_monitor(cache_path: Path) -> None:
     threading.Thread(target=_monitor, daemon=True, name="parent-process-monitor").start()
 
 
-def _load_extra_tools(extra_tools: list[str]) -> None:
-    """Register optional tool sets requested by the task payload. No named sets are
-    wired up right now -- kept as the extension point for a future one."""
-    pass
-
-
 def _run_staff_task(staff_ref: str, prompt: str, payload: dict[str, Any], cache_path: Path) -> None:
     """staff_ref (set via kanban_create_task/kanban_create_pipeline's staff_ref field):
     route the task straight through that staff member's own persistent chat instead of
@@ -137,7 +107,7 @@ def _run_staff_task(staff_ref: str, prompt: str, payload: dict[str, Any], cache_
     from . import persona_chat
     final = persona_chat.send_message(staff_ref, prompt)
     cached = {
-        "kind": payload.get("kind") or "tool_subagent",
+        "kind": payload.get("kind") or "kanban_worker",
         "status": "completed",
         "started_at": payload.get("started_at"),
         "completed_at": _now(),
@@ -155,64 +125,12 @@ def _run_staff_task(staff_ref: str, prompt: str, payload: dict[str, Any], cache_
 def _run_agent(payload: dict[str, Any], cache_path: Path) -> None:
     prompt = str(payload.get("user_prompt") or "")
     staff_ref = payload.get("staff_ref")
-    if staff_ref:
-        _run_staff_task(str(staff_ref), prompt, payload, cache_path)
-        return
-
-    _load_extra_tools(payload.get("extra_tools") or [])
-    agent_role = str(payload.get("agent_role") or "tool_subagent")
-    auto_compact = bool(payload.get("auto_compact", True))
-    registry = None
-    if agent_role == "tool_subagent":
-        from .tools import load_builtin_tools, registry as global_registry
-        load_builtin_tools()
-        registry = global_registry.without(_TOOL_SUBAGENT_EXCLUDED)
-
-    system_prompt = str(payload.get("system_prompt") or "") or None
-    extra_runtime: dict[str, Any] = {}
-    workspace_root = None
-    model = payload.get("model")
-    provider = payload.get("provider")
-
-    agent = GeneralAgent(
-        model=model,
-        provider=provider,
-        max_iterations=int(payload.get("max_iterations") or 12),
-        self_review=False,
-        sub_agent=True,
-        agent_role=agent_role,
-        registry=registry,
-        auto_compact=auto_compact,
-        ui=ConsoleUI(enabled=False),
-        live_cache_path=cache_path,
-        live_cache_metadata={
-            "kind": payload.get("kind") or "tool_subagent",
-            "parent_session_id": payload.get("parent_session_id"),
-            "parent_task_id": payload.get("parent_task_id"),
-            "user_prompt": prompt,
-            "auto_compact": auto_compact,
-            "started_at": payload.get("started_at"),
-        },
-        workspace_root=workspace_root,
-        extra_runtime=extra_runtime,
-    )
-    result = agent.run(prompt, system_prompt=system_prompt)
-    cached = {
-        "kind": payload.get("kind") or "tool_subagent",
-        "status": "completed",
-        "started_at": payload.get("started_at"),
-        "completed_at": _now(),
-        "parent_session_id": payload.get("parent_session_id"),
-        "parent_task_id": payload.get("parent_task_id"),
-        "session_id": result.get("session_id"),
-        "session_path": result.get("session_path"),
-        "user_prompt": prompt,
-        "auto_compact": auto_compact,
-        "final": result.get("final", ""),
-        "messages": result.get("messages", []),
-    }
-    _write_cache(cache_path, cached)
-    _auto_advance(payload)
+    if not staff_ref:
+        raise ValueError(
+            "Kanban tasks must set staff_ref -- there is no generic non-staff worker "
+            "path anymore; every task runs inside a staff member's own persistent chat."
+        )
+    _run_staff_task(str(staff_ref), prompt, payload, cache_path)
 
 
 def _auto_advance(payload: dict[str, Any]) -> None:
@@ -275,7 +193,7 @@ def main() -> int:
     _start_parent_monitor(cache_path)
 
     try:
-        if payload.get("kind") in {"tool_subagent", "kanban_worker"}:
+        if payload.get("kind") == "kanban_worker":
             _run_agent(payload, cache_path)
         else:
             raise ValueError(f"Unknown subprocess kind: {payload.get('kind')}")

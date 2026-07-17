@@ -2,8 +2,8 @@
 the caller. Two files per staff member under staff/<name>/chat/:
 
   - working_history.json: what actually gets sent to the LLM each turn. Kept small by
-    construction: staff_memory (pinned, injected into the system prompt, never part of
-    this list at all) + a rolling compact_messages() summary + the recent raw tail.
+    construction: memory (pinned, injected into the system prompt, never part of this
+    list at all) + a rolling compact_messages() summary + the recent raw tail.
   - archive.jsonl: append-only, nothing is ever discarded. Every message compact_
     messages() is about to fold into a summary gets archived here FIRST, verbatim.
 
@@ -147,15 +147,16 @@ def archive_messages(staff_name: str, messages: list[dict[str, Any]]) -> None:
 def _build_staff_registry(member: staff_api.StaffMember):
     load_builtin_tools()
     register_persona_chat_tools()
-    from .tools.staff import CHIEF_ONLY_TOOLS, register_staff_tools
+    from .tools.staff import CHIEF_MANAGED_TOOLS, CHIEF_ONLY_TOOLS, register_staff_tools
     register_staff_tools()  # staff_list/staff_load -- harmless to register globally, gated by each member's own tool_names allowlist below
     allowed = member.tool_names
     if allowed is None:
         # "Unrestricted" means the full default toolset, not literally everything --
         # CHIEF_ONLY_TOOLS (reading another staff member's private memory/workspace)
-        # is deliberately excluded here so it stays chief-exclusive by construction,
-        # not by every other staff member happening to not ask for it.
-        return global_registry.without(CHIEF_ONLY_TOOLS)
+        # and CHIEF_MANAGED_TOOLS (kanban dispatch, roster management, background
+        # jobs) are deliberately excluded here so they stay chief-exclusive by
+        # construction, not by every other staff member happening to not ask for it.
+        return global_registry.without(CHIEF_ONLY_TOOLS | CHIEF_MANAGED_TOOLS)
     keep = set(allowed) | {"search_conversation_history", "read_conversation_at"}
     return global_registry.without(global_registry.names - keep)
 
@@ -344,7 +345,7 @@ _CHIEF_TOOLS = [
     "kanban_notify_subscribe", "kanban_list_boards",
     "staff_list", "staff_load", "staff_create",
     "staff_peek_memory", "staff_peek_files",
-    "staff_skill_list", "staff_skill_view", "staff_skill_save", "staff_memory",
+    "skill_list", "skill_view", "skill_manage", "memory",
     "search_conversation_history", "read_conversation_at", "respond_to_user",
     "read_file",
 ]
@@ -408,7 +409,6 @@ def send_message(staff_name: str, text: str) -> str:
             model=member.model,
             provider=member.provider,
             max_iterations=member.max_iterations,
-            self_review=False,
             registry=registry,
             ui=ConsoleUI(enabled=False),
             sub_agent=True,

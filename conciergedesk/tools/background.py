@@ -313,8 +313,7 @@ def consume_pending_background_notifications() -> list[dict]:
 class BackgroundJobWatcher:
     """Background thread that polls for run_background completion notifications.
 
-    Mirrors conciergedesk.kanban_watcher.KanbanWatcher, but for run_background
-    jobs instead of kanban pipelines. When a job's notification appears, calls
+    Polls for run_background job completion notifications. When a job's notification appears, calls
     on_event with the injected messages -- the caller decides what to do,
     typically re-invoking GeneralAgent.run() with them as the next user turn.
     This is what actually makes notification delivery independent of any

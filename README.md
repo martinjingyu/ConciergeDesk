@@ -20,6 +20,10 @@ It supports:
 - Compaction-time memory updates: staff memory and chief's cross-domain
   `user_profile.md` are only rewritten when the conversation compacts, so routine
   turns keep reusing the provider's cached prompt prefix
+- One `memory` tool and one `skill_list`/`skill_view`/`skill_manage` tool set shared
+  by chief and every staff member — each call is scoped to the caller's own memory
+  and own private skills, plus read-only access to a shared, hand-curated skill
+  library everyone can read but nobody can write to
 - A web UI (Vite + React) with a village-map staff switcher, JRPG-style dialogue
   chat, a tabbed character sheet (stats/abilities/journal with a file browser), and a
   quest board for the chief's dispatched Kanban tasks
@@ -27,12 +31,9 @@ It supports:
 - Optional shared Chrome profile for retained login sessions
 - File read/search/write/patch tools
 - Terminal tool
-- Persistent global memory and a local skill library
-- Kanban task boards with sub-agent dispatch
-- Session save/resume
+- Kanban task boards — every task runs inside a staff member's own persistent chat
+  (`staff_ref` is required)
 - Automatic context compaction and large-result spill-to-disk
-- Background self-review for memory/skill improvements
-- Background planning tools: sub-agent and sub-LLM subprocesses
 
 ## Setup
 
@@ -88,7 +89,7 @@ $env:AGENT_WORKSPACE_ROOT="C:\Users\LX034\Code"
 ## Run: Web UI
 
 ```powershell
-python .\run_agent.py web
+python .\run_agent.py
 ```
 
 Serves the built React app at `http://127.0.0.1:7855` (override with `--port`/`--host`).
@@ -105,34 +106,6 @@ npm run build
 ```
 
 `web/server.py` serves `conciergedesk/web/frontend/dist/` at `/`.
-
-## Run: CLI
-
-Single task:
-
-```powershell
-python .\run_agent.py "Use the browser to research X, then save a markdown report under reports/."
-```
-
-Provider/model can also be selected per command:
-
-```powershell
-python .\run_agent.py --provider deepseek --model deepseek-v4-flash "Do the task."
-python .\run_agent.py --provider codex --model gpt-5.4 "Do the task."
-```
-
-Interactive chat:
-
-```powershell
-python .\run_agent.py --chat
-```
-
-Resume a saved session:
-
-```powershell
-python .\run_agent.py --resume 20260526_141013 "Continue from the last state and finish the report."
-python .\run_agent.py --resume .\sessions\20260526_141013.json --chat
-```
 
 ## Browser Session
 
@@ -167,8 +140,10 @@ staff/<name>/
   DEFINITION.md      # frontmatter: description, persona/purpose/constraints/output_contract,
                       # optional skills/tools allowlist, optional model/provider
   memory.md           # persistent memory entries (§-delimited)
-  skills/              # private, self-scoped skill library (staff_skill_save/staff_skill_view) --
-                        # structurally isolated, never shared with other staff
+  skills/              # private, self-scoped skills (read/written via skill_manage/skill_view) --
+                        # structurally isolated, never shared with other staff. Chief and every
+                        # staff member also get read-only access to a shared skill library
+                        # (skills/ at the project root, hand-curated, not writable through any tool)
   workspace/            # private working directory for this staff's file tools --
                          # a plain folder, so it's already a valid Obsidian vault
   chat/
@@ -194,7 +169,7 @@ session boundaries) while keeping the LLM's context window bounded:
     middle with a short summary)
   - a **memory-update** call reviewing the full transcript and deciding the complete
     set of memory add/replace/remove operations in one holistic pass
-- The `staff_memory` tool itself never writes anything directly -- calling it only
+- The `memory` tool itself never writes anything directly -- calling it only
   leaves a visible signal in the transcript for the next memory-update pass to pick
   up. This means routine turns (which don't touch memory) keep reusing the same
   cached prompt prefix; only the (much rarer) compaction boundary ever changes it.
@@ -204,14 +179,16 @@ session boundaries) while keeping the LLM's context window bounded:
 ### The chief Concierge
 
 `staff/chief/` is a regular staff member (auto-bootstrapped) with a fixed identity and
-a wider tool allowlist: full Kanban dispatch, `staff_create`, and two read-only
-lookup tools (`staff_peek_memory`/`staff_peek_files`) reserved for the chief alone --
-excluded from every other staff member's default toolset by construction, not by
-convention. There is no synchronous staff-to-staff hand-off tool: the chief either
-reads another staff's stored information directly (instant, no LLM call) or dispatches
-real work through Kanban (background, subscribe + notify, never blocks the user's
-turn). At the chief's own compaction boundary, the memory-update pass additionally
-gathers every other staff member's memory and synthesizes a cross-domain
+a wider tool allowlist: full Kanban dispatch, `staff_load`/`staff_create`, and two
+read-only lookup tools (`staff_peek_memory`/`staff_peek_files`) reserved for the chief
+alone -- excluded from every other staff member's default toolset by construction, not
+by convention. `memory` and `skill_list`/`skill_view`/`skill_manage` are not
+chief-exclusive -- every staff member gets them, each scoped to their own memory and
+own private skills. There is no synchronous staff-to-staff hand-off tool: the chief
+either reads another staff's stored information directly (instant, no LLM call) or
+dispatches real work through Kanban (background, subscribe + notify, never blocks the
+user's turn). At the chief's own compaction boundary, the memory-update pass
+additionally gathers every other staff member's memory and synthesizes a cross-domain
 `staff/chief/workspace/user_profile.md`.
 
 ## Project Layout
@@ -220,41 +197,36 @@ gathers every other staff member's memory and synthesizes a cross-domain
 conciergedesk/
   agent.py                # general tool-call loop, compaction, session save
   browser_profile.py       # shared/scratch browser profile management
-  cli.py                    # command-line entry point
   context.py                 # rough token counting, LLM compaction, JSON-response parsing
-  kanban_watcher.py            # kanban pipeline-completion watcher
-  llm.py                         # OpenAI-compatible client
-  persona_chat.py                 # continuous per-staff chat, compaction-time memory update
-  prompts.py                       # general agent and self-review prompts (CLI/kanban-worker path)
+  llm.py                       # OpenAI-compatible client
+  persona_chat.py                # continuous per-staff chat, compaction-time memory update
+  prompts.py                       # system prompt for the legacy non-staff /api/chat path
   staff.py                          # staff roster: definition/memory/workspace/skills per staff
   state.py                          # session save/load helpers
-  subprocess_worker.py               # background sub-agent/kanban-worker subprocess entry point
+  subprocess_worker.py               # kanban task subprocess entry point (staff_ref only)
   tools/
     browser.py           # browser/search tools
     cli.js                # minimal Chrome CDP controller
     cdp.js                 # CDP helper
     compact.py              # compact_context tool
     files.py                 # read/list/search/write/patch tools
-    kanban.py                 # kanban task board tools (staff_ref dispatch)
-    memory.py                  # persistent global memory tool
+    kanban.py                 # kanban task board tools (staff_ref required)
     persona_chat_tools.py       # search_conversation_history / read_conversation_at
     registry.py                  # tool registry
     respond.py                    # final response tool
-    staff.py                       # staff tools: list/load/create, memory flag, private
-                                    # skills, chief-only staff_peek_*
-    skills.py                       # global skill management tools
-    subprocess_tools.py               # plan_subagent and plan_subllm tools
+    staff.py                       # staff tools: list/load/create, memory (no-op flag),
+                                    # skill_list/skill_view/skill_manage (private + shared
+                                    # read-only), chief-only staff_peek_*
     terminal.py                        # terminal command tool
   web/
     server.py              # FastAPI app: staff/chat/kanban/session routes, serves the built UI
     frontend/               # Vite + React UI (village map, dialogue chat, character sheet,
                               # quest board, file browser)
 staff/                  # the roster (DEFINITION.md + memory.md + workspace/ + skills/ + chat/ per staff)
-skills/                 # reusable global skills
-memories/               # persistent USER.md and MEMORY.md
+skills/                 # shared, hand-curated skill library -- read-only through any tool
 sessions/               # saved conversations, kanban boards
 reports/                # generated outputs
-run_agent.py            # primary entry point
+run_agent.py            # entry point: web UI + browser profile setup
 ```
 
 ## Context And Memory
@@ -268,22 +240,11 @@ The agent keeps context lean by:
 - spilling oversized browser results to `sessions/.tool_cache/<session_id>/`
 - preserving session JSON under `sessions/`
 
-Use the global `memory` tool for stable preferences and project facts outside any
-specific staff member's scope. Use `skills` for reusable task workflows, templates,
-scripts, and checklists -- either the global library (`skills/`) or a staff member's
-own private one (`staff/<name>/skills/`).
-
-Self-review runs in a background thread after a CLI/kanban-worker turn session is
-saved. The user-facing response returns immediately; any memory/skill improvements are
-handled afterward and recorded as `sessions/self_review_<session_id>.json`.
-
-## Background Planning Tools
-
-`plan_subagent` starts a backend general-agent subprocess from a `user_prompt`. It does not require a system prompt because it uses this repo's general agent prompt.
-
-`plan_subllm` starts a backend model-only subprocess from `system_prompt` and `user_prompt`.
-
-Both return immediately with a `cache_path`. The subprocess writes queued/running/completed/error status into that JSON file, plus the final result. Sub-agent runs also write live messages while they execute.
+Use `memory` for durable facts scoped to whoever is calling it (chief or a domain
+staff member -- there is no separate global memory store). Use `skill_list`/
+`skill_view`/`skill_manage` for reusable task workflows, templates, and checklists --
+each call is scoped to the caller's own private skills plus the shared, read-only
+library at `skills/`.
 
 ## History
 
@@ -299,3 +260,10 @@ entirely, along with the research-ideation Kanban pipeline that was built on top
 it. The web UI went through two parallel design explorations (a conventional
 sidebar-and-chat layout, and the current village-map/dialogue-box/quest-board one)
 before settling on the latter as the primary frontend.
+
+Once the staff system covered every real use case, the CLI (`cli.py`), interactive
+`ChatSession`, background self-review, and the generic non-staff Kanban/`tool_subagent`
+worker path were all removed -- every task now runs inside a staff member's own
+persistent chat (`staff_ref` is required on every Kanban task), and `memory`/
+`skill_list`/`skill_view`/`skill_manage` are single tool sets shared by chief and
+every staff member instead of separate global and per-staff versions.

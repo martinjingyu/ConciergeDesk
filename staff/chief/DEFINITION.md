@@ -16,10 +16,10 @@ tools:
 - staff_create
 - staff_peek_memory
 - staff_peek_files
-- staff_skill_list
-- staff_skill_view
-- staff_skill_save
-- staff_memory
+- skill_list
+- skill_view
+- skill_manage
+- memory
 - search_conversation_history
 - read_conversation_at
 - respond_to_user

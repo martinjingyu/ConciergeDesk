@@ -219,36 +219,6 @@ def _active_session_ids() -> set[str]:
     return ids
 
 
-def _skills_index() -> str:
-    from ..tools import load_builtin_tools, registry
-
-    load_builtin_tools()
-    if "skills_list" not in registry.names:
-        return ""
-    try:
-        result = registry.dispatch("skills_list", {}, {"task_id": "web_self_review"})
-        data = json.loads(result)
-        lines = []
-        for skill in data.get("skills", []):
-            cat = f"{skill.get('category')}/" if skill.get("category") else ""
-            audience = skill.get("audience")
-            audience_text = f" [audience: {audience}]" if audience else ""
-            lines.append(f"- {cat}{skill.get('name')}{audience_text}: {skill.get('description')}")
-        return "\n".join(lines)
-    except Exception:
-        return ""
-
-
-def _parse_self_review_command(message: str) -> str | None:
-    stripped = message.strip()
-    for command in ("/self-review", "/review-self", "/sr"):
-        if stripped == command:
-            return ""
-        if stripped.startswith(command + " "):
-            return stripped[len(command) :].strip()
-    return None
-
-
 def _list_sessions() -> list[dict]:
     sub_ids    = _sub_session_ids()
     active_ids = _active_session_ids()
@@ -524,7 +494,6 @@ def _auto_resume_session(session_id: str, wake: dict) -> None:
             ui = _WebStreamUI(q)
             agent = GeneralAgent(
                 max_iterations=30,
-                self_review=False,
                 ui=ui,
                 session_id=session_id,
                 cancel_check=lambda: bool(_chat_sessions.get(session_id, {}).get("cancel")),
@@ -853,47 +822,15 @@ async def chat_send(body: dict) -> dict:
     history = (sess or {}).get("history") or (_session_messages(sid) if sid else [])
     display_history = [*history, {"role": "user", "content": message}]
     _chat_sessions[sid] = {"history": display_history, "q": q, "running": True, "cancel": False}
-    self_review_request = _parse_self_review_command(message)
 
     def _run() -> None:
         try:
-            if self_review_request is not None:
-                if not self_review_request:
-                    q.put({"type": "error", "error": "Usage: /self-review <what should the agent learn or improve?>"})
-                    return
-                from ..self_review import trigger_self_review
-
-                q.put({"type": "event", "label": "self-review", "detail": "starting"})
-                trigger_self_review(
-                    session_id=sid,
-                    task_id=f"web_self_review_{datetime.now().strftime('%H%M%S')}",
-                    messages=history,
-                    skills_index=_skills_index(),
-                    model=model,
-                    provider=provider,
-                    extra_instruction=self_review_request,
-                    background=False,
-                )
-                q.put({"type": "event", "label": "self-review", "detail": "complete"})
-                from ..state import save_session
-
-                updated_history = [
-                    *history,
-                    {"role": "user", "content": message},
-                    {"role": "assistant", "content": "Self-review completed."},
-                ]
-                _chat_sessions[sid]["history"] = updated_history
-                save_session(sid, updated_history)
-                q.put({"type": "done", "final": "Self-review completed."})
-                return
-
             from ..agent import GeneralAgent
             ui = _WebStreamUI(q)
             agent = GeneralAgent(
                 model=model,
                 provider=provider,
                 max_iterations=30,
-                self_review=False,
                 ui=ui,
                 session_id=sid,
                 cancel_check=lambda: bool(_chat_sessions.get(sid, {}).get("cancel")),

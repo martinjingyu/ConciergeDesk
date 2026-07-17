@@ -21,9 +21,8 @@ from typing import Any
 import yaml
 
 from .md_entries import read_entries, write_entries
-from .paths import staff_root
+from .paths import SKILLS_DIR, staff_root
 from .prompts import COMMON_AGENT_NOTES, shell_context
-from .tools.skills import _find_skill
 
 VALID_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
@@ -113,7 +112,7 @@ def _skills_path(name: str) -> Path:
     return _staff_dir(name) / "skills"
 
 
-def _parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
+def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     if not text.startswith("---"):
         return {}, text
     match = re.search(r"\n---\s*\n", text[3:])
@@ -123,6 +122,30 @@ def _parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     data = yaml.safe_load(text[3:end]) or {}
     body = text[match.end() + 3:]
     return (data if isinstance(data, dict) else {}), body
+
+
+def iter_shared_skills() -> list[Path]:
+    """All SKILL.md files in the shared, read-only skill library (SKILLS_DIR) --
+    pre-built by hand, not writable through any live tool. Used both by this module's
+    own `skills:` frontmatter allowlist lookup below and by tools/staff.py's
+    skill_list/skill_view/skill_manage tools."""
+    if not SKILLS_DIR.exists():
+        return []
+    return sorted(SKILLS_DIR.rglob("SKILL.md"))
+
+
+def find_shared_skill(name: str) -> Path | None:
+    fallback: Path | None = None
+    for skill_md in iter_shared_skills():
+        if fallback is None and skill_md.parent.name == name:
+            fallback = skill_md.parent
+        try:
+            frontmatter, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+            if frontmatter.get("name") == name:
+                return skill_md.parent
+        except OSError:
+            continue
+    return fallback
 
 
 def _validate_name(name: str) -> str | None:
@@ -148,7 +171,7 @@ def load_staff(name: str, *, refresh: bool = False) -> StaffMember:
     path = _definition_path(name)
     if not path.exists():
         raise FileNotFoundError(f"Staff member not found: {name} (looked in {path})")
-    frontmatter, body = _parse_frontmatter(path.read_text(encoding="utf-8", errors="replace"))
+    frontmatter, body = parse_frontmatter(path.read_text(encoding="utf-8", errors="replace"))
     member = StaffMember(
         name=name,
         frontmatter=frontmatter,
@@ -298,11 +321,11 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
     if member.skill_names:
         lines = []
         for skill_name in member.skill_names:
-            skill_dir = _find_skill(skill_name)
+            skill_dir = find_shared_skill(skill_name)
             if skill_dir is None:
                 continue
             skill_md = skill_dir / "SKILL.md"
-            frontmatter, _ = _parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+            frontmatter, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
             desc = str(frontmatter.get("description") or "").strip()
             lines.append(f"- {skill_name}" + (f" — {desc}" if desc else ""))
         if lines:
@@ -314,7 +337,7 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
         lines = []
         for skill_md in sorted(member.skills_path.glob("*/SKILL.md")):
             try:
-                frontmatter, _ = _parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+                frontmatter, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
             except OSError:
                 continue
             skill_name = str(frontmatter.get("name") or skill_md.parent.name)
@@ -323,8 +346,8 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
         if lines:
             parts.append(
                 "Your own private skills -- yours only, no other staff member can see or edit "
-                "these (use staff_skill_view to read the full procedure, staff_skill_save to add "
-                "or update one when you find a reusable pattern worth keeping):\n" + "\n".join(lines)
+                "these (use skill_view to read the full procedure, skill_manage to add or update "
+                "one when you find a reusable pattern worth keeping):\n" + "\n".join(lines)
             )
 
     if include_memory:
