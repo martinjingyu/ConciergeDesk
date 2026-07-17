@@ -7,4 +7,4 @@ __pycache__/
 /sessions/.tool_cache/
 /sessions
 /conciergedesk/web/frontend/node_modules/
-/conciergedesk/web/frontend/dist/
+/conciergedesk/web/frontend/dist/server.log
