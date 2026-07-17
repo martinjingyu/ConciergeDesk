@@ -227,6 +227,14 @@ body {
 }
 .dialogue-bubble.md-preview p:first-child { margin-top: 0; }
 .dialogue-bubble.md-preview p:last-child { margin-bottom: 0; }
+/* .md-preview's default heading color (--wood-dark) is too close to this bubble's
+   own tan-tinted background -- use the regular text color here instead, weight does
+   the differentiating. */
+.dialogue-bubble.md-preview h1,
+.dialogue-bubble.md-preview h2,
+.dialogue-bubble.md-preview h3 {
+  color: var(--ink);
+}
 
 /* ── Collapsible per-turn action log (tool calls the agent made this turn) ── */
 .dialogue-turn { display: flex; flex-direction: column; gap: 8px; }
