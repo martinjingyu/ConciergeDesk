@@ -508,14 +508,6 @@ def _auto_resume_session(session_id: str, wake: dict) -> None:
         content = f"[kanban notification] Board '{board}' pipeline_complete."
         if extra:
             content += f"\n\nRequested follow-up: {extra}"
-        if wake.get("has_meeting_task"):
-            content += (
-                "\n\nMeeting follow-up rule:\n"
-                "- Treat the meeting result as planning input for the next phase.\n"
-                "- Review the conclusion, then create downstream Kanban tasks or a Kanban pipeline for substantial deliverables.\n"
-                "- Do not perform the downstream worker work inline in this resumed turn unless the user explicitly asked for direct execution.\n"
-                "- After dispatching follow-up Kanban work, subscribe to completion notifications and respond_to_user."
-            )
         pending_msgs = [{"role": "user", "content": content}]
 
     trigger_message = "\n\n".join(m["content"] for m in pending_msgs)

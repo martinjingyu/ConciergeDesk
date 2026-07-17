@@ -122,11 +122,9 @@ def _start_parent_monitor(cache_path: Path) -> None:
 
 
 def _load_extra_tools(extra_tools: list[str]) -> None:
-    """Register optional tool sets requested by the task payload."""
-    for name in extra_tools:
-        if name == "meeting":
-            from .tools.meeting import register_moderator_tools
-            register_moderator_tools()
+    """Register optional tool sets requested by the task payload. No named sets are
+    wired up right now -- kept as the extension point for a future one."""
+    pass
 
 
 def _run_staff_task(staff_ref: str, prompt: str, payload: dict[str, Any], cache_path: Path) -> None:
