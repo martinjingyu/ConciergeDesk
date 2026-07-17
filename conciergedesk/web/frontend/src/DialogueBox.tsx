@@ -22,12 +22,12 @@ function displayableMessages(messages: ChatMessage[]): ChatMessage[] {
   );
 }
 
-export default function ChatPanel({ title, subtitle, avatar, loadHistory, send, reloadKey }: Props) {
+export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, reloadKey }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -38,7 +38,7 @@ export default function ChatPanel({ title, subtitle, avatar, loadHistory, send, 
   }, [reloadKey]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
   async function onSend() {
@@ -60,42 +60,44 @@ export default function ChatPanel({ title, subtitle, avatar, loadHistory, send, 
   const shown = displayableMessages(messages);
 
   return (
-    <div className="panel chat-col">
-      <div className="chat-header">
-        <div className="avatar">{avatar}</div>
-        <div>
-          <h2>{title}</h2>
-          {subtitle && <p>{subtitle}</p>}
-        </div>
-      </div>
-      <div className="messages" ref={scrollRef}>
+    <div className="panel dialogue-col">
+      <div className="dialogue-log" ref={logRef}>
         {loading && <div className="empty-state">Loading…</div>}
         {!loading && shown.length === 0 && (
-          <div className="empty-state">Say hello — this conversation just keeps going, no need to start over.</div>
+          <div className="empty-state">Walk up and say hello — this conversation just keeps going, no need to start over.</div>
         )}
         {shown.map((m, i) => (
-          <div key={i} className={`bubble ${m.role}`}>
-            {m.content}
+          <div key={i} className={`dialogue-line ${m.role}`}>
+            <span className="dialogue-portrait">{m.role === "user" ? "🧑" : avatar}</span>
+            <div className="dialogue-bubble">{m.content}</div>
           </div>
         ))}
-        {busy && <div className="bubble assistant">…</div>}
+        {busy && (
+          <div className="dialogue-line assistant">
+            <span className="dialogue-portrait">{avatar}</span>
+            <div className="dialogue-bubble">…</div>
+          </div>
+        )}
       </div>
-      <div className="composer">
-        <textarea
-          rows={2}
-          value={draft}
-          placeholder="Type a message…"
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              onSend();
-            }
-          }}
-        />
-        <button onClick={onSend} disabled={busy || !draft.trim()}>
-          Send
-        </button>
+      <div className="dialogue-box">
+        <span className="dialogue-nameplate">{avatar} {title}{subtitle ? ` — ${subtitle}` : ""}</span>
+        <div className="dialogue-input-row">
+          <textarea
+            rows={2}
+            value={draft}
+            placeholder="Say something…"
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                onSend();
+              }
+            }}
+          />
+          <button className="dialogue-send" onClick={onSend} disabled={busy || !draft.trim()}>
+            ▶ Talk
+          </button>
+        </div>
       </div>
     </div>
   );

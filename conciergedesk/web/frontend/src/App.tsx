@@ -1,15 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, type StaffSummary } from "./api";
-import ChatPanel from "./ChatPanel";
-import AgentDetail from "./AgentDetail";
+import VillageMap, { avatarFor } from "./VillageMap";
+import DialogueBox from "./DialogueBox";
+import CharacterSheet from "./CharacterSheet";
 import NewStaffModal from "./NewStaffModal";
-
-const AVATARS = ["🦊", "🐻", "🐰", "🦉", "🐿️", "🦔", "🐢", "🐨"];
-function avatarFor(name: string): string {
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return AVATARS[h % AVATARS.length];
-}
 
 export default function App() {
   const [staff, setStaff] = useState<StaffSummary[]>([]);
@@ -27,53 +21,20 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <div className="panel sidebar">
-        <h1>🏡 ConciergeDesk</h1>
+      <VillageMap staff={staff} selected={selected} onSelect={setSelected} onNewStaff={() => setShowNewStaff(true)} />
 
-        <button
-          className={`agent-btn chief ${isChief ? "active" : ""}`}
-          onClick={() => setSelected(null)}
-        >
-          <span className="avatar">🎩</span>
-          <div>
-            <div>Chief Concierge</div>
-            <div style={{ fontSize: "0.75rem", color: "var(--ink-soft)" }}>plans &amp; dispatches</div>
-          </div>
-        </button>
-
-        {staff.map((r) => (
-          <button
-            key={r.name}
-            className={`agent-btn ${selected === r.name ? "active" : ""}`}
-            onClick={() => setSelected(r.name)}
-          >
-            <span className="avatar">{avatarFor(r.name)}</span>
-            <div>
-              <div>{r.name}</div>
-              <div style={{ fontSize: "0.75rem", color: "var(--ink-soft)" }}>
-                {(r.description || "").slice(0, 40)}
-              </div>
-            </div>
-          </button>
-        ))}
-
-        <button className="new-role-btn" onClick={() => setShowNewStaff(true)}>
-          + New agent
-        </button>
-      </div>
-
-      <div className="main">
+      <div className="stage">
         {isChief ? (
-          <ChatPanel
+          <DialogueBox
             title="Chief Concierge"
-            subtitle="Plans your work and dispatches your agents"
+            subtitle="plans & dispatches"
             avatar="🎩"
             reloadKey="chief"
             loadHistory={api.chiefChatHistory}
             send={api.sendChiefChat}
           />
         ) : (
-          <ChatPanel
+          <DialogueBox
             title={selected!}
             subtitle={currentDescription}
             avatar={avatarFor(selected!)}
@@ -82,7 +43,7 @@ export default function App() {
             send={(msg) => api.sendStaffChat(selected!, msg)}
           />
         )}
-        <AgentDetail staffName={activeStaffName} key={activeStaffName} />
+        <CharacterSheet staffName={activeStaffName} isChief={isChief} key={activeStaffName} />
       </div>
 
       {showNewStaff && (

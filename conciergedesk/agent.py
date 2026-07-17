@@ -191,6 +191,7 @@ class GeneralAgent:
         *,
         model: str | None = None,
         provider: str | None = None,
+        reasoning_effort: str | None = None,
         max_iterations: int = 24,
         context_threshold_tokens: int = 90000,
         auto_compact: bool = True,
@@ -215,7 +216,7 @@ class GeneralAgent:
             set_workspace_root(workspace_root)
         ensure_project_dirs()
         load_builtin_tools()
-        self.llm = LLMClient(model=model, provider=provider)
+        self.llm = LLMClient(model=model, provider=provider, reasoning_effort=reasoning_effort)
         self.max_iterations = max_iterations
         self.context_threshold_tokens = context_threshold_tokens
         self.auto_compact = auto_compact

@@ -10,6 +10,8 @@
   --pink: #c99a92;
   --sky: #8fa9b3;
   --sun: #c9a15a;
+  --grass: #b7c398;
+  --grass-dark: #9fae7e;
   --radius: 12px;
   color-scheme: light;
 }
@@ -27,6 +29,8 @@
     --pink: #bd8c85;
     --sky: #7c98a1;
     --sun: #b8955c;
+    --grass: #576246;
+    --grass-dark: #454e37;
   }
 }
 
@@ -46,11 +50,13 @@ body {
 
 .app-shell {
   display: flex;
+  flex-direction: column;
   height: 100vh;
   overflow: hidden;
+  padding: 14px;
+  gap: 12px;
 }
 
-/* ── Cozy panel: soft parchment, subtle wood-toned border ─────────────── */
 .panel {
   background: var(--panel);
   border: 1.5px solid var(--wood);
@@ -58,149 +64,203 @@ body {
   box-shadow: 0 2px 8px rgba(74, 61, 49, 0.1);
 }
 
-.sidebar {
-  width: 260px;
+/* ── Village map: a horizontal strip of buildings you "walk into" ─────── */
+.village-map {
   flex-shrink: 0;
-  margin: 14px 0 14px 14px;
-  padding: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 16px 20px 12px;
+  overflow-x: auto;
+  background: linear-gradient(180deg, var(--grass) 0%, var(--grass-dark) 100%);
+  position: relative;
+}
+
+.village-map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 14px 14px;
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.village-title {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  margin-right: 6px;
+  align-self: center;
+}
+
+.tile-btn {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  color: #fff;
+  padding: 4px 2px;
+  position: relative;
+  z-index: 1;
 }
 
-.sidebar h1 {
-  font-size: 1.05rem;
-  font-weight: 700;
-  margin: 0 0 6px;
-  color: var(--wood-dark);
-}
-
-.agent-btn {
+.tile-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1.5px solid transparent;
+  justify-content: center;
+  font-size: 1.7rem;
+  background: var(--panel);
+  border: 2px solid var(--wood);
+  box-shadow: 0 3px 0 rgba(74, 61, 49, 0.25);
+  transition: transform 0.12s ease;
+}
+
+.tile-btn:hover .tile-icon { transform: translateY(-2px); }
+.tile-btn.active .tile-icon {
+  border-color: var(--sun);
+  box-shadow: 0 0 0 3px rgba(201, 161, 90, 0.4), 0 3px 0 rgba(74, 61, 49, 0.25);
+}
+
+.tile-btn.chief .tile-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--sun);
+  border-color: #fff;
+}
+
+.tile-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  max-width: 72px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-btn.new-tile .tile-icon {
   background: transparent;
-  cursor: pointer;
-  text-align: left;
-  color: var(--ink);
-  font: inherit;
+  border: 2px dashed rgba(255, 255, 255, 0.7);
+  color: #fff;
 }
 
-.agent-btn:hover { background: rgba(125, 148, 113, 0.12); }
-.agent-btn.active {
-  background: rgba(125, 148, 113, 0.18);
-  border-color: var(--accent);
+/* ── Main stage: dialogue box + character sheet, side by side ─────────── */
+.stage {
+  flex: 1;
+  display: flex;
+  gap: 14px;
+  min-height: 0;
 }
 
-.avatar {
-  width: 32px;
-  height: 32px;
+.dialogue-col {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dialogue-log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 4px;
+}
+
+.dialogue-line {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.dialogue-line.user { flex-direction: row-reverse; }
+
+.dialogue-portrait {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1rem;
   background: var(--sky);
-  flex-shrink: 0;
   border: 1.5px solid var(--wood);
+  flex-shrink: 0;
 }
 
-.agent-btn.chief .avatar { background: var(--sun); }
+.dialogue-line.user .dialogue-portrait { background: var(--accent); }
 
-.new-role-btn {
-  margin-top: auto;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1.5px dashed var(--wood);
-  background: transparent;
-  color: var(--ink-soft);
-  cursor: pointer;
-  font: inherit;
-}
-.new-role-btn:hover { background: rgba(169, 136, 104, 0.1); }
-
-.main {
-  flex: 1;
-  margin: 14px;
-  display: flex;
-  gap: 14px;
-  min-width: 0;
-}
-
-.chat-col {
-  flex: 2;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 16px;
-}
-
-.chat-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--wood);
-  margin-bottom: 10px;
-}
-
-.chat-header h2 { margin: 0; font-size: 1.1rem; }
-.chat-header p { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
-
-.messages {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 4px 2px;
-}
-
-.bubble {
-  max-width: 78%;
+.dialogue-bubble {
+  max-width: 74%;
   padding: 9px 13px;
   border-radius: 12px;
   line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.bubble.user {
-  align-self: flex-end;
-  background: var(--accent);
-  color: #fff;
-  border-bottom-right-radius: 3px;
-}
-
-.bubble.assistant {
-  align-self: flex-start;
   background: rgba(169, 136, 104, 0.14);
   border: 1px solid var(--wood);
-  border-bottom-left-radius: 3px;
 }
 
-.composer {
+.dialogue-line.user .dialogue-bubble {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent-dark);
+}
+
+/* the docked textbox, JRPG style: nameplate tab + input bar */
+.dialogue-box {
+  flex-shrink: 0;
+  margin: 10px;
+  margin-top: 0;
+  border-top: 1.5px solid var(--wood);
+  padding-top: 10px;
+}
+
+.dialogue-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--wood-dark);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 3px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.dialogue-input-row {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
 }
 
-.composer textarea {
+.dialogue-input-row textarea {
   flex: 1;
   resize: none;
   border-radius: 10px;
   border: 1.5px solid var(--wood);
   padding: 10px 12px;
   font: inherit;
-  background: var(--panel);
+  background: var(--bg);
   color: var(--ink);
 }
 
-.composer button, .primary-btn {
+.dialogue-send, .primary-btn {
   border-radius: 10px;
   border: none;
   background: var(--accent);
@@ -210,11 +270,12 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
-.composer button:hover, .primary-btn:hover { background: var(--accent-dark); }
-.composer button:active, .primary-btn:active { filter: brightness(0.95); }
-.composer button:disabled { opacity: 0.5; cursor: default; }
+.dialogue-send:hover, .primary-btn:hover { background: var(--accent-dark); }
+.dialogue-send:active, .primary-btn:active { filter: brightness(0.95); }
+.dialogue-send:disabled { opacity: 0.5; cursor: default; }
 
-.detail-col {
+/* ── Character sheet ────────────────────────────────────────────────── */
+.sheet-col {
   flex: 1.4;
   min-width: 360px;
   max-width: 640px;
@@ -223,6 +284,18 @@ body {
   display: flex;
   flex-direction: column;
 }
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--wood);
+}
+
+.sheet-header .dialogue-portrait { width: 40px; height: 40px; font-size: 1.2rem; }
+.sheet-header h2 { margin: 0; font-size: 1.05rem; }
+.sheet-header p { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
 
 .detail-tabs {
   display: flex;
@@ -252,7 +325,7 @@ body {
   min-height: 0;
 }
 
-.detail-col h3 {
+.detail-col h3, .sheet-col h3 {
   margin: 0 0 4px;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -263,7 +336,7 @@ body {
 .detail-section { margin-bottom: 16px; }
 .detail-section p { margin: 4px 0; }
 
-/* ── File browser ──────────────────────────────────────────────────── */
+/* ── File browser (used inside the Journal tab) ────────────────────── */
 .file-browser-wrap {
   display: flex;
   flex-direction: column;
@@ -286,8 +359,7 @@ body {
 .file-browser {
   display: flex;
   flex: 1;
-  height: 100%;
-  min-height: 300px;
+  min-height: 0;
   gap: 10px;
 }
 
@@ -329,7 +401,7 @@ body {
 .html-preview {
   width: 100%;
   height: 100%;
-  min-height: 300px;
+  min-height: 260px;
   border: 1px solid var(--wood);
   border-radius: 8px;
   background: #fff;
@@ -340,6 +412,12 @@ body {
   white-space: pre-wrap;
   word-break: break-word;
   font-family: ui-monospace, Consolas, monospace;
+}
+
+.journal-divider {
+  border: none;
+  border-top: 1px dashed var(--wood);
+  margin: 18px 0;
 }
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -367,23 +445,51 @@ body {
   font-size: 0.95rem;
 }
 
-.kanban-strip {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 8px 0;
-  border-top: 1px solid var(--wood);
-  margin-top: 10px;
+/* ── Quest board: a corkboard of pinned task cards ─────────────────── */
+.quest-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  padding: 4px 2px 10px;
+  background-image: radial-gradient(rgba(74, 61, 49, 0.06) 1px, transparent 1px);
+  background-size: 10px 10px;
+  border-radius: 10px;
 }
-.kanban-card {
-  flex-shrink: 0;
-  background: rgba(201, 161, 90, 0.14);
+
+.quest-card {
+  background: #fdf6e6;
   border: 1px solid var(--sun);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.8rem;
-  min-width: 120px;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  box-shadow: 0 2px 5px rgba(74, 61, 49, 0.15);
+  position: relative;
 }
+
+.quest-card::before {
+  content: "📌";
+  position: absolute;
+  top: -9px;
+  left: 10px;
+  font-size: 0.9rem;
+}
+
+.quest-card .quest-title { font-weight: 700; margin-bottom: 4px; }
+.quest-card .quest-meta { color: var(--ink-soft); font-size: 0.72rem; }
+
+.quest-status {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgba(125, 148, 113, 0.2);
+  color: var(--accent-dark);
+}
+.quest-status.error, .quest-status.blocked { background: rgba(201, 154, 146, 0.3); color: #8a3f36; }
+.quest-status.done { background: rgba(143, 169, 179, 0.3); color: #35596b; }
 
 .modal-backdrop {
   position: fixed;

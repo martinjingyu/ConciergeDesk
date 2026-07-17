@@ -76,6 +76,8 @@ export const api = {
       body: JSON.stringify({ message }),
     }),
   kanbanBoards: () => req<Array<Record<string, unknown>>>("/api/kanban"),
+  kanbanBoardDetail: (name: string) =>
+    req<{ tasks: Array<Record<string, unknown>> }>(`/api/kanban/${encodeURIComponent(name)}`),
   staffFiles: (name: string) =>
     req<{ staff: string; root: string; tree: FileNode[] }>(`/api/staff/${encodeURIComponent(name)}/files`),
   staffFileContent: (name: string, path: string) =>

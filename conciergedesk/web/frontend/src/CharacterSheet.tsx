@@ -1,49 +1,56 @@
 import { useEffect, useState } from "react";
 import { api, type StaffDetail } from "./api";
 import FileBrowser from "./FileBrowser";
+import QuestBoard from "./QuestBoard";
+import { avatarFor } from "./VillageMap";
 
-type Tab = "overview" | "capabilities" | "memory" | "files";
+type Tab = "stats" | "abilities" | "journal" | "quests";
 
-export default function AgentDetail({ staffName }: { staffName: string }) {
+export default function CharacterSheet({ staffName, isChief }: { staffName: string; isChief: boolean }) {
   const [detail, setDetail] = useState<StaffDetail | null>(null);
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("stats");
 
   useEffect(() => {
     setDetail(null);
-    setTab("overview");
+    setTab("stats");
     api.getStaff(staffName).then(setDetail).catch(() => setDetail(null));
   }, [staffName]);
 
   if (!detail) {
     return (
-      <div className="panel detail-col">
-        <div className="empty-state">Loading…</div>
+      <div className="panel sheet-col">
+        <div className="empty-state">Loading character sheet…</div>
       </div>
     );
   }
 
   const fm = detail.frontmatter || {};
+  const tabs: Tab[] = isChief ? ["stats", "abilities", "journal", "quests"] : ["stats", "abilities", "journal"];
 
   return (
-    <div className="panel detail-col">
+    <div className="panel sheet-col">
+      <div className="sheet-header">
+        <span className="dialogue-portrait">{isChief ? "🎩" : avatarFor(staffName)}</span>
+        <div>
+          <h2>{isChief ? "Chief Concierge" : staffName}</h2>
+          <p>{detail.description || "—"}</p>
+        </div>
+      </div>
+
       <div className="detail-tabs">
-        {(["overview", "capabilities", "memory", "files"] as Tab[]).map((t) => (
+        {tabs.map((t) => (
           <button key={t} className={`tab-btn ${tab === t ? "active" : ""}`} onClick={() => setTab(t)}>
-            {t === "overview" && "Overview"}
-            {t === "capabilities" && "Skills & Tools"}
-            {t === "memory" && `Memory${detail.memory_entries.length ? ` (${detail.memory_entries.length})` : ""}`}
-            {t === "files" && "Files"}
+            {t === "stats" && "Stats"}
+            {t === "abilities" && "Abilities"}
+            {t === "journal" && `Journal${detail.memory_entries.length ? ` (${detail.memory_entries.length})` : ""}`}
+            {t === "quests" && "Quests"}
           </button>
         ))}
       </div>
 
       <div className="detail-tab-body">
-        {tab === "overview" && (
+        {tab === "stats" && (
           <>
-            <div className="detail-section">
-              <h3>Description</h3>
-              <p>{detail.description || "—"}</p>
-            </div>
             {typeof fm.persona === "string" && fm.persona && (
               <div className="detail-section">
                 <h3>Persona</h3>
@@ -69,12 +76,12 @@ export default function AgentDetail({ staffName }: { staffName: string }) {
           </>
         )}
 
-        {tab === "capabilities" && (
+        {tab === "abilities" && (
           <>
             <div className="detail-section">
               <h3>Skills</h3>
               {detail.skills.length === 0 ? (
-                <p className="empty-state" style={{ margin: 0 }}>None assigned</p>
+                <p className="empty-state" style={{ margin: 0 }}>None learned yet</p>
               ) : (
                 <div className="chip-row">
                   {detail.skills.map((s) => <span className="chip" key={s}>{s}</span>)}
@@ -94,17 +101,25 @@ export default function AgentDetail({ staffName }: { staffName: string }) {
           </>
         )}
 
-        {tab === "memory" && (
-          detail.memory_entries.length === 0 ? (
-            <div className="empty-state">Nothing remembered yet</div>
-          ) : (
-            <ul className="memory-list">
-              {detail.memory_entries.map((e, i) => <li key={i}>{e}</li>)}
-            </ul>
-          )
+        {tab === "journal" && (
+          <>
+            <h3>Diary entries</h3>
+            {detail.memory_entries.length === 0 ? (
+              <p className="empty-state" style={{ margin: "0 0 10px" }}>Nothing remembered yet</p>
+            ) : (
+              <ul className="memory-list" style={{ marginBottom: 10 }}>
+                {detail.memory_entries.map((e, i) => <li key={i}>{e}</li>)}
+              </ul>
+            )}
+            <hr className="journal-divider" />
+            <h3>Pages &amp; notes</h3>
+            <div style={{ height: 320, marginTop: 8 }}>
+              <FileBrowser staffName={staffName} />
+            </div>
+          </>
         )}
 
-        {tab === "files" && <FileBrowser staffName={staffName} />}
+        {tab === "quests" && <QuestBoard />}
       </div>
     </div>
   );
