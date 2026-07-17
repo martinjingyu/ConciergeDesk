@@ -56,6 +56,20 @@ function groupIntoTurns(messages: ChatMessage[]): Turn[] {
       if (toolCalls.length > 0) {
         const thought = typeof m.content === "string" ? m.content : "";
         for (const tc of toolCalls) {
+          if (tc.function?.name === "respond_to_user") {
+            // The turn's real final answer lives in THIS tool call's arguments, not
+            // a separate plain-content assistant message -- pull it out instead of
+            // burying it as just another step in the collapsed action log.
+            try {
+              const args = JSON.parse(tc.function.arguments || "{}");
+              if (typeof args.message === "string" && args.message.trim()) {
+                current.finalText = args.message;
+              }
+            } catch {
+              // malformed arguments -- fall through, nothing to show for this call
+            }
+            continue;
+          }
           const step: ActionStep = { thought, toolName: tc.function?.name || "?", args: tc.function?.arguments || "", result: null };
           current.steps.push(step);
           stepById[tc.id] = step;
