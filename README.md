@@ -35,56 +35,44 @@ It supports:
   (`staff_ref` is required)
 - Automatic context compaction and large-result spill-to-disk
 
-## Setup
+## Setup: from a fresh machine
 
-Install Python dependencies:
-
-```powershell
-pip install -r requirements.txt
-```
-
-Choose one provider.
-
-DeepSeek API key mode:
+Prerequisites (Windows):
 
 ```powershell
-$env:AGENT_PROVIDER="deepseek"
-$env:DEEPSEEK_API_KEY="your-key"
-$env:DEEPSEEK_MODEL="deepseek-v4-flash"
-$env:DEEPSEEK_THINKING="disabled"
+winget install Python.Python.3.12 OpenJS.NodeJS.LTS Git.Git
 ```
 
-Codex API mode:
+Clone the repo, then run the bootstrap script from the repo root:
 
 ```powershell
-codex login
-$env:AGENT_PROVIDER="codex"
-$env:CODEX_MODEL="gpt-5.4"
+git clone <this-repo-url> ConciergeDesk
+cd ConciergeDesk
+powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 
-Codex mode reads the OAuth access token from `%USERPROFILE%\.codex\auth.json` by default. You can override with:
+`setup.ps1` installs Python dependencies (`requirements.txt`), copies `.env.example`
+to `.env` if you don't have one yet, and builds the web frontend
+(`npm install` + `npm run build` under `conciergedesk/web/frontend/`).
 
-```powershell
-$env:CODEX_HOME="C:\path\to\.codex"
-$env:CODEX_BASE_URL="https://chatgpt.com/backend-api/codex"
-$env:CODEX_MAX_RETRIES="8"
-$env:CODEX_RETRY_SLEEP="3.5"
+Then edit `.env` and set your API key. `.env` is loaded automatically
+(`conciergedesk/env.py`) — no need to export shell variables. The default provider is
+DeepSeek; only `DEEPSEEK_API_KEY` is required to get started:
+
+```text
+AGENT_PROVIDER=deepseek
+DEEPSEEK_API_KEY=your-key
 ```
 
-Generic OpenAI-compatible mode also works:
+Codex mode reads the OAuth access token from `%USERPROFILE%\.codex\auth.json` after
+`codex login` — set `AGENT_PROVIDER=codex` in `.env` instead, no key needed. Generic
+OpenAI-compatible mode (`AGENT_PROVIDER=openai`) also works; see `.env.example` for
+every field, including the optional `AGENT_WORKSPACE_ROOT` override.
 
-```powershell
-$env:AGENT_PROVIDER="openai"
-$env:OPENAI_API_KEY="your-key"
-$env:OPENAI_BASE_URL="https://api.openai.com/v1"
-$env:OPENAI_MODEL="gpt-4o-mini"
-```
-
-Optional workspace override:
-
-```powershell
-$env:AGENT_WORKSPACE_ROOT="C:\Users\LX034\Code"
-```
+Browser tools (`browser_navigate`, `google_search`, ...) need the `agent_browser`
+package, a local sibling repo rather than a PyPI package
+(`pip install -e ..\agentBrowser`). It's entirely optional — without it, every other
+tool still works, browser tools just don't get registered.
 
 ## Run: Web UI
 
@@ -97,7 +85,8 @@ The chief Concierge is auto-bootstrapped on first use. New staff are created thr
 the chief's chat (or `staff_create` directly) — there are no pre-baked staff members;
 you define your own roster for your own domains.
 
-First-time frontend build (only needed once, or after pulling frontend changes):
+`setup.ps1` already builds the frontend once; rebuild manually after pulling frontend
+changes:
 
 ```powershell
 cd conciergedesk\web\frontend
