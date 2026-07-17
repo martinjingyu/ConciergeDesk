@@ -24,8 +24,8 @@ description: Windows 环境下文件读写、路径操作的最佳实践。涵�
 
 ```python
 # ✅ 推荐 — 直接 Python 文件 I/O，原生支持 UTF-8
-read_file(path="reports/某学校/某专业.md")
-read_file(path="candidates/1/stage1_profile.json")
+read_file(path="workspace/some-note.md")
+read_file(path="workspace/index.json")
 read_file(path="C:/Users/.../某文件.docx")  # 也支持 .docx！
 ```
 
