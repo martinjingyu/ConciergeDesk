@@ -346,6 +346,7 @@ _CHIEF_TOOLS = [
     "staff_peek_memory", "staff_peek_files",
     "staff_skill_list", "staff_skill_view", "staff_skill_save", "staff_memory",
     "search_conversation_history", "read_conversation_at", "respond_to_user",
+    "read_file",
 ]
 
 
