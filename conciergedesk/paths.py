@@ -1,19 +1,53 @@
 from __future__ import annotations
 
 import os
+import shutil
+import sys
 import threading
 from pathlib import Path
 
 SOURCE_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MEMORIES_DIR = PROJECT_ROOT / "memories"
+
+# Bundled seed content, addressed relative to the code (not PROJECT_ROOT) so it
+# resolves correctly whether this is a git checkout, a pip install, or a PyInstaller
+# build with --add-data conciergedesk/bootstrap_data -- same treatment as
+# web/frontend/dist. Read-only template, never written to at runtime.
+SEED_SKILLS_DIR = SOURCE_DIR / "bootstrap_data" / "skills"
+SEED_CHIEF_SKILLS_DIR = SOURCE_DIR / "bootstrap_data" / "chief_skills"
+
+
+def _default_data_root() -> Path:
+    # Packaged (PyInstaller) builds: sys.frozen is set and __file__ points inside the
+    # bundle's extracted/internal folder, not next to the exe -- deriving the data root
+    # from __file__ there would put staff/sessions/skills/.env inside the app bundle
+    # itself (gets wiped on every reinstall/update). Use the exe's own folder instead.
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parents[1]
+
+
+# AGENT_DATA_ROOT is an explicit escape hatch for anyone who wants staff/sessions/skills
+# stored somewhere other than next to the code/exe (e.g. a synced folder) -- set as a
+# real OS/process environment variable before the app starts, not via .env (loading
+# .env itself depends on PROJECT_ROOT being resolved first, see env.py).
+PROJECT_ROOT = (
+    Path(os.environ["AGENT_DATA_ROOT"]).expanduser().resolve()
+    if os.environ.get("AGENT_DATA_ROOT")
+    else _default_data_root()
+)
 SKILLS_DIR = PROJECT_ROOT / "skills"
 SESSIONS_DIR = PROJECT_ROOT / "sessions"
 
 
 def ensure_project_dirs() -> None:
-    for path in (MEMORIES_DIR, SKILLS_DIR, SESSIONS_DIR):
+    for path in (SKILLS_DIR, SESSIONS_DIR):
         path.mkdir(parents=True, exist_ok=True)
+    # First run against this PROJECT_ROOT (a fresh AGENT_DATA_ROOT, or a packaged
+    # build's first launch): populate the shared skill library from the bundled seed.
+    # Only when the live dir is genuinely empty -- never overwrites a user's own edits,
+    # and is a no-op for the normal git checkout where SKILLS_DIR already has content.
+    if SEED_SKILLS_DIR.exists() and not any(SKILLS_DIR.iterdir()):
+        shutil.copytree(SEED_SKILLS_DIR, SKILLS_DIR, dirs_exist_ok=True)
 
 
 # Thread-local, not a plain module global: embedding projects that run multiple

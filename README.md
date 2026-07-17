@@ -69,6 +69,17 @@ Codex mode reads the OAuth access token from `%USERPROFILE%\.codex\auth.json` af
 OpenAI-compatible mode (`AGENT_PROVIDER=openai`) also works; see `.env.example` for
 every field, including the optional `AGENT_WORKSPACE_ROOT` override.
 
+All runtime data (`.env`, `staff/`, `sessions/`, `skills/`, `.agentbrowser/`) lives
+next to the code by default (or next to the `.exe`, in a packaged build —
+`conciergedesk/paths.py` detects `sys.frozen`). To point it somewhere else entirely
+(e.g. a synced folder), set `AGENT_DATA_ROOT` as a real environment variable before
+launching — not in `.env`, since `.env`'s own location is derived from this value:
+
+```powershell
+$env:AGENT_DATA_ROOT="D:\ConciergeDeskData"
+python .\run_agent.py
+```
+
 Browser tools (`browser_navigate`, `google_search`, ...) need the `agent_browser`
 package, not on PyPI — install it from source:
 
@@ -124,7 +135,7 @@ Or open a manual login session:
 python .\run_agent.py --login-browser
 ```
 
-After login, close Chrome completely. Future agent runs copy `conciergedesk/.agentbrowser/profiles/shared` into a per-run scratch profile, so cookies are reused but the shared profile is not mutated during the run.
+After login, close Chrome completely. Future agent runs copy `.agentbrowser/profiles/shared` into a per-run scratch profile, so cookies are reused but the shared profile is not mutated during the run.
 
 ## Staff
 
@@ -191,6 +202,9 @@ additionally gathers every other staff member's memory and synthesizes a cross-d
 ```text
 conciergedesk/
   agent.py                # general tool-call loop, compaction, session save
+  bootstrap_data/           # seed content copied into a fresh PROJECT_ROOT on first run
+                            # (shared skills/, chief's private skills) -- see paths.py's
+                            # ensure_project_dirs() and persona_chat's ensure_chief_staff()
   browser_profile.py       # shared/scratch browser profile management
   context.py                 # rough token counting, LLM compaction, JSON-response parsing
   llm.py                       # OpenAI-compatible client

@@ -7,8 +7,9 @@ import sqlite3
 import subprocess
 from pathlib import Path
 
+from .paths import PROJECT_ROOT
 
-PROFILES_DIR = Path(__file__).parent / ".agentbrowser" / "profiles"
+PROFILES_DIR = PROJECT_ROOT / ".agentbrowser" / "profiles"
 DEFAULT_CHROME_USER_DATA = Path(os.environ.get("LOCALAPPDATA", "")) / "Google" / "Chrome" / "User Data"
 
 CACHE_DIRS = shutil.ignore_patterns(

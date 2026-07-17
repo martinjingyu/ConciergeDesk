@@ -129,9 +129,16 @@ def _spawn_worker(task: dict[str, Any], board: str, runtime: dict[str, Any]) -> 
     kwargs: dict[str, Any] = {}
     if os.name == "nt":
         kwargs["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
+    # A packaged (PyInstaller) build has no separate python.exe -- sys.executable IS the
+    # frozen app, which doesn't understand `-m`. Re-exec it with a marker flag instead;
+    # run_agent.py's main() intercepts it and dispatches straight to subprocess_worker.
+    if getattr(sys, "frozen", False):
+        cmd = [sys.executable, "--subprocess-worker", str(payload_path)]
+    else:
+        cmd = [sys.executable, "-B", "-m", "conciergedesk.subprocess_worker", str(payload_path)]
     with stdout_path.open("w", encoding="utf-8") as stdout, stderr_path.open("w", encoding="utf-8") as stderr:
         proc = subprocess.Popen(
-            [sys.executable, "-B", "-m", "conciergedesk.subprocess_worker", str(payload_path)],
+            cmd,
             cwd=str(PROJECT_ROOT),
             stdin=subprocess.DEVNULL,
             stdout=stdout,

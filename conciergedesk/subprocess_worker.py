@@ -182,12 +182,19 @@ def _auto_advance(payload: dict[str, Any]) -> None:
         print(f"[kanban auto-advance] failed: {exc}", file=sys.stderr)
 
 
-def main() -> int:
-    if len(sys.argv) != 2:
+def main(argv: list[str] | None = None) -> int:
+    """argv defaults to sys.argv[1:] for the normal `python -m
+    conciergedesk.subprocess_worker <payload.json>` invocation used in dev. A packaged
+    (PyInstaller) build has no separate python.exe to `-m` into -- sys.executable IS the
+    frozen app -- so run_agent.py instead re-execs itself with a `--subprocess-worker`
+    marker and calls this directly with the remaining args; see kanban.py's
+    _spawn_worker() for the frozen-vs-dev command split."""
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1:
         print("usage: python -m conciergedesk.subprocess_worker <payload.json>", file=sys.stderr)
         return 2
     load_dotenv()
-    payload_path = Path(sys.argv[1]).resolve()
+    payload_path = Path(argv[0]).resolve()
     payload = json.loads(payload_path.read_text(encoding="utf-8"))
     cache_path = Path(payload["cache_path"]).resolve()
     _start_parent_monitor(cache_path)

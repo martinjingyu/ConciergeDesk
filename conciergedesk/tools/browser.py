@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
 import agent_browser as ab
 
+from ..paths import PROJECT_ROOT
 from .registry import json_result, registry
 
 # Point agent_browser at the project-local profiles directory so login state
-# stays alongside the code rather than in the user's home directory.
-_PROFILES_DIR = Path(__file__).parent.parent / ".agentbrowser" / "profiles"
+# stays alongside the code (or, in a packaged build, alongside the exe -- see
+# paths.PROJECT_ROOT) rather than in the user's home directory.
+_PROFILES_DIR = PROJECT_ROOT / ".agentbrowser" / "profiles"
 os.environ.setdefault("AGENT_BROWSER_PROFILES_DIR", str(_PROFILES_DIR))
 
 

@@ -351,11 +351,30 @@ _CHIEF_TOOLS = [
 ]
 
 
+def _seed_chief_skills(member: staff_api.StaffMember) -> None:
+    """Chief's own purpose text references its private skills by name (e.g.
+    kanban-background-dispatch) -- without this, a fresh PROJECT_ROOT (new
+    AGENT_DATA_ROOT, a packaged build's first launch) would give chief a purpose that
+    points at skills that don't exist. Called on every ensure_chief_staff(), not just
+    creation, so it's also self-healing if the skills dir is ever found empty (e.g.
+    right after this project's own skills got reorganized on disk)."""
+    import shutil
+    from .paths import SEED_CHIEF_SKILLS_DIR
+
+    if member.skills_path is None or not SEED_CHIEF_SKILLS_DIR.exists():
+        return
+    if member.skills_path.exists() and any(member.skills_path.iterdir()):
+        return
+    shutil.copytree(SEED_CHIEF_SKILLS_DIR, member.skills_path, dirs_exist_ok=True)
+
+
 def ensure_chief_staff() -> staff_api.StaffMember:
     try:
-        return staff_api.load_staff(CHIEF_STAFF_NAME)
+        member = staff_api.load_staff(CHIEF_STAFF_NAME)
+        _seed_chief_skills(member)
+        return member
     except FileNotFoundError:
-        return staff_api.create_staff(
+        member = staff_api.create_staff(
             CHIEF_STAFF_NAME,
             description="The chief Concierge -- plans work and dispatches domain agents.",
             purpose=(
@@ -392,6 +411,8 @@ def ensure_chief_staff() -> staff_api.StaffMember:
             ),
             tools=_CHIEF_TOOLS,
         )
+        _seed_chief_skills(member)
+        return member
 
 
 def send_message(staff_name: str, text: str) -> str:
