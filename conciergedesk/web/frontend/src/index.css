@@ -222,6 +222,62 @@ body {
   border-color: var(--accent-dark);
 }
 
+.dialogue-bubble.md-preview {
+  white-space: normal;
+}
+.dialogue-bubble.md-preview p:first-child { margin-top: 0; }
+.dialogue-bubble.md-preview p:last-child { margin-bottom: 0; }
+
+/* ── Collapsible per-turn action log (tool calls the agent made this turn) ── */
+.dialogue-turn { display: flex; flex-direction: column; gap: 8px; }
+
+.action-log {
+  align-self: flex-start;
+  max-width: 74%;
+  margin-left: 44px; /* align under the assistant portrait column */
+}
+
+.action-log-toggle {
+  background: transparent;
+  border: 1px dashed var(--wood);
+  border-radius: 8px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.action-log-toggle:hover { background: rgba(169, 136, 104, 0.1); color: var(--ink); }
+
+.action-log-body {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-step {
+  background: rgba(143, 169, 179, 0.12);
+  border: 1px solid var(--sky);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+.action-thought { color: var(--ink-soft); margin-bottom: 4px; font-style: italic; }
+.action-tool-name { font-weight: 600; margin-bottom: 4px; }
+.action-args, .action-result {
+  background: rgba(169, 136, 104, 0.1);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 4px 0 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+}
+.action-result { color: var(--ink-soft); }
+
 /* the docked textbox, JRPG style: nameplate tab + input bar */
 .dialogue-box {
   flex-shrink: 0;

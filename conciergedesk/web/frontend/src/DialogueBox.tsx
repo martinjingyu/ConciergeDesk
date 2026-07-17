@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { marked } from "marked";
 import type { ChatMessage } from "./api";
 
 interface Props {
@@ -10,15 +11,88 @@ interface Props {
   reloadKey: string;
 }
 
-function displayableMessages(messages: ChatMessage[]): ChatMessage[] {
-  // Working history may contain a compaction-summary user message and tool-call
-  // exchanges -- only show plain user/assistant turns with real text content.
-  return messages.filter(
-    (m) =>
-      (m.role === "user" || m.role === "assistant") &&
-      typeof m.content === "string" &&
-      m.content.trim().length > 0 &&
-      !m.content.startsWith("[CONTEXT COMPACTION")
+interface ActionStep {
+  thought: string;
+  toolName: string;
+  args: string;
+  result: string | null;
+}
+
+interface Turn {
+  user: string;
+  steps: ActionStep[];
+  finalText: string | null;
+}
+
+function prettyJson(text: string): string {
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2);
+  } catch {
+    return text;
+  }
+}
+
+// Working history is the raw OpenAI-format transcript (user / assistant-with-tool_calls /
+// tool / final-assistant, repeated). Group it into one entry per user message so each
+// turn's tool-call steps can render as a separate collapsible action log above the
+// final reply, instead of dumping the whole raw transcript into the chat log.
+function groupIntoTurns(messages: ChatMessage[]): Turn[] {
+  const turns: Turn[] = [];
+  let current: Turn | null = null;
+  let stepById: Record<string, ActionStep> = {};
+
+  for (const m of messages) {
+    if (m.role === "user") {
+      const content = typeof m.content === "string" ? m.content : "";
+      if (content.startsWith("[CONTEXT COMPACTION")) continue; // synthetic, not a real turn
+      current = { user: content, steps: [], finalText: null };
+      turns.push(current);
+      stepById = {};
+      continue;
+    }
+    if (!current) continue;
+    if (m.role === "assistant") {
+      const toolCalls = (m.tool_calls as Array<{ id: string; function: { name: string; arguments: string } }>) || [];
+      if (toolCalls.length > 0) {
+        const thought = typeof m.content === "string" ? m.content : "";
+        for (const tc of toolCalls) {
+          const step: ActionStep = { thought, toolName: tc.function?.name || "?", args: tc.function?.arguments || "", result: null };
+          current.steps.push(step);
+          stepById[tc.id] = step;
+        }
+      } else if (typeof m.content === "string" && m.content.trim()) {
+        current.finalText = m.content;
+      }
+      continue;
+    }
+    if (m.role === "tool") {
+      const step = stepById[String(m.tool_call_id)];
+      if (step) step.result = typeof m.content === "string" ? m.content : JSON.stringify(m.content);
+    }
+  }
+  return turns;
+}
+
+function ActionLog({ steps }: { steps: ActionStep[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="action-log">
+      <button className="action-log-toggle" onClick={() => setOpen((o) => !o)}>
+        {open ? "▾" : "▸"} {steps.length} action{steps.length === 1 ? "" : "s"}
+      </button>
+      {open && (
+        <div className="action-log-body">
+          {steps.map((s, i) => (
+            <div className="action-step" key={i}>
+              {s.thought && <div className="action-thought">{s.thought}</div>}
+              <div className="action-tool-name">🔧 {s.toolName}</div>
+              <pre className="action-args">{prettyJson(s.args)}</pre>
+              {s.result && <pre className="action-result">{prettyJson(s.result)}</pre>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -29,12 +103,16 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   const [loading, setLoading] = useState(true);
   const logRef = useRef<HTMLDivElement>(null);
 
+  function refresh() {
+    return loadHistory()
+      .then((r) => setMessages(r.messages))
+      .catch(() => setMessages([]));
+  }
+
   useEffect(() => {
     setLoading(true);
-    loadHistory()
-      .then((r) => setMessages(r.messages))
-      .catch(() => setMessages([]))
-      .finally(() => setLoading(false));
+    refresh().finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
 
   useEffect(() => {
@@ -45,31 +123,42 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     const text = draft.trim();
     if (!text || busy) return;
     setDraft("");
-    setMessages((m) => [...m, { role: "user", content: text }]);
     setBusy(true);
     try {
-      const r = await send(text);
-      setMessages((m) => [...m, { role: "assistant", content: r.final }]);
+      await send(text);
+      await refresh(); // re-fetch so this turn's real tool-call steps are available, not just the final text
     } catch (e) {
-      setMessages((m) => [...m, { role: "assistant", content: `(error: ${String(e)})` }]);
+      setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: `(error: ${String(e)})` }]);
     } finally {
       setBusy(false);
     }
   }
 
-  const shown = displayableMessages(messages);
+  const turns = groupIntoTurns(messages);
 
   return (
     <div className="panel dialogue-col">
       <div className="dialogue-log" ref={logRef}>
         {loading && <div className="empty-state">Loading…</div>}
-        {!loading && shown.length === 0 && (
+        {!loading && turns.length === 0 && (
           <div className="empty-state">Walk up and say hello — this conversation just keeps going, no need to start over.</div>
         )}
-        {shown.map((m, i) => (
-          <div key={i} className={`dialogue-line ${m.role}`}>
-            <span className="dialogue-portrait">{m.role === "user" ? "🧑" : avatar}</span>
-            <div className="dialogue-bubble">{m.content}</div>
+        {turns.map((turn, i) => (
+          <div className="dialogue-turn" key={i}>
+            <div className="dialogue-line user">
+              <span className="dialogue-portrait">🧑</span>
+              <div className="dialogue-bubble">{turn.user}</div>
+            </div>
+            {turn.steps.length > 0 && <ActionLog steps={turn.steps} />}
+            {turn.finalText && (
+              <div className="dialogue-line assistant">
+                <span className="dialogue-portrait">{avatar}</span>
+                <div
+                  className="dialogue-bubble md-preview"
+                  dangerouslySetInnerHTML={{ __html: marked.parse(turn.finalText) as string }}
+                />
+              </div>
+            )}
           </div>
         ))}
         {busy && (
