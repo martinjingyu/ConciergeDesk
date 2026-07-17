@@ -31,10 +31,19 @@ try {
     Pop-Location
 }
 
+Write-Host "== Browser tools (optional) ==" -ForegroundColor Cyan
+$browserRepo = Join-Path $root "..\AgentBrowser"
+try {
+    if (-not (Test-Path $browserRepo)) {
+        git clone https://github.com/martinjingyu/AgentBrowser $browserRepo
+    }
+    python -m pip install -e $browserRepo
+} catch {
+    Write-Host "Skipping agent_browser install ($_) -- browser tools will stay disabled, everything else still works." -ForegroundColor Yellow
+}
+
 Write-Host ""
 Write-Host "== Setup complete ==" -ForegroundColor Green
-Write-Host "Browser tools are optional -- they need the agent_browser package from a sibling"
-Write-Host "repo (pip install -e ..\agentBrowser). Without it every other tool still works."
 Write-Host ""
 Write-Host "Next steps:"
 Write-Host "  1. Edit .env and set your API key (DEEPSEEK_API_KEY by default)."

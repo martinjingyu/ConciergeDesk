@@ -46,7 +46,7 @@ winget install Python.Python.3.12 OpenJS.NodeJS.LTS Git.Git
 Clone the repo, then run the bootstrap script from the repo root:
 
 ```powershell
-git clone <this-repo-url> ConciergeDesk
+git clone https://github.com/martinjingyu/ConciergeDesk
 cd ConciergeDesk
 powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
@@ -70,9 +70,15 @@ OpenAI-compatible mode (`AGENT_PROVIDER=openai`) also works; see `.env.example` 
 every field, including the optional `AGENT_WORKSPACE_ROOT` override.
 
 Browser tools (`browser_navigate`, `google_search`, ...) need the `agent_browser`
-package, a local sibling repo rather than a PyPI package
-(`pip install -e ..\agentBrowser`). It's entirely optional — without it, every other
-tool still works, browser tools just don't get registered.
+package, not on PyPI — install it from source:
+
+```powershell
+git clone https://github.com/martinjingyu/AgentBrowser ..\AgentBrowser
+pip install -e ..\AgentBrowser
+```
+
+It's entirely optional — without it, every other tool still works, browser tools just
+don't get registered.
 
 ## Run: Web UI
 
