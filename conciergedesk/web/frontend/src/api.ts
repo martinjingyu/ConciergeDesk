@@ -1,6 +1,19 @@
 export interface StaffSummary {
   name: string;
   description: string;
+  last_proactive_at: string | null;
+}
+
+export interface Schedule {
+  id: string;
+  staff: string;
+  prompt: string;
+  title: string;
+  run_at: string;
+  repeat: "daily" | "weekly" | null;
+  active: boolean;
+  created_at: string;
+  last_fired_at: string | null;
 }
 
 export interface StaffDetail {
@@ -100,4 +113,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(profileName ? { profile_name: profileName } : {}),
     }),
+  listSchedules: () => req<{ schedules: Schedule[] }>("/api/schedules"),
+  cancelSchedule: (staffName: string, scheduleId: string) =>
+    req<{ ok: boolean }>(
+      `/api/schedules/${encodeURIComponent(staffName)}/${encodeURIComponent(scheduleId)}/cancel`,
+      { method: "POST" }
+    ),
 };

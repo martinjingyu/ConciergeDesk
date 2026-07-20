@@ -52,6 +52,10 @@ class StaffMember:
     isolation here is structural (each run only ever gets its own path via runtime),
     not an audience-string convention, so one staff member can never read or edit
     another's private skills."""
+    schedules_path: Path | None = None
+    """This staff member's own schedules.json (see conciergedesk/schedules.py) --
+    same structural-isolation reasoning as skills_path: each staff can only ever
+    create/list/cancel its own schedules, never another's."""
 
     @property
     def description(self) -> str:
@@ -110,6 +114,10 @@ def _workspace_path(name: str) -> Path:
 
 def _skills_path(name: str) -> Path:
     return _staff_dir(name) / "skills"
+
+
+def _schedules_path(name: str) -> Path:
+    return _staff_dir(name) / "schedules.json"
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
@@ -179,6 +187,7 @@ def load_staff(name: str, *, refresh: bool = False) -> StaffMember:
         memory_path=_memory_path(name),
         workspace_path=_workspace_path(name),
         skills_path=_skills_path(name),
+        schedules_path=_schedules_path(name),
     )
     staff[name] = member
     return member

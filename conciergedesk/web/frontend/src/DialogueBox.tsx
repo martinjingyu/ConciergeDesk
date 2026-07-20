@@ -47,10 +47,12 @@ function groupIntoTurns(messages: ChatMessage[]): Turn[] {
     if (m.role === "user") {
       const content = typeof m.content === "string" ? m.content : "";
       if (content.startsWith("[CONTEXT COMPACTION")) continue; // synthetic, not a real turn
-      // A kanban board finishing triggers a real turn on the subscribed staff (see
-      // tools/kanban.py's fire_notifications/_notify_staff_ref) with this prefix --
-      // it's not something the user typed, render it distinctly (not as a user bubble).
-      const isNotification = content.startsWith("[kanban notification]");
+      // A kanban board finishing, or a staff-set schedule firing, triggers a real turn
+      // on that staff (see tools/kanban.py's fire_notifications and
+      // scheduler.py/persona_chat.notify_staff) with one of these prefixes -- it's not
+      // something the user typed, render it distinctly (not as a user bubble).
+      const isNotification =
+        content.startsWith("[kanban notification]") || content.startsWith("[scheduled task]");
       current = { user: content, isNotification, steps: [], finalText: null };
       turns.push(current);
       stepById = {};

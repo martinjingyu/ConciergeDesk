@@ -69,7 +69,9 @@ def tmp_data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(state_mod, "SESSIONS_DIR", sessions_dir)
     monkeypatch.setattr(background_mod, "SESSIONS_DIR", sessions_dir)
     monkeypatch.setattr(kanban_mod, "SESSIONS_DIR", sessions_dir)
-    monkeypatch.setattr(kanban_mod, "PROJECT_ROOT", tmp_path)
+    # kanban_mod no longer imports PROJECT_ROOT directly -- Popen's cwd now comes from
+    # subprocess_worker.spawn_payload(), which resolves paths.PROJECT_ROOT (patched
+    # above) via a local import at call time, so no separate module patch is needed here.
     monkeypatch.setattr(kanban_mod, "KANBAN_DIR", sessions_dir / "kanban")
     monkeypatch.setattr(kanban_mod, "NOTIFY_DIR", sessions_dir / "kanban" / ".notify")
     monkeypatch.setattr(browser_profile_mod, "PROJECT_ROOT", tmp_path)

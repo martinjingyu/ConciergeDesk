@@ -923,13 +923,17 @@ async def sse_events() -> StreamingResponse:
 
 @app.get("/api/staff")
 async def list_staff_route() -> dict:
-    from .. import staff as staff_api
+    from .. import persona_chat, staff as staff_api
     names = staff_api.list_staff()
     out = []
     for name in names:
         try:
             member = staff_api.load_staff(name)
-            out.append({"name": member.name, "description": member.description})
+            out.append({
+                "name": member.name,
+                "description": member.description,
+                "last_proactive_at": persona_chat.last_proactive_at(name),
+            })
         except Exception:
             continue
     return {"staff": out}
@@ -1150,6 +1154,26 @@ async def chief_chat_live_route(live_id: str) -> dict:
     return _persona_chat_live(live_id)
 
 
+@app.get("/api/schedules")
+async def list_schedules_route() -> dict:
+    from .. import schedules as schedules_api
+    return {"schedules": schedules_api.all_schedules_across_staff()}
+
+
+@app.post("/api/schedules/{name}/{schedule_id}/cancel")
+async def cancel_schedule_route(name: str, schedule_id: str) -> dict:
+    from .. import schedules as schedules_api
+    from .. import staff as staff_api
+    try:
+        member = staff_api.load_staff(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Staff member not found")
+    found = schedules_api.cancel_schedule(member, schedule_id)
+    if not found:
+        raise HTTPException(status_code=404, detail="Schedule not found or already inactive")
+    return {"ok": True}
+
+
 # ── Browser profile setup (one-time, from the UI instead of a CLI flag) ────
 # login_session() blocks until the user closes the Chrome window it opens, and
 # setup_profile() does file/sqlite copying that can take a few seconds for a large
@@ -1215,7 +1239,9 @@ async def browser_setup_profile_route(body: dict | None = None) -> dict:
 def run(port: int = 7855, host: str = "127.0.0.1") -> None:
     import os
     import uvicorn
+    from ..scheduler import start_scheduler_thread
     os.environ["AGENT_PARENT_PID"] = str(os.getpid())
     os.environ["AGENT_KILL_CHILDREN_ON_PARENT_EXIT"] = "1"
+    start_scheduler_thread()
     print(f"  Agent Dashboard → http://{host}:{port}")
     uvicorn.run(app, host=host, port=port, log_level="warning")

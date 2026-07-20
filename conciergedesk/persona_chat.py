@@ -25,6 +25,7 @@ from __future__ import annotations
 import concurrent.futures
 import json
 import os
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -158,7 +159,9 @@ def _build_staff_registry(member: staff_api.StaffMember):
     load_builtin_tools()
     register_persona_chat_tools()
     from .tools.staff import CHIEF_MANAGED_TOOLS, CHIEF_ONLY_TOOLS, register_staff_tools
+    from .tools.schedule import register_schedule_tools
     register_staff_tools()  # staff_list/staff_load -- harmless to register globally, gated by each member's own tool_names allowlist below
+    register_schedule_tools()  # schedule_create/list/cancel -- self-scoped via runtime["staff_name"], every staff gets these by default
     allowed = member.tool_names
     if allowed is None:
         # "Unrestricted" means the full default toolset, not literally everything --
@@ -481,3 +484,40 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
             # error) so .live_chat/ doesn't grow unbounded over a long-running server.
             if live_path is not None:
                 live_path.unlink(missing_ok=True)
+
+
+def _last_proactive_path(staff_name: str) -> Path:
+    return _chat_dir(staff_name) / ".last_proactive"
+
+
+def last_proactive_at(staff_name: str) -> str | None:
+    """Timestamp of this staff's most recent system-triggered turn (kanban completion,
+    scheduled task), for the web UI's village-map badge -- see notify_staff(). None if
+    it has never been proactively triggered."""
+    path = _last_proactive_path(staff_name)
+    if not path.exists():
+        return None
+    try:
+        return path.read_text(encoding="utf-8").strip() or None
+    except OSError:
+        return None
+
+
+def notify_staff(staff_ref: str, prompt: str) -> str | None:
+    """Runs a turn through staff_ref's own persistent chat right now, so a background
+    event (a kanban board finishing, a schedule firing) becomes a real message the user
+    sees the next time they look at that staff's conversation -- not just a file sitting
+    around waiting for some unrelated future call to happen to pick it up. This is the
+    single place any future delivery mechanism (a desktop notification, etc.) should
+    hook into -- both tools/kanban.py's fire_notifications() and
+    subprocess_worker.py's _run_staff_task() (for kind="scheduled_task", spawned by
+    scheduler.py's polling loop) call this instead of invoking send_message() directly,
+    so there's exactly one choke point to extend. Returns the turn's final text, or
+    None if the turn failed."""
+    try:
+        final = send_message(staff_ref, prompt)
+        _last_proactive_path(staff_ref).write_text(datetime.now().isoformat(timespec="seconds"), encoding="utf-8")
+        return final
+    except Exception as exc:
+        print(f"[notify_staff] failed to notify staff '{staff_ref}': {exc}", file=sys.stderr)
+        return None

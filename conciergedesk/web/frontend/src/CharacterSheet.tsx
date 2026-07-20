@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { api, type StaffDetail } from "./api";
 import FileBrowser from "./FileBrowser";
 import QuestBoard from "./QuestBoard";
+import ScheduleBoard from "./ScheduleBoard";
 import { avatarFor } from "./VillageMap";
 
-type Tab = "stats" | "abilities" | "journal" | "quests";
+type Tab = "stats" | "abilities" | "journal" | "quests" | "schedules";
 
 export default function CharacterSheet({ staffName, isChief }: { staffName: string; isChief: boolean }) {
   const [detail, setDetail] = useState<StaffDetail | null>(null);
@@ -25,7 +26,9 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
   }
 
   const fm = detail.frontmatter || {};
-  const tabs: Tab[] = isChief ? ["stats", "abilities", "journal", "quests"] : ["stats", "abilities", "journal"];
+  const tabs: Tab[] = isChief
+    ? ["stats", "abilities", "journal", "quests", "schedules"]
+    : ["stats", "abilities", "journal", "schedules"];
 
   return (
     <div className="panel sheet-col">
@@ -44,6 +47,7 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
             {t === "abilities" && "Abilities"}
             {t === "journal" && `Journal${detail.memory_entries.length ? ` (${detail.memory_entries.length})` : ""}`}
             {t === "quests" && "Quests"}
+            {t === "schedules" && "Schedules"}
           </button>
         ))}
       </div>
@@ -120,6 +124,7 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
         )}
 
         {tab === "quests" && <QuestBoard />}
+        {tab === "schedules" && <ScheduleBoard />}
       </div>
     </div>
   );

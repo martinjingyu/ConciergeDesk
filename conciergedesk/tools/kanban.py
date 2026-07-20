@@ -3,14 +3,13 @@
 import json
 import os
 import shutil
-import subprocess
 import sys
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from ..paths import PROJECT_ROOT, SESSIONS_DIR
+from ..paths import SESSIONS_DIR
 from .registry import json_result, registry
 
 
@@ -122,37 +121,17 @@ def _spawn_worker(task: dict[str, Any], board: str, runtime: dict[str, Any]) -> 
         "kanban_board": board,
         "kanban_task_id": task["id"],
     }
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    cache_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    payload_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    from ..subprocess_worker import spawn_payload
 
-    from ..platform_utils import hidden_subprocess_kwargs
-
-    kwargs: dict[str, Any] = hidden_subprocess_kwargs()
-    # A packaged (PyInstaller) build has no separate python.exe -- sys.executable IS the
-    # frozen app, which doesn't understand `-m`. Re-exec it with a marker flag instead;
-    # run_agent.py's main() intercepts it and dispatches straight to subprocess_worker.
-    if getattr(sys, "frozen", False):
-        cmd = [sys.executable, "--subprocess-worker", str(payload_path)]
-    else:
-        cmd = [sys.executable, "-B", "-m", "conciergedesk.subprocess_worker", str(payload_path)]
-    with stdout_path.open("w", encoding="utf-8") as stdout, stderr_path.open("w", encoding="utf-8") as stderr:
-        proc = subprocess.Popen(
-            cmd,
-            cwd=str(PROJECT_ROOT),
-            stdin=subprocess.DEVNULL,
-            stdout=stdout,
-            stderr=stderr,
-            **kwargs,
-        )
-    return {
-        "pid": int(proc.pid),
-        "cache_path": str(cache_path),
-        "payload_path": str(payload_path),
-        "stdout_path": str(stdout_path),
-        "stderr_path": str(stderr_path),
-        "started_at": started_at,
-    }
+    result = spawn_payload(
+        payload,
+        cache_path=cache_path,
+        payload_path=payload_path,
+        stdout_path=stdout_path,
+        stderr_path=stderr_path,
+    )
+    result["started_at"] = started_at
+    return result
 
 
 def _worker_prompt(task: dict[str, Any], board: str) -> str:
@@ -958,30 +937,16 @@ def _notification_prompt(board_name: str, n_done: int, n_error: int, task_summar
     return content
 
 
-def _notify_staff_ref(staff_ref: str, prompt: str) -> None:
-    """Actually runs a turn through staff_ref's own persistent chat right now, so
-    'kanban board finished' becomes a real message the user sees the next time they
-    look at that staff's conversation -- not just a file sitting around waiting for
-    some unrelated future call to happen to pick it up (see the session_id/wake-file
-    path below, kept for the legacy non-staff /api/chat callers that still use it)."""
-    try:
-        from .. import persona_chat  # local: kanban.py is imported by tools/__init__,
-        # which persona_chat itself imports -- a module-level import here would cycle.
-        persona_chat.send_message(staff_ref, prompt)
-    except Exception as exc:
-        print(f"[kanban notify] failed to notify staff '{staff_ref}': {exc}", file=sys.stderr)
-
-
 def fire_notifications(board_name: str, data: dict[str, Any]) -> None:
     """Called by subprocess_worker when a board reaches completion.
 
     For a persona_chat/staff subscriber (staff_ref set -- currently always chief, the
     only staff with kanban tools), runs a real turn through that staff's own chat right
-    now via _notify_staff_ref(). For the legacy non-staff /api/chat path (session_id
-    set instead), still just writes a pending/wake file for GeneralAgent.run() to pick
-    up on its next invocation, since that path has no persistent identity to trigger a
-    turn on demand the way persona_chat does. Subscriptions are one-shot: deleted after
-    firing.
+    now via persona_chat.notify_staff(). For the legacy non-staff /api/chat path
+    (session_id set instead), still just writes a pending/wake file for
+    GeneralAgent.run() to pick up on its next invocation, since that path has no
+    persistent identity to trigger a turn on demand the way persona_chat does.
+    Subscriptions are one-shot: deleted after firing.
     """
     if not NOTIFY_DIR.exists():
         return
@@ -1008,9 +973,12 @@ def fire_notifications(board_name: str, data: dict[str, Any]) -> None:
 
         staff_ref = sub.get("staff_ref") or ""
         if staff_ref:
+            from .. import persona_chat  # local: kanban.py is imported by tools/__init__,
+            # which persona_chat itself imports -- a module-level import here would cycle.
+
             prompt = _notification_prompt(board_name, n_done, n_error, task_summaries, sub.get("on_complete_prompt") or "")
             sub_file.unlink(missing_ok=True)
-            _notify_staff_ref(staff_ref, prompt)
+            persona_chat.notify_staff(staff_ref, prompt)
             sys.stdout.write(f"\n[kanban] Board '{board_name}' complete -- notified staff '{staff_ref}'.\n")
             sys.stdout.flush()
             continue
