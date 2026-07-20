@@ -202,9 +202,10 @@ additionally gathers every other staff member's memory and synthesizes a cross-d
 ```text
 conciergedesk/
   agent.py                # general tool-call loop, compaction, session save
-  bootstrap_data/           # seed content copied into a fresh PROJECT_ROOT on first run
-                            # (shared skills/, chief's private skills) -- see paths.py's
-                            # ensure_project_dirs() and persona_chat's ensure_chief_staff()
+  bootstrap_data/           # chief's private skills, seeded into staff/chief/skills/ the
+                            # first time chief is created (staff/ itself is untracked/
+                            # regenerated on main, see .gitattributes) -- persona_chat's
+                            # ensure_chief_staff()
   browser_profile.py       # shared/scratch browser profile management
   context.py                 # rough token counting, LLM compaction, JSON-response parsing
   llm.py                       # OpenAI-compatible client
@@ -232,7 +233,10 @@ conciergedesk/
     frontend/               # Vite + React UI (village map, dialogue chat, character sheet,
                               # quest board, file browser)
 staff/                  # the roster (DEFINITION.md + memory.md + workspace/ + skills/ + chat/ per staff)
-skills/                 # shared, hand-curated skill library -- read-only through any tool
+skills/                 # shared, hand-curated skill library -- read-only through any tool.
+                        # Tracked here directly (this IS the canonical copy); also the
+                        # seed a fresh PROJECT_ROOT (AGENT_DATA_ROOT override, or a
+                        # packaged build) copies from on first run, see paths.py
 sessions/               # saved conversations, kanban boards
 reports/                # generated outputs
 run_agent.py            # entry point: web UI + browser profile setup

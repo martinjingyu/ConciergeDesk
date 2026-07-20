@@ -3,10 +3,6 @@
 __pycache__/
 *.pyc
 /.agentbrowser/
-# Regenerated at startup from conciergedesk/bootstrap_data/skills/ (the tracked,
-# developer-edited source) whenever this is empty/missing -- see paths.py's
-# ensure_project_dirs(). Not itself the canonical copy.
-/skills/
 /sessions/.tool_cache/
 /sessions
 /conciergedesk/web/frontend/node_modules/
