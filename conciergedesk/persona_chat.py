@@ -430,13 +430,29 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
     with _ChatLock(staff_name):
         working_history = load_working_history(staff_name)
         registry = _build_staff_registry(member)
+
+        live_path = live_chat_path(live_id) if live_id else None
+        if live_path is not None:
+            # Compaction (below) makes two real LLM calls before the turn even starts
+            # once a staff's history crosses COMPACT_THRESHOLD_TOKENS -- can easily take
+            # several seconds, during which GeneralAgent's own live-cache write (below)
+            # hasn't happened yet, so a poller would otherwise see nothing at all and it'd
+            # look like the whole request just hung. Same threshold check _maybe_compact
+            # itself uses, so this only fires when compaction is actually about to run.
+            system_prompt = staff_api.staff_system_prompt(member)
+            if rough_tokens(working_history, system_prompt) > COMPACT_THRESHOLD_TOKENS:
+                live_path.parent.mkdir(parents=True, exist_ok=True)
+                live_path.write_text(
+                    json.dumps({"status": "compacting", "messages": []}, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+
         working_history = _maybe_compact(member, working_history, registry)
         # Re-fetch: compaction may have just committed memory/description changes as a
         # side effect (see _run_memory_update) -- pick those up before building this
         # turn's actual system prompt instead of using the pre-compaction snapshot.
         member = staff_api.load_staff(staff_name, refresh=True)
 
-        live_path = live_chat_path(live_id) if live_id else None
         try:
             agent = GeneralAgent(
                 model=member.model,

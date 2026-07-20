@@ -126,6 +126,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   const [loading, setLoading] = useState(true);
   const [pendingUser, setPendingUser] = useState<string | null>(null);
   const [liveTurn, setLiveTurn] = useState<Turn | null>(null);
+  const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<number | null>(null);
   const busyRef = useRef(busy);
@@ -182,7 +183,9 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     const liveId = crypto.randomUUID();
     pollRef.current = window.setInterval(async () => {
       const r = await loadLive(liveId).catch(() => null);
-      if (!r || r.messages.length === 0) return;
+      if (!r) return;
+      setLiveStatus(r.status);
+      if (r.messages.length === 0) return;
       const turns = groupIntoTurns(r.messages);
       if (turns.length > 0) setLiveTurn(turns[turns.length - 1]);
     }, LIVE_POLL_MS);
@@ -197,6 +200,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
       pollRef.current = null;
       setPendingUser(null);
       setLiveTurn(null);
+      setLiveStatus(null);
       setBusy(false);
     }
   }
@@ -250,7 +254,9 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
             ) : (
               <div className="dialogue-line assistant">
                 <span className="dialogue-portrait">{avatar}</span>
-                <div className="dialogue-bubble">…</div>
+                <div className="dialogue-bubble">
+                  {liveStatus === "compacting" ? "Tidying up memory before replying…" : "…"}
+                </div>
               </div>
             )}
           </div>
