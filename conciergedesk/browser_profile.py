@@ -8,9 +8,10 @@ import subprocess
 from pathlib import Path
 
 from .paths import PROJECT_ROOT
+from .platform_utils import chrome_user_data_dir
 
 PROFILES_DIR = PROJECT_ROOT / ".agentbrowser" / "profiles"
-DEFAULT_CHROME_USER_DATA = Path(os.environ.get("LOCALAPPDATA", "")) / "Google" / "Chrome" / "User Data"
+DEFAULT_CHROME_USER_DATA = chrome_user_data_dir()
 
 CACHE_DIRS = shutil.ignore_patterns(
     "Cache",
@@ -123,15 +124,12 @@ def setup_profile(profile_name: str | None = None) -> None:
 
 
 def _find_chrome() -> str:
-    for candidate in [
-        os.environ.get("CHROME_PATH"),
-        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-        os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Google\Chrome\Application\chrome.exe"),
-    ]:
+    from .platform_utils import chrome_candidates
+
+    for candidate in [os.environ.get("CHROME_PATH"), *chrome_candidates()]:
         if candidate and Path(candidate).exists():
             return candidate
-    raise FileNotFoundError("Chrome not found. Set CHROME_PATH to chrome.exe.")
+    raise FileNotFoundError("Chrome not found. Set CHROME_PATH to chrome's executable.")
 
 
 def _find_profile(user_data: Path, name: str | None) -> Path:

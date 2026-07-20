@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .env import load_dotenv
+from .platform_utils import IS_WINDOWS
 
 
 def _now() -> str:
@@ -44,7 +45,7 @@ def _write_cache(path: Path, payload: dict[str, Any]) -> None:
 def _process_exists(pid: int) -> bool:
     if pid <= 0:
         return False
-    if os.name == "nt":
+    if IS_WINDOWS:
         import ctypes
 
         handle = ctypes.windll.kernel32.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE

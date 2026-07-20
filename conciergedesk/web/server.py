@@ -1063,18 +1063,19 @@ async def staff_file_content_route(name: str, path: str) -> dict:
 
 @app.post("/api/staff/{name}/files/open")
 async def staff_files_open_route(name: str, path: str = "") -> dict:
-    """Open a staff member's workspace (or a subfolder of it) in the OS file explorer.
-    Only meaningful when the server runs on the same machine as the browser -- fine for
-    this app's local personal-tool deployment, not something to expose remotely."""
+    """Open a staff member's workspace (or a subfolder of it) in the OS file explorer
+    (Explorer on Windows, Finder on Mac). Only meaningful when the server runs on the
+    same machine as the browser -- fine for this app's local personal-tool deployment,
+    not something to expose remotely."""
+    from ..platform_utils import open_in_file_explorer
+
     base = _staff_workspace_dir(name)
     target = _safe_workspace_path(base, path) if path else base
     if not target.exists():
         raise HTTPException(status_code=404, detail="Path not found")
     folder = target if target.is_dir() else target.parent
     try:
-        os.startfile(str(folder))  # type: ignore[attr-defined]  -- Windows-only
-    except AttributeError:
-        raise HTTPException(status_code=501, detail="Opening a file explorer is only supported on Windows")
+        open_in_file_explorer(folder)
     except OSError as exc:
         raise HTTPException(status_code=500, detail=f"Failed to open: {exc}")
     return {"ok": True, "path": str(folder)}

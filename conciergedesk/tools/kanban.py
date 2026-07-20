@@ -126,9 +126,9 @@ def _spawn_worker(task: dict[str, Any], board: str, runtime: dict[str, Any]) -> 
     cache_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     payload_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
-    kwargs: dict[str, Any] = {}
-    if os.name == "nt":
-        kwargs["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
+    from ..platform_utils import hidden_subprocess_kwargs
+
+    kwargs: dict[str, Any] = hidden_subprocess_kwargs()
     # A packaged (PyInstaller) build has no separate python.exe -- sys.executable IS the
     # frozen app, which doesn't understand `-m`. Re-exec it with a marker flag instead;
     # run_agent.py's main() intercepts it and dispatches straight to subprocess_worker.
@@ -195,7 +195,7 @@ WORKER_TIMEOUT_SECONDS = 2700  # 45 min hard kill: 120s LLM timeout 脳 16 iter 
 def _kill_pid(pid: int) -> None:
     try:
         import signal
-        os.kill(pid, signal.SIGTERM if os.name != "nt" else signal.SIGTERM)
+        os.kill(pid, signal.SIGTERM)
     except Exception:
         try:
             import ctypes
