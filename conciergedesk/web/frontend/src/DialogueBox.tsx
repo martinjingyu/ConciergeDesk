@@ -21,6 +21,7 @@ interface ActionStep {
 
 interface Turn {
   user: string;
+  isNotification: boolean;
   steps: ActionStep[];
   finalText: string | null;
 }
@@ -46,7 +47,11 @@ function groupIntoTurns(messages: ChatMessage[]): Turn[] {
     if (m.role === "user") {
       const content = typeof m.content === "string" ? m.content : "";
       if (content.startsWith("[CONTEXT COMPACTION")) continue; // synthetic, not a real turn
-      current = { user: content, steps: [], finalText: null };
+      // A kanban board finishing triggers a real turn on the subscribed staff (see
+      // tools/kanban.py's fire_notifications/_notify_staff_ref) with this prefix --
+      // it's not something the user typed, render it distinctly (not as a user bubble).
+      const isNotification = content.startsWith("[kanban notification]");
+      current = { user: content, isNotification, steps: [], finalText: null };
       turns.push(current);
       stepById = {};
       continue;
@@ -112,6 +117,7 @@ function ActionLog({ steps, defaultOpen }: { steps: ActionStep[]; defaultOpen?: 
 }
 
 const LIVE_POLL_MS = 700;
+const IDLE_POLL_MS = 8000;
 
 export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, loadLive, reloadKey }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -122,6 +128,8 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   const [liveTurn, setLiveTurn] = useState<Turn | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<number | null>(null);
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
 
   function refresh() {
     return loadHistory()
@@ -132,6 +140,23 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   useEffect(() => {
     setLoading(true);
     refresh().finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
+
+  useEffect(() => {
+    // Idle polling: a kanban board finishing can trigger a real turn on this staff
+    // (chief especially -- see tools/kanban.py's fire_notifications) with nobody
+    // having sent a message, so the new turn needs to surface on its own instead of
+    // waiting for the user to send something or switch tabs. Skipped while busy
+    // (the live-turn poll already covers that case) and length-checked so an
+    // unchanged history never disrupts scroll position or in-progress state.
+    const id = window.setInterval(() => {
+      if (busyRef.current) return;
+      loadHistory()
+        .then((r) => setMessages((prev) => (r.messages.length !== prev.length ? r.messages : prev)))
+        .catch(() => {});
+    }, IDLE_POLL_MS);
+    return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
 
@@ -187,10 +212,14 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
         )}
         {turns.map((turn, i) => (
           <div className="dialogue-turn" key={i}>
-            <div className="dialogue-line user">
-              <span className="dialogue-portrait">🧑</span>
-              <div className="dialogue-bubble">{turn.user}</div>
-            </div>
+            {turn.isNotification ? (
+              <div className="dialogue-system-marker">🔔 Kanban board finished — reviewing results</div>
+            ) : (
+              <div className="dialogue-line user">
+                <span className="dialogue-portrait">🧑</span>
+                <div className="dialogue-bubble">{turn.user}</div>
+              </div>
+            )}
             {turn.steps.length > 0 && <ActionLog steps={turn.steps} />}
             {turn.finalText && (
               <div className="dialogue-line assistant">

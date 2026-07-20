@@ -912,6 +912,11 @@ def _handle_notify_subscribe(args: dict, runtime: dict) -> str:
         "events":            events,
         "on_complete_prompt": on_complete_prompt,
         "session_id":        runtime.get("session_id", ""),
+        # Set for a persona_chat/staff caller (e.g. chief) -- see fire_notifications()
+        # below, which uses this to actually run a turn through that staff's own
+        # persistent chat when the board completes, instead of just leaving a file for
+        # some later unrelated agent.run() call to happen to pick up.
+        "staff_ref":         runtime.get("staff_name", ""),
         "subscribed_at":     _now(),
     }
     NOTIFY_DIR.mkdir(parents=True, exist_ok=True)
@@ -929,13 +934,54 @@ def _handle_notify_subscribe(args: dict, runtime: dict) -> str:
     )
 
 
+def _notification_prompt(board_name: str, n_done: int, n_error: int, task_summaries: list[dict], extra: str) -> str:
+    task_lines = "\n".join(f"  [{t['status']}] {t['title']}: {t['final']}" for t in task_summaries)
+    content = (
+        f"[kanban notification] Board '{board_name}' pipeline_complete\n"
+        f"done={n_done}, error={n_error}\n\n"
+        f"Task results:\n{task_lines}"
+    )
+    if extra:
+        content += f"\n\nRequested follow-up: {extra}"
+    unfinished = [t for t in task_summaries if t.get("status") in ("error", "blocked", "cancelled")]
+    if unfinished:
+        names = "; ".join(f"{t['title']} ({t['status']})" for t in unfinished)
+        content += (
+            f"\n\nACTION NEEDED: {len(unfinished)} task(s) did not complete successfully and will "
+            f"NOT be retried automatically: {names}. This usually means a worker's own API calls "
+            "kept failing (e.g. connection errors) until it gave up - the task result above is "
+            "partial or missing, not a finished deliverable. Do not treat this board as done. "
+            "Either replan (adjust scope/approach and create new tasks) or call kanban_retry_task "
+            "(mode=resume) on the affected task_id if the same approach is still worth retrying."
+        )
+    content += "\n\nReview this and tell the user what happened -- call respond_to_user with a concise summary."
+    return content
+
+
+def _notify_staff_ref(staff_ref: str, prompt: str) -> None:
+    """Actually runs a turn through staff_ref's own persistent chat right now, so
+    'kanban board finished' becomes a real message the user sees the next time they
+    look at that staff's conversation -- not just a file sitting around waiting for
+    some unrelated future call to happen to pick it up (see the session_id/wake-file
+    path below, kept for the legacy non-staff /api/chat callers that still use it)."""
+    try:
+        from .. import persona_chat  # local: kanban.py is imported by tools/__init__,
+        # which persona_chat itself imports -- a module-level import here would cycle.
+        persona_chat.send_message(staff_ref, prompt)
+    except Exception as exc:
+        print(f"[kanban notify] failed to notify staff '{staff_ref}': {exc}", file=sys.stderr)
+
+
 def fire_notifications(board_name: str, data: dict[str, Any]) -> None:
     """Called by subprocess_worker when a board reaches completion.
 
-    Writes a pending-event file for each matching subscription.
-    The pending file is read by GeneralAgent.run() on the next invocation
-    and injected into the conversation history so the agent can review results.
-    Subscriptions are one-shot: deleted after firing.
+    For a persona_chat/staff subscriber (staff_ref set -- currently always chief, the
+    only staff with kanban tools), runs a real turn through that staff's own chat right
+    now via _notify_staff_ref(). For the legacy non-staff /api/chat path (session_id
+    set instead), still just writes a pending/wake file for GeneralAgent.run() to pick
+    up on its next invocation, since that path has no persistent identity to trigger a
+    turn on demand the way persona_chat does. Subscriptions are one-shot: deleted after
+    firing.
     """
     if not NOTIFY_DIR.exists():
         return
@@ -958,6 +1004,15 @@ def fire_notifications(board_name: str, data: dict[str, Any]) -> None:
         except Exception:
             continue
         if "pipeline_complete" not in sub.get("events", []):
+            continue
+
+        staff_ref = sub.get("staff_ref") or ""
+        if staff_ref:
+            prompt = _notification_prompt(board_name, n_done, n_error, task_summaries, sub.get("on_complete_prompt") or "")
+            sub_file.unlink(missing_ok=True)
+            _notify_staff_ref(staff_ref, prompt)
+            sys.stdout.write(f"\n[kanban] Board '{board_name}' complete -- notified staff '{staff_ref}'.\n")
+            sys.stdout.flush()
             continue
 
         pending = {
@@ -989,8 +1044,7 @@ def fire_notifications(board_name: str, data: dict[str, Any]) -> None:
         sub_file.unlink(missing_ok=True)
 
         sys.stdout.write(
-            f"\n[kanban] Board '{board_name}' complete 鈥?"
-            f"done={n_done}, error={n_error}. Resume your agent to review.\n"
+            f"\n[kanban] Board '{board_name}' complete -- done={n_done}, error={n_error}. Resume your agent to review.\n"
         )
         sys.stdout.flush()
 
