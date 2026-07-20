@@ -39,7 +39,8 @@ export default function App() {
             avatar="🎩"
             reloadKey="chief"
             loadHistory={api.chiefChatHistory}
-            send={api.sendChiefChat}
+            send={(msg, liveId) => api.sendChiefChat(msg, liveId)}
+            loadLive={api.chiefChatLive}
           />
         ) : (
           <DialogueBox
@@ -48,7 +49,8 @@ export default function App() {
             avatar={avatarFor(selected!)}
             reloadKey={selected!}
             loadHistory={() => api.staffChatHistory(selected!)}
-            send={(msg) => api.sendStaffChat(selected!, msg)}
+            send={(msg, liveId) => api.sendStaffChat(selected!, msg, liveId)}
+            loadLive={(liveId) => api.staffChatLive(selected!, liveId)}
           />
         )}
         <CharacterSheet staffName={activeStaffName} isChief={isChief} key={activeStaffName} />

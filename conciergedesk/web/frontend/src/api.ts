@@ -64,17 +64,23 @@ export const api = {
     }),
   staffChatHistory: (name: string) =>
     req<{ staff: string; messages: ChatMessage[] }>(`/api/staff/${encodeURIComponent(name)}/chat/history`),
-  sendStaffChat: (name: string, message: string) =>
+  sendStaffChat: (name: string, message: string, liveId?: string) =>
     req<{ staff: string; final: string }>(`/api/staff/${encodeURIComponent(name)}/chat`, {
       method: "POST",
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, live_id: liveId }),
     }),
+  staffChatLive: (name: string, liveId: string) =>
+    req<{ status: string; messages: ChatMessage[] }>(
+      `/api/staff/${encodeURIComponent(name)}/chat/live/${encodeURIComponent(liveId)}`
+    ),
   chiefChatHistory: () => req<{ staff: string; messages: ChatMessage[] }>("/api/chief/chat/history"),
-  sendChiefChat: (message: string) =>
+  sendChiefChat: (message: string, liveId?: string) =>
     req<{ staff: string; final: string }>("/api/chief/chat", {
       method: "POST",
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, live_id: liveId }),
     }),
+  chiefChatLive: (liveId: string) =>
+    req<{ status: string; messages: ChatMessage[] }>(`/api/chief/chat/live/${encodeURIComponent(liveId)}`),
   kanbanBoards: () => req<Array<Record<string, unknown>>>("/api/kanban"),
   kanbanBoardDetail: (name: string) =>
     req<{ tasks: Array<Record<string, unknown>> }>(`/api/kanban/${encodeURIComponent(name)}`),

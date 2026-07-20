@@ -7,7 +7,8 @@ interface Props {
   subtitle?: string;
   avatar: string;
   loadHistory: () => Promise<{ messages: ChatMessage[] }>;
-  send: (message: string) => Promise<{ final: string }>;
+  send: (message: string, liveId: string) => Promise<{ final: string }>;
+  loadLive: (liveId: string) => Promise<{ status: string; messages: ChatMessage[] }>;
   reloadKey: string;
 }
 
@@ -87,8 +88,8 @@ function groupIntoTurns(messages: ChatMessage[]): Turn[] {
   return turns;
 }
 
-function ActionLog({ steps }: { steps: ActionStep[] }) {
-  const [open, setOpen] = useState(false);
+function ActionLog({ steps, defaultOpen }: { steps: ActionStep[]; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(!!defaultOpen);
   return (
     <div className="action-log">
       <button className="action-log-toggle" onClick={() => setOpen((o) => !o)}>
@@ -110,12 +111,17 @@ function ActionLog({ steps }: { steps: ActionStep[] }) {
   );
 }
 
-export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, reloadKey }: Props) {
+const LIVE_POLL_MS = 700;
+
+export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, loadLive, reloadKey }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [pendingUser, setPendingUser] = useState<string | null>(null);
+  const [liveTurn, setLiveTurn] = useState<Turn | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  const pollRef = useRef<number | null>(null);
 
   function refresh() {
     return loadHistory()
@@ -131,19 +137,41 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, busy]);
+  }, [messages, busy, liveTurn]);
+
+  useEffect(() => {
+    // Stop polling if the component unmounts (e.g. switching staff) mid-turn.
+    return () => {
+      if (pollRef.current !== null) window.clearInterval(pollRef.current);
+    };
+  }, []);
 
   async function onSend() {
     const text = draft.trim();
     if (!text || busy) return;
     setDraft("");
     setBusy(true);
+    setPendingUser(text); // shows immediately, not only after the whole turn finishes
+    setLiveTurn(null);
+
+    const liveId = crypto.randomUUID();
+    pollRef.current = window.setInterval(async () => {
+      const r = await loadLive(liveId).catch(() => null);
+      if (!r || r.messages.length === 0) return;
+      const turns = groupIntoTurns(r.messages);
+      if (turns.length > 0) setLiveTurn(turns[turns.length - 1]);
+    }, LIVE_POLL_MS);
+
     try {
-      await send(text);
+      await send(text, liveId);
       await refresh(); // re-fetch so this turn's real tool-call steps are available, not just the final text
     } catch (e) {
       setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: `(error: ${String(e)})` }]);
     } finally {
+      if (pollRef.current !== null) window.clearInterval(pollRef.current);
+      pollRef.current = null;
+      setPendingUser(null);
+      setLiveTurn(null);
       setBusy(false);
     }
   }
@@ -154,7 +182,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     <div className="panel dialogue-col">
       <div className="dialogue-log" ref={logRef}>
         {loading && <div className="empty-state">Loading…</div>}
-        {!loading && turns.length === 0 && (
+        {!loading && turns.length === 0 && !pendingUser && (
           <div className="empty-state">Walk up and say hello — this conversation just keeps going, no need to start over.</div>
         )}
         {turns.map((turn, i) => (
@@ -175,10 +203,27 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
             )}
           </div>
         ))}
-        {busy && (
-          <div className="dialogue-line assistant">
-            <span className="dialogue-portrait">{avatar}</span>
-            <div className="dialogue-bubble">…</div>
+        {pendingUser && (
+          <div className="dialogue-turn">
+            <div className="dialogue-line user">
+              <span className="dialogue-portrait">🧑</span>
+              <div className="dialogue-bubble">{pendingUser}</div>
+            </div>
+            {liveTurn && liveTurn.steps.length > 0 && <ActionLog steps={liveTurn.steps} defaultOpen />}
+            {liveTurn?.finalText ? (
+              <div className="dialogue-line assistant">
+                <span className="dialogue-portrait">{avatar}</span>
+                <div
+                  className="dialogue-bubble md-preview"
+                  dangerouslySetInnerHTML={{ __html: marked.parse(liveTurn.finalText) as string }}
+                />
+              </div>
+            ) : (
+              <div className="dialogue-line assistant">
+                <span className="dialogue-portrait">{avatar}</span>
+                <div className="dialogue-bubble">…</div>
+              </div>
+            )}
           </div>
         )}
       </div>

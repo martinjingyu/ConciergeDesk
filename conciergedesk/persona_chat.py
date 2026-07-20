@@ -34,10 +34,20 @@ from . import staff as staff_api
 from .agent import GeneralAgent
 from .context import compact_messages, parse_json_content, rough_tokens
 from .llm import LLMClient
-from .paths import staff_root
+from .paths import SESSIONS_DIR, staff_root
 from .tools import load_builtin_tools, registry as global_registry
 from .tools.persona_chat_tools import register_persona_chat_tools
 from .ui import ConsoleUI
+
+LIVE_CHAT_DIR = SESSIONS_DIR / ".live_chat"
+"""Scratch dir for in-flight turn progress -- see live_chat_path() below. Not the
+conversation record itself (working_history.json/archive.jsonl are); purely a way
+for the web UI to poll a synchronous send_message() call's progress while it's
+still running, since persona_chat has no streaming/SSE transport of its own."""
+
+
+def live_chat_path(live_id: str) -> Path:
+    return LIVE_CHAT_DIR / f"{live_id}.json"
 
 COMPACT_THRESHOLD_TOKENS = 12_000
 """Deliberately small -- this is a chat working set, not a long agentic task's
@@ -415,7 +425,7 @@ def ensure_chief_staff() -> staff_api.StaffMember:
         return member
 
 
-def send_message(staff_name: str, text: str) -> str:
+def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> str:
     member = staff_api.load_staff(staff_name)
     with _ChatLock(staff_name):
         working_history = load_working_history(staff_name)
@@ -426,22 +436,32 @@ def send_message(staff_name: str, text: str) -> str:
         # turn's actual system prompt instead of using the pre-compaction snapshot.
         member = staff_api.load_staff(staff_name, refresh=True)
 
-        agent = GeneralAgent(
-            model=member.model,
-            provider=member.provider,
-            max_iterations=member.max_iterations,
-            registry=registry,
-            ui=ConsoleUI(enabled=False),
-            sub_agent=True,
-            agent_role="persona_chat",
-            workspace_root=member.workspace_path,
-            extra_runtime={
-                "staff_name": member.name,
-                "staff_skills": member.skill_names,
-                "staff_skills_dir": str(member.skills_path),
-                "archive_path": str(_archive_path(staff_name)),
-            },
-        )
-        result = agent.run(text, history=working_history, system_prompt=staff_api.staff_system_prompt(member))
-        save_working_history(staff_name, result["messages"])
-        return result.get("final") or ""
+        live_path = live_chat_path(live_id) if live_id else None
+        try:
+            agent = GeneralAgent(
+                model=member.model,
+                provider=member.provider,
+                max_iterations=member.max_iterations,
+                registry=registry,
+                ui=ConsoleUI(enabled=False),
+                sub_agent=True,
+                agent_role="persona_chat",
+                workspace_root=member.workspace_path,
+                live_cache_path=live_path,
+                live_cache_metadata={"staff": staff_name},
+                extra_runtime={
+                    "staff_name": member.name,
+                    "staff_skills": member.skill_names,
+                    "staff_skills_dir": str(member.skills_path),
+                    "archive_path": str(_archive_path(staff_name)),
+                },
+            )
+            result = agent.run(text, history=working_history, system_prompt=staff_api.staff_system_prompt(member))
+            save_working_history(staff_name, result["messages"])
+            return result.get("final") or ""
+        finally:
+            # Scratch progress file, not part of the conversation record -- see
+            # live_chat_path()'s docstring. Delete once the turn is done (success or
+            # error) so .live_chat/ doesn't grow unbounded over a long-running server.
+            if live_path is not None:
+                live_path.unlink(missing_ok=True)

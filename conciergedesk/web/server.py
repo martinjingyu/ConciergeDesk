@@ -44,6 +44,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from ..paths import SESSIONS_DIR
 from ..state import new_session_id
@@ -1079,12 +1080,16 @@ async def staff_files_open_route(name: str, path: str = "") -> dict:
     return {"ok": True, "path": str(folder)}
 
 
-def _persona_chat_response(staff_name: str, message: str) -> dict:
+async def _persona_chat_response(staff_name: str, message: str, live_id: str | None) -> dict:
     from .. import persona_chat
     if not message.strip():
         raise HTTPException(status_code=400, detail="message required")
     try:
-        final = persona_chat.send_message(staff_name, message)
+        # send_message() blocks on the LLM/tool loop for the whole turn -- run it in
+        # the threadpool instead of awaiting it directly, otherwise it'd hog the single
+        # asyncio event loop for the turn's entire duration and the live-progress
+        # polling route below could never actually be served concurrently.
+        final = await run_in_threadpool(persona_chat.send_message, staff_name, message, live_id=live_id)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Staff member not found")
     return {"staff": staff_name, "final": final}
@@ -1095,9 +1100,24 @@ def _persona_chat_history(staff_name: str) -> dict:
     return {"staff": staff_name, "messages": persona_chat.load_working_history(staff_name)}
 
 
+def _persona_chat_live(live_id: str) -> dict:
+    from .. import persona_chat
+    path = persona_chat.live_chat_path(live_id)
+    if not path.exists():
+        return {"status": "pending", "messages": []}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        # Turn just finished and send_message()'s finally block deleted the file (or
+        # a write was mid-flight) between the exists() check and the read -- treat it
+        # the same as "nothing to show yet", the frontend's own refresh() picks up the
+        # real result once the POST resolves.
+        return {"status": "pending", "messages": []}
+
+
 @app.post("/api/staff/{name}/chat")
 async def staff_chat_route(name: str, body: dict) -> dict:
-    return _persona_chat_response(name, str(body.get("message") or ""))
+    return await _persona_chat_response(name, str(body.get("message") or ""), body.get("live_id"))
 
 
 @app.get("/api/staff/{name}/chat/history")
@@ -1105,11 +1125,16 @@ async def staff_chat_history_route(name: str) -> dict:
     return _persona_chat_history(name)
 
 
+@app.get("/api/staff/{name}/chat/live/{live_id}")
+async def staff_chat_live_route(name: str, live_id: str) -> dict:
+    return _persona_chat_live(live_id)
+
+
 @app.post("/api/chief/chat")
 async def chief_chat_route(body: dict) -> dict:
     from .. import persona_chat
     persona_chat.ensure_chief_staff()
-    return _persona_chat_response(persona_chat.CHIEF_STAFF_NAME, str(body.get("message") or ""))
+    return await _persona_chat_response(persona_chat.CHIEF_STAFF_NAME, str(body.get("message") or ""), body.get("live_id"))
 
 
 @app.get("/api/chief/chat/history")
@@ -1117,6 +1142,11 @@ async def chief_chat_history_route() -> dict:
     from .. import persona_chat
     persona_chat.ensure_chief_staff()
     return _persona_chat_history(persona_chat.CHIEF_STAFF_NAME)
+
+
+@app.get("/api/chief/chat/live/{live_id}")
+async def chief_chat_live_route(live_id: str) -> dict:
+    return _persona_chat_live(live_id)
 
 
 # ── Browser profile setup (one-time, from the UI instead of a CLI flag) ────
