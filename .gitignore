@@ -13,3 +13,5 @@ __pycache__/
 /dist/
 *.spec
 /build_exe*.log
+/.pytest_tmp/
+/.pytest_cache/

@@ -14,6 +14,18 @@ dependencies = [
     "uvicorn[standard]>=0.29.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["conciergedesk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The default OS temp dir (pytest-of-<user>) can end up permission-locked on some
+# Windows setups; point pytest at a project-local, always-writable scratch dir instead.
+addopts = "--basetemp=.pytest_tmp"
