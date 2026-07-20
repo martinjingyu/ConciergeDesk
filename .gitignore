@@ -11,3 +11,8 @@ __pycache__/
 /sessions
 /conciergedesk/web/frontend/node_modules/
 /conciergedesk/web/frontend/dist/server.log
+/build/
+/dist/
+/_build/
+/*.spec
+/build_exe*.log
