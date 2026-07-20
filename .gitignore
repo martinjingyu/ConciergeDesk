@@ -11,3 +11,9 @@ __pycache__/
 /sessions
 /conciergedesk/web/frontend/node_modules/
 /conciergedesk/web/frontend/dist/server.log
+# build_exe.ps1 output/scratch (PyInstaller build + vendored AgentBrowser/Node download)
+/_build/
+/build/
+/dist/
+*.spec
+/build_exe*.log
