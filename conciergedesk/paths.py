@@ -10,9 +10,23 @@ SOURCE_DIR = Path(__file__).resolve().parent
 
 # Bundled seed content, addressed relative to the code (not PROJECT_ROOT) so it
 # resolves correctly whether this is a git checkout, a pip install, or a PyInstaller
-# build with --add-data conciergedesk/bootstrap_data -- same treatment as
-# web/frontend/dist. Read-only template, never written to at runtime.
-SEED_SKILLS_DIR = SOURCE_DIR / "bootstrap_data" / "skills"
+# build (same treatment as web/frontend/dist -- __file__-relative resolution works
+# fine for bundled read-only assets, unlike PROJECT_ROOT which must point at
+# writable runtime data). Read-only templates, never written to at runtime.
+#
+# SEED_SKILLS_DIR is the single, git-tracked source for the shared skill library --
+# lives at the repo root (SOURCE_DIR.parent), not duplicated under conciergedesk/, so
+# there's exactly one place to edit shared skills. In normal dev use SKILLS_DIR (below)
+# IS this same directory, so ensure_project_dirs()'s seed-copy is a no-op; it only
+# actually copies when PROJECT_ROOT has been pointed elsewhere (AGENT_DATA_ROOT, or a
+# packaged build's first launch) -- see setup.ps1/build_exe.ps1 for how a PyInstaller
+# build bundles this at the same relative path.
+SEED_SKILLS_DIR = SOURCE_DIR.parent / "skills"
+# Chief's private skills, unlike the shared library, must live inside conciergedesk/
+# (not staff/) even in dev: staff/ is untracked/regenerated on main (see .gitattributes
+# -- staff/** merge=ours keeps personal-branch staff data from crossing into main), so
+# a seed living inside staff/chief/skills/ itself would never survive on main to seed
+# from in the first place.
 SEED_CHIEF_SKILLS_DIR = SOURCE_DIR / "bootstrap_data" / "chief_skills"
 
 

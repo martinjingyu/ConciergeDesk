@@ -54,6 +54,7 @@ Write-Host "== Running PyInstaller ==" -ForegroundColor Cyan
 pyinstaller --onedir --name ConciergeDesk --noconfirm `
     --add-data "$root\conciergedesk\web\frontend\dist;conciergedesk/web/frontend/dist" `
     --add-data "$root\conciergedesk\bootstrap_data;conciergedesk/bootstrap_data" `
+    --add-data "$root\skills;skills" `
     --add-data "$agentBrowserPkgDir\data;agent_browser/data" `
     --add-data "$vendorNode;node" `
     --hidden-import uvicorn.lifespan.on `
