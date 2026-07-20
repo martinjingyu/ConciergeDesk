@@ -239,6 +239,15 @@ body {
 /* ── Collapsible per-turn action log (tool calls the agent made this turn) ── */
 .dialogue-turn { display: flex; flex-direction: column; gap: 8px; }
 
+.dialogue-system-marker {
+  align-self: center;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  background: rgba(169, 136, 104, 0.12);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
 .action-log {
   align-self: flex-start;
   max-width: 74%;

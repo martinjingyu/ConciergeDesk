@@ -1,5 +1,23 @@
+import os
 import sys
 import argparse
+from pathlib import Path
+
+
+def _add_bundled_node_to_path() -> None:
+    """A packaged build ships a portable Node.js runtime (see build_exe.ps1) under the
+    bundle's data root -- agent_browser shells out to a plain `node` on PATH, so it has
+    no idea this is a frozen app. sys._MEIPASS is where PyInstaller's --add-data content
+    actually lands, for both --onedir and --onefile builds. No-op in normal dev runs
+    (sys.frozen unset) where the user's own Node install is expected to already be on PATH."""
+    if not getattr(sys, "frozen", False):
+        return
+    node_dir = Path(getattr(sys, "_MEIPASS", "")) / "node"
+    if node_dir.exists():
+        os.environ["PATH"] = str(node_dir) + os.pathsep + os.environ.get("PATH", "")
+
+
+_add_bundled_node_to_path()
 
 from conciergedesk.env import load_dotenv
 

@@ -7,7 +7,8 @@ interface Props {
   subtitle?: string;
   avatar: string;
   loadHistory: () => Promise<{ messages: ChatMessage[] }>;
-  send: (message: string) => Promise<{ final: string }>;
+  send: (message: string, liveId: string) => Promise<{ final: string }>;
+  loadLive: (liveId: string) => Promise<{ status: string; messages: ChatMessage[] }>;
   reloadKey: string;
 }
 
@@ -20,6 +21,7 @@ interface ActionStep {
 
 interface Turn {
   user: string;
+  isNotification: boolean;
   steps: ActionStep[];
   finalText: string | null;
 }
@@ -45,7 +47,11 @@ function groupIntoTurns(messages: ChatMessage[]): Turn[] {
     if (m.role === "user") {
       const content = typeof m.content === "string" ? m.content : "";
       if (content.startsWith("[CONTEXT COMPACTION")) continue; // synthetic, not a real turn
-      current = { user: content, steps: [], finalText: null };
+      // A kanban board finishing triggers a real turn on the subscribed staff (see
+      // tools/kanban.py's fire_notifications/_notify_staff_ref) with this prefix --
+      // it's not something the user typed, render it distinctly (not as a user bubble).
+      const isNotification = content.startsWith("[kanban notification]");
+      current = { user: content, isNotification, steps: [], finalText: null };
       turns.push(current);
       stepById = {};
       continue;
@@ -87,8 +93,8 @@ function groupIntoTurns(messages: ChatMessage[]): Turn[] {
   return turns;
 }
 
-function ActionLog({ steps }: { steps: ActionStep[] }) {
-  const [open, setOpen] = useState(false);
+function ActionLog({ steps, defaultOpen }: { steps: ActionStep[]; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(!!defaultOpen);
   return (
     <div className="action-log">
       <button className="action-log-toggle" onClick={() => setOpen((o) => !o)}>
@@ -110,12 +116,21 @@ function ActionLog({ steps }: { steps: ActionStep[] }) {
   );
 }
 
-export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, reloadKey }: Props) {
+const LIVE_POLL_MS = 700;
+const IDLE_POLL_MS = 8000;
+
+export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, loadLive, reloadKey }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [pendingUser, setPendingUser] = useState<string | null>(null);
+  const [liveTurn, setLiveTurn] = useState<Turn | null>(null);
+  const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  const pollRef = useRef<number | null>(null);
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
 
   function refresh() {
     return loadHistory()
@@ -130,20 +145,62 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   }, [reloadKey]);
 
   useEffect(() => {
+    // Idle polling: a kanban board finishing can trigger a real turn on this staff
+    // (chief especially -- see tools/kanban.py's fire_notifications) with nobody
+    // having sent a message, so the new turn needs to surface on its own instead of
+    // waiting for the user to send something or switch tabs. Skipped while busy
+    // (the live-turn poll already covers that case) and length-checked so an
+    // unchanged history never disrupts scroll position or in-progress state.
+    const id = window.setInterval(() => {
+      if (busyRef.current) return;
+      loadHistory()
+        .then((r) => setMessages((prev) => (r.messages.length !== prev.length ? r.messages : prev)))
+        .catch(() => {});
+    }, IDLE_POLL_MS);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
+
+  useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, busy]);
+  }, [messages, busy, liveTurn]);
+
+  useEffect(() => {
+    // Stop polling if the component unmounts (e.g. switching staff) mid-turn.
+    return () => {
+      if (pollRef.current !== null) window.clearInterval(pollRef.current);
+    };
+  }, []);
 
   async function onSend() {
     const text = draft.trim();
     if (!text || busy) return;
     setDraft("");
     setBusy(true);
+    setPendingUser(text); // shows immediately, not only after the whole turn finishes
+    setLiveTurn(null);
+
+    const liveId = crypto.randomUUID();
+    pollRef.current = window.setInterval(async () => {
+      const r = await loadLive(liveId).catch(() => null);
+      if (!r) return;
+      setLiveStatus(r.status);
+      if (r.messages.length === 0) return;
+      const turns = groupIntoTurns(r.messages);
+      if (turns.length > 0) setLiveTurn(turns[turns.length - 1]);
+    }, LIVE_POLL_MS);
+
     try {
-      await send(text);
+      await send(text, liveId);
       await refresh(); // re-fetch so this turn's real tool-call steps are available, not just the final text
     } catch (e) {
       setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: `(error: ${String(e)})` }]);
     } finally {
+      if (pollRef.current !== null) window.clearInterval(pollRef.current);
+      pollRef.current = null;
+      setPendingUser(null);
+      setLiveTurn(null);
+      setLiveStatus(null);
       setBusy(false);
     }
   }
@@ -154,15 +211,19 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     <div className="panel dialogue-col">
       <div className="dialogue-log" ref={logRef}>
         {loading && <div className="empty-state">Loading…</div>}
-        {!loading && turns.length === 0 && (
+        {!loading && turns.length === 0 && !pendingUser && (
           <div className="empty-state">Walk up and say hello — this conversation just keeps going, no need to start over.</div>
         )}
         {turns.map((turn, i) => (
           <div className="dialogue-turn" key={i}>
-            <div className="dialogue-line user">
-              <span className="dialogue-portrait">🧑</span>
-              <div className="dialogue-bubble">{turn.user}</div>
-            </div>
+            {turn.isNotification ? (
+              <div className="dialogue-system-marker">🔔 Kanban board finished — reviewing results</div>
+            ) : (
+              <div className="dialogue-line user">
+                <span className="dialogue-portrait">🧑</span>
+                <div className="dialogue-bubble">{turn.user}</div>
+              </div>
+            )}
             {turn.steps.length > 0 && <ActionLog steps={turn.steps} />}
             {turn.finalText && (
               <div className="dialogue-line assistant">
@@ -175,10 +236,29 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
             )}
           </div>
         ))}
-        {busy && (
-          <div className="dialogue-line assistant">
-            <span className="dialogue-portrait">{avatar}</span>
-            <div className="dialogue-bubble">…</div>
+        {pendingUser && (
+          <div className="dialogue-turn">
+            <div className="dialogue-line user">
+              <span className="dialogue-portrait">🧑</span>
+              <div className="dialogue-bubble">{pendingUser}</div>
+            </div>
+            {liveTurn && liveTurn.steps.length > 0 && <ActionLog steps={liveTurn.steps} defaultOpen />}
+            {liveTurn?.finalText ? (
+              <div className="dialogue-line assistant">
+                <span className="dialogue-portrait">{avatar}</span>
+                <div
+                  className="dialogue-bubble md-preview"
+                  dangerouslySetInnerHTML={{ __html: marked.parse(liveTurn.finalText) as string }}
+                />
+              </div>
+            ) : (
+              <div className="dialogue-line assistant">
+                <span className="dialogue-portrait">{avatar}</span>
+                <div className="dialogue-bubble">
+                  {liveStatus === "compacting" ? "Tidying up memory before replying…" : "…"}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
