@@ -72,6 +72,30 @@ def test_memory_replace_only_when_exactly_one_match(tmp_data_root):
     assert replaced_again is False
 
 
+def test_remove_staff_memory_at_removes_exact_index(tmp_data_root):
+    from conciergedesk import staff as staff_api
+
+    member = staff_api.create_staff("indexed-memory", "Has memory")
+    staff_api.append_staff_memory(member, "fact one")
+    staff_api.append_staff_memory(member, "fact two")
+    staff_api.append_staff_memory(member, "fact three")
+
+    removed = staff_api.remove_staff_memory_at(member, 1)
+    assert removed is True
+    assert staff_api.staff_memory_entries(member) == ["fact one", "fact three"]
+
+
+def test_remove_staff_memory_at_out_of_range_is_a_noop(tmp_data_root):
+    from conciergedesk import staff as staff_api
+
+    member = staff_api.create_staff("indexed-memory2", "Has memory")
+    staff_api.append_staff_memory(member, "only fact")
+
+    assert staff_api.remove_staff_memory_at(member, 5) is False
+    assert staff_api.remove_staff_memory_at(member, -1) is False
+    assert staff_api.staff_memory_entries(member) == ["only fact"]
+
+
 def test_memory_remove(tmp_data_root):
     from conciergedesk import staff as staff_api
 

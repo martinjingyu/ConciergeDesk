@@ -118,6 +118,28 @@ def _staff_memory(args: dict, runtime: dict) -> str:
     )
 
 
+def _memory_forget(args: dict, runtime: dict) -> str:
+    """Unlike the `memory` tool's action="remove" (deferred -- only takes effect if the
+    next compaction's own LLM pass independently re-derives the same removal from the
+    transcript, which isn't guaranteed), this deletes a stale/wrong entry from your
+    permanent memory right now. Reserved for a deliberate, rare correction -- not a
+    substitute for the `memory` tool's normal add/replace flow."""
+    name = runtime.get("staff_name")
+    if not name:
+        return json_result(success=False, error="No staff identity in runtime for this run")
+    try:
+        member = staff_api.load_staff(str(name))
+    except FileNotFoundError:
+        return json_result(success=False, error=f"Staff not found: {name}")
+    old_text = str(args.get("old_text") or "").strip()
+    if not old_text:
+        return json_result(success=False, error="old_text is required")
+    removed = staff_api.remove_staff_memory(member, old_text)
+    if removed == 0:
+        return json_result(success=False, error="No memory entry matched old_text")
+    return json_result(success=True, removed=removed)
+
+
 def _staff_skills_dir(runtime: dict) -> Path | None:
     path = runtime.get("staff_skills_dir")
     return Path(path) if path else None
@@ -396,6 +418,28 @@ def register_staff_tools() -> None:
             },
         },
         _staff_memory,
+    )
+    registry.register(
+        "memory_forget",
+        {
+            "description": (
+                "Immediately delete a specific entry from your own permanent memory -- unlike "
+                "the `memory` tool's action=\"remove\" (deferred to the next compaction, and only "
+                "applied if that pass independently re-derives the same removal), this takes "
+                "effect right now. Reserve this for a deliberate correction (an entry that's "
+                "flat-out wrong, or superseded and actively misleading) -- not routine cleanup, "
+                "which the normal compaction pass already handles on its own. `old_text` must "
+                "match part of the entry's text (see your own memory in the system prompt, or "
+                "call skill_list/staff_load-style introspection if unsure of exact wording); every "
+                "entry containing it is removed."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {"old_text": {"type": "string"}},
+                "required": ["old_text"],
+            },
+        },
+        _memory_forget,
     )
     registry.register(
         "skill_list",

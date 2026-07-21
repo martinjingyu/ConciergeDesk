@@ -81,6 +81,8 @@ export const api = {
       method: "PUT",
       body: JSON.stringify(body),
     }),
+  deleteStaffMemory: (name: string, index: number) =>
+    req<{ ok: boolean }>(`/api/staff/${encodeURIComponent(name)}/memory/${index}`, { method: "DELETE" }),
   staffChatHistory: (name: string) =>
     req<{ staff: string; messages: ChatMessage[] }>(`/api/staff/${encodeURIComponent(name)}/chat/history`),
   sendStaffChat: (name: string, message: string, liveId?: string) =>

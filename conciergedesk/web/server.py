@@ -990,6 +990,18 @@ async def update_staff_route(name: str, body: dict) -> dict:
     return {"ok": True, "name": member.name}
 
 
+@app.delete("/api/staff/{name}/memory/{index}")
+async def delete_staff_memory_route(name: str, index: int) -> dict:
+    from .. import staff as staff_api
+    try:
+        member = staff_api.load_staff(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Staff member not found")
+    if not staff_api.remove_staff_memory_at(member, index):
+        raise HTTPException(status_code=404, detail="No memory entry at that index")
+    return {"ok": True}
+
+
 # ── Staff workspace files (agent-generated .md/.html/etc, Obsidian-vault-compatible) ──
 # A staff member's workspace_path (staff/<name>/workspace/) is exactly what GeneralAgent's
 # file tools write into for that member (see runner wiring in persona_chat.py/subprocess_worker.py)

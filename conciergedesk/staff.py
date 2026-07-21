@@ -288,6 +288,22 @@ def replace_staff_memory(member: StaffMember, old_text: str, content: str) -> bo
     return True
 
 
+def remove_staff_memory_at(member: StaffMember, index: int) -> bool:
+    """Removes the entry at this exact position -- unlike remove_staff_memory (substring
+    match, meant for an LLM describing what to forget), this is for the web UI's Journal
+    tab delete button, where the caller already has the exact list staff_memory_entries()
+    just returned and wants to remove one specific row without any ambiguity risk from a
+    substring match hitting more than intended."""
+    if member.memory_path is None:
+        return False
+    entries = read_entries(member.memory_path)
+    if index < 0 or index >= len(entries):
+        return False
+    del entries[index]
+    write_entries(member.memory_path, entries)
+    return True
+
+
 def remove_staff_memory(member: StaffMember, old_text: str) -> int:
     """Removes every entry containing old_text. Returns the count removed."""
     if member.memory_path is None or not old_text.strip():

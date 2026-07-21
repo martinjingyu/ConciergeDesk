@@ -524,6 +524,26 @@ body {
   font-size: 0.85rem;
 }
 
+.memory-list-deletable li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.memory-delete-btn {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--wood);
+  background: #fff;
+  color: var(--ink-soft);
+  line-height: 1;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.memory-delete-btn:hover { background: var(--pink); color: #fff; }
+
 .empty-state {
   color: var(--ink-soft);
   text-align: center;

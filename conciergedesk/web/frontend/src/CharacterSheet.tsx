@@ -17,6 +17,18 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
     api.getStaff(staffName).then(setDetail).catch(() => setDetail(null));
   }, [staffName]);
 
+  async function handleDeleteMemory(index: number) {
+    if (!detail) return;
+    try {
+      await api.deleteStaffMemory(staffName, index);
+      setDetail((prev) =>
+        prev ? { ...prev, memory_entries: prev.memory_entries.filter((_, i) => i !== index) } : prev
+      );
+    } catch {
+      // ignore -- entry stays, user can retry
+    }
+  }
+
   if (!detail) {
     return (
       <div className="panel sheet-col">
@@ -123,8 +135,13 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
             {detail.memory_entries.length === 0 ? (
               <p className="empty-state" style={{ margin: "0 0 10px" }}>Nothing remembered yet</p>
             ) : (
-              <ul className="memory-list" style={{ marginBottom: 10 }}>
-                {detail.memory_entries.map((e, i) => <li key={i}>{e}</li>)}
+              <ul className="memory-list memory-list-deletable" style={{ marginBottom: 10 }}>
+                {detail.memory_entries.map((e, i) => (
+                  <li key={i}>
+                    <span>{e}</span>
+                    <button className="memory-delete-btn" title="Forget this" onClick={() => handleDeleteMemory(i)}>×</button>
+                  </li>
+                ))}
               </ul>
             )}
             <hr className="journal-divider" />
