@@ -14,6 +14,7 @@ private-skill isolation is structural rather than an audience-string convention.
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 
 import yaml
@@ -165,6 +166,14 @@ def _write_private_skill(root: Path, name: str, description: str, body: str) -> 
     return skill_dir / "SKILL.md"
 
 
+def _delete_private_skill(root: Path, name: str) -> bool:
+    skill_dir = root / name
+    if not skill_dir.is_dir():
+        return False
+    shutil.rmtree(skill_dir)
+    return True
+
+
 def _validate_skill_fields(args: dict) -> tuple[str, str, str] | str:
     """Returns (name, description, body) on success, or an error string."""
     name = str(args.get("name") or "")
@@ -183,6 +192,16 @@ def _skill_manage(args: dict, runtime: dict) -> str:
     root = _staff_skills_dir(runtime)
     if root is None:
         return json_result(success=False, error="No staff_skills_dir in runtime for this run")
+    action = str(args.get("action") or "save")
+    if action == "delete":
+        name = str(args.get("name") or "")
+        if not name:
+            return json_result(success=False, error="name is required")
+        if not _delete_private_skill(root, name):
+            return json_result(success=False, error=f"No private skill named '{name}'")
+        return json_result(success=True, message=f"Private skill '{name}' deleted")
+    if action != "save":
+        return json_result(success=False, error="action must be 'save' or 'delete'")
     validated = _validate_skill_fields(args)
     if isinstance(validated, str):
         return json_result(success=False, error=validated)
@@ -205,6 +224,16 @@ def _staff_seed_skill(args: dict, runtime: dict) -> str:
         return json_result(success=False, error=f"Staff not found: {staff_name}")
     if target.skills_path is None:
         return json_result(success=False, error=f"{staff_name} has no private skills directory")
+    action = str(args.get("action") or "save")
+    if action == "delete":
+        name = str(args.get("name") or "")
+        if not name:
+            return json_result(success=False, error="name is required")
+        if not _delete_private_skill(target.skills_path, name):
+            return json_result(success=False, error=f"No private skill named '{name}' on {staff_name}")
+        return json_result(success=True, message=f"Deleted private skill '{name}' from {staff_name}")
+    if action != "save":
+        return json_result(success=False, error="action must be 'save' or 'delete'")
     validated = _validate_skill_fields(args)
     if isinstance(validated, str):
         return json_result(success=False, error=validated)
@@ -400,26 +429,28 @@ def register_staff_tools() -> None:
         "skill_manage",
         {
             "description": (
-                "Save or update one of your own private, reusable skills -- procedural memory for a "
-                "task class you handle repeatedly, visible and editable by you only (you cannot "
-                "write to the shared library). Use this when you notice a pattern worth keeping "
-                "for next time: a checklist, a format you settled on, a mistake to avoid. Check "
-                "skill_list first -- if something close already exists in the shared library, "
-                "there's no need to duplicate it privately. `name` must be lowercase/reusable/"
-                "class-level (not a one-off date, company, or task name -- e.g. "
+                "Save, update, or delete one of your own private, reusable skills -- procedural "
+                "memory for a task class you handle repeatedly, visible and editable by you only "
+                "(you cannot write to the shared library). Use this when you notice a pattern "
+                "worth keeping for next time: a checklist, a format you settled on, a mistake to "
+                "avoid. Check skill_list first -- if something close already exists in the shared "
+                "library, there's no need to duplicate it privately. `name` must be lowercase/"
+                "reusable/class-level (not a one-off date, company, or task name -- e.g. "
                 "'interview-prep-checklist', not 'google-interview-notes'). `body` is the full "
                 "procedure in your own words. Calling this again with the same name overwrites it "
                 "-- read the existing one with skill_view first if you're refining rather than "
-                "replacing."
+                "replacing. Set action='delete' (only `name` needed then) to remove one that's "
+                "outdated or was a mistake -- there's no separate delete tool."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "action": {"type": "string", "enum": ["save", "delete"], "description": "Defaults to 'save'."},
                     "name": {"type": "string"},
                     "description": {"type": "string"},
                     "body": {"type": "string"},
                 },
-                "required": ["name", "description", "body"],
+                "required": ["name"],
             },
         },
         _skill_manage,
@@ -428,24 +459,26 @@ def register_staff_tools() -> None:
         "staff_seed_skill",
         {
             "description": (
-                "Write a private skill directly into ANOTHER staff member's own skills folder -- "
-                "for pre-loading a starter skill (a checklist, a format, a convention) into a "
-                "staff member you just hired, before their first real task, instead of hoping "
-                "they write an equivalent skill for themselves. Unlike skill_manage (which only "
-                "ever writes to your own private skills), this targets staff_name explicitly. The "
-                "target staff member will see it via their own skill_list/skill_view exactly as if "
-                "they'd written it themselves -- same private-skill mechanics, just authored by you "
-                "on their behalf."
+                "Write (or delete) a private skill directly in ANOTHER staff member's own skills "
+                "folder -- for pre-loading a starter skill (a checklist, a format, a convention) "
+                "into a staff member you just hired, before their first real task, instead of "
+                "hoping they write an equivalent skill for themselves. Unlike skill_manage (which "
+                "only ever writes to your own private skills), this targets staff_name explicitly. "
+                "The target staff member will see it via their own skill_list/skill_view exactly "
+                "as if they'd written it themselves -- same private-skill mechanics, just authored "
+                "by you on their behalf. Set action='delete' (only staff_name+name needed then) if "
+                "you seeded something wrong and need to remove it."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "staff_name": {"type": "string"},
+                    "action": {"type": "string", "enum": ["save", "delete"], "description": "Defaults to 'save'."},
                     "name": {"type": "string"},
                     "description": {"type": "string"},
                     "body": {"type": "string"},
                 },
-                "required": ["staff_name", "name", "description", "body"],
+                "required": ["staff_name", "name"],
             },
         },
         _staff_seed_skill,

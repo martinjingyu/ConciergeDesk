@@ -84,6 +84,43 @@ def test_sync_chief_tools_adds_missing_tools_without_disturbing_other_fields(tmp
     assert synced.frontmatter.get("purpose") == "Original purpose text"
 
 
+def test_skill_manage_delete_removes_own_private_skill(tmp_data_root):
+    from conciergedesk import staff as staff_api
+    from conciergedesk.tools.staff import _skill_manage
+
+    member = staff_api.create_staff("deleter", "Has a skill to delete")
+    runtime = {"staff_skills_dir": str(member.skills_path)}
+    _skill_manage({"name": "temp-skill", "description": "d", "body": "b"}, runtime)
+    assert len(staff_api.private_skill_entries(staff_api.load_staff("deleter", refresh=True))) == 1
+
+    result = _skill_manage({"action": "delete", "name": "temp-skill"}, runtime)
+    assert json.loads(result)["success"] is True
+    assert staff_api.private_skill_entries(staff_api.load_staff("deleter", refresh=True)) == []
+
+
+def test_skill_manage_delete_missing_skill_fails_cleanly(tmp_data_root):
+    from conciergedesk import staff as staff_api
+    from conciergedesk.tools.staff import _skill_manage
+
+    member = staff_api.create_staff("deleter2", "Nothing to delete")
+    runtime = {"staff_skills_dir": str(member.skills_path)}
+    result = _skill_manage({"action": "delete", "name": "nonexistent"}, runtime)
+    assert json.loads(result)["success"] is False
+
+
+def test_staff_seed_skill_delete_removes_from_target(tmp_data_root):
+    from conciergedesk import staff as staff_api
+    from conciergedesk.tools.staff import _staff_seed_skill
+
+    staff_api.create_staff("seed-delete-target", "Target")
+    _staff_seed_skill({"staff_name": "seed-delete-target", "name": "s1", "description": "d", "body": "b"}, {})
+    assert len(staff_api.private_skill_entries(staff_api.load_staff("seed-delete-target", refresh=True))) == 1
+
+    result = _staff_seed_skill({"staff_name": "seed-delete-target", "action": "delete", "name": "s1"}, {})
+    assert json.loads(result)["success"] is True
+    assert staff_api.private_skill_entries(staff_api.load_staff("seed-delete-target", refresh=True)) == []
+
+
 def test_sync_chief_tools_is_a_noop_when_already_caught_up(tmp_data_root, monkeypatch):
     from conciergedesk import persona_chat, staff as staff_api
 
