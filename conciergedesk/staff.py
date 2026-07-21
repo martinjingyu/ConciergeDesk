@@ -52,6 +52,10 @@ class StaffMember:
     isolation here is structural (each run only ever gets its own path via runtime),
     not an audience-string convention, so one staff member can never read or edit
     another's private skills."""
+    schedules_path: Path | None = None
+    """This staff member's own schedules.json (see conciergedesk/schedules.py) --
+    same structural-isolation reasoning as skills_path: each staff can only ever
+    create/list/cancel its own schedules, never another's."""
 
     @property
     def description(self) -> str:
@@ -112,6 +116,10 @@ def _skills_path(name: str) -> Path:
     return _staff_dir(name) / "skills"
 
 
+def _schedules_path(name: str) -> Path:
+    return _staff_dir(name) / "schedules.json"
+
+
 def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     if not text.startswith("---"):
         return {}, text
@@ -148,6 +156,27 @@ def find_shared_skill(name: str) -> Path | None:
     return fallback
 
 
+def private_skill_entries(member: StaffMember) -> list[dict[str, str]]:
+    """This staff member's own private skills (skills_path) as {name, description} --
+    distinct from skill_names, which is the frontmatter `skills:` allowlist of SHARED-
+    library skill names assigned at hire time. Used by the web UI's Abilities tab so
+    self-authored/seeded private skills are actually visible somewhere, not just baked
+    silently into the system prompt (see staff_system_prompt below)."""
+    if member.skills_path is None or not member.skills_path.exists():
+        return []
+    entries = []
+    for skill_md in sorted(member.skills_path.glob("*/SKILL.md")):
+        try:
+            frontmatter, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+        entries.append({
+            "name": str(frontmatter.get("name") or skill_md.parent.name),
+            "description": str(frontmatter.get("description") or "").strip(),
+        })
+    return entries
+
+
 def _validate_name(name: str) -> str | None:
     if not name:
         return "name is required"
@@ -179,6 +208,7 @@ def load_staff(name: str, *, refresh: bool = False) -> StaffMember:
         memory_path=_memory_path(name),
         workspace_path=_workspace_path(name),
         skills_path=_skills_path(name),
+        schedules_path=_schedules_path(name),
     )
     staff[name] = member
     return member
@@ -258,6 +288,22 @@ def replace_staff_memory(member: StaffMember, old_text: str, content: str) -> bo
     return True
 
 
+def remove_staff_memory_at(member: StaffMember, index: int) -> bool:
+    """Removes the entry at this exact position -- unlike remove_staff_memory (substring
+    match, meant for an LLM describing what to forget), this is for the web UI's Journal
+    tab delete button, where the caller already has the exact list staff_memory_entries()
+    just returned and wants to remove one specific row without any ambiguity risk from a
+    substring match hitting more than intended."""
+    if member.memory_path is None:
+        return False
+    entries = read_entries(member.memory_path)
+    if index < 0 or index >= len(entries):
+        return False
+    del entries[index]
+    write_entries(member.memory_path, entries)
+    return True
+
+
 def remove_staff_memory(member: StaffMember, old_text: str) -> int:
     """Removes every entry containing old_text. Returns the count removed."""
     if member.memory_path is None or not old_text.strip():
@@ -317,6 +363,20 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
 
     if member.body:
         parts.append(member.body)
+
+    shared_skills = iter_shared_skills()
+    if shared_skills:
+        lines = []
+        for skill_md in shared_skills:
+            frontmatter, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+            skill_name = str(frontmatter.get("name") or skill_md.parent.name)
+            desc = str(frontmatter.get("description") or "").strip()
+            lines.append(f"- {skill_name}" + (f" — {desc}" if desc else ""))
+        parts.append(
+            "Shared skill library (everyone can read, nobody can write) -- check here before "
+            "improvising an approach you might already have a proven technique for; use "
+            "skill_view(name) to read the full procedure of any of these:\n" + "\n".join(lines)
+        )
 
     if member.skill_names:
         lines = []

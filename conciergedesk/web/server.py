@@ -690,6 +690,22 @@ async def delete_board(board_name: str) -> dict:
     return {"ok": True}
 
 
+@app.post("/api/kanban/{board_name}/clear-done")
+async def clear_done_kanban_tasks(board_name: str) -> dict:
+    """Removes finished tasks (done/blocked/error/cancelled) from a board so the Quest
+    Board doesn't accumulate forever -- kanban has no automatic expiry, this is the
+    manual "clear completed" action the web UI's Quest Board button calls."""
+    from ..tools.kanban import TERMINAL_STATES, _load_board, _save_board
+
+    data = _load_board(board_name)
+    tasks = data.get("tasks", {})
+    remaining = {tid: t for tid, t in tasks.items() if t.get("status") not in TERMINAL_STATES}
+    removed = len(tasks) - len(remaining)
+    data["tasks"] = remaining
+    _save_board(data, board_name)
+    return {"ok": True, "removed": removed}
+
+
 @app.post("/api/kanban/{board_name}/tasks/{task_id}/cancel")
 async def cancel_kanban_task(board_name: str, task_id: str) -> dict:
     from ..tools.kanban import _event, _kill_pid, _load_board, _save_board
@@ -923,13 +939,17 @@ async def sse_events() -> StreamingResponse:
 
 @app.get("/api/staff")
 async def list_staff_route() -> dict:
-    from .. import staff as staff_api
+    from .. import persona_chat, staff as staff_api
     names = staff_api.list_staff()
     out = []
     for name in names:
         try:
             member = staff_api.load_staff(name)
-            out.append({"name": member.name, "description": member.description})
+            out.append({
+                "name": member.name,
+                "description": member.description,
+                "last_proactive_at": persona_chat.last_proactive_at(name),
+            })
         except Exception:
             continue
     return {"staff": out}
@@ -943,16 +963,13 @@ async def get_staff_route(name: str) -> dict:
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Staff member not found")
 
-    skills = []
-    for skill_name in member.skill_names:
-        skills.append({"name": skill_name})
-
     return {
         "name": member.name,
         "description": member.description,
         "frontmatter": member.frontmatter,
         "body": member.body,
         "skills": member.skill_names,
+        "private_skills": staff_api.private_skill_entries(member),
         "tools": member.tool_names,
         "model": member.model,
         "provider": member.provider,
@@ -971,6 +988,18 @@ async def update_staff_route(name: str, body: dict) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"ok": True, "name": member.name}
+
+
+@app.delete("/api/staff/{name}/memory/{index}")
+async def delete_staff_memory_route(name: str, index: int) -> dict:
+    from .. import staff as staff_api
+    try:
+        member = staff_api.load_staff(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Staff member not found")
+    if not staff_api.remove_staff_memory_at(member, index):
+        raise HTTPException(status_code=404, detail="No memory entry at that index")
+    return {"ok": True}
 
 
 # ── Staff workspace files (agent-generated .md/.html/etc, Obsidian-vault-compatible) ──
@@ -1063,18 +1092,19 @@ async def staff_file_content_route(name: str, path: str) -> dict:
 
 @app.post("/api/staff/{name}/files/open")
 async def staff_files_open_route(name: str, path: str = "") -> dict:
-    """Open a staff member's workspace (or a subfolder of it) in the OS file explorer.
-    Only meaningful when the server runs on the same machine as the browser -- fine for
-    this app's local personal-tool deployment, not something to expose remotely."""
+    """Open a staff member's workspace (or a subfolder of it) in the OS file explorer
+    (Explorer on Windows, Finder on Mac). Only meaningful when the server runs on the
+    same machine as the browser -- fine for this app's local personal-tool deployment,
+    not something to expose remotely."""
+    from ..platform_utils import open_in_file_explorer
+
     base = _staff_workspace_dir(name)
     target = _safe_workspace_path(base, path) if path else base
     if not target.exists():
         raise HTTPException(status_code=404, detail="Path not found")
     folder = target if target.is_dir() else target.parent
     try:
-        os.startfile(str(folder))  # type: ignore[attr-defined]  -- Windows-only
-    except AttributeError:
-        raise HTTPException(status_code=501, detail="Opening a file explorer is only supported on Windows")
+        open_in_file_explorer(folder)
     except OSError as exc:
         raise HTTPException(status_code=500, detail=f"Failed to open: {exc}")
     return {"ok": True, "path": str(folder)}
@@ -1149,6 +1179,26 @@ async def chief_chat_live_route(live_id: str) -> dict:
     return _persona_chat_live(live_id)
 
 
+@app.get("/api/schedules")
+async def list_schedules_route() -> dict:
+    from .. import schedules as schedules_api
+    return {"schedules": schedules_api.all_schedules_across_staff()}
+
+
+@app.post("/api/schedules/{name}/{schedule_id}/cancel")
+async def cancel_schedule_route(name: str, schedule_id: str) -> dict:
+    from .. import schedules as schedules_api
+    from .. import staff as staff_api
+    try:
+        member = staff_api.load_staff(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Staff member not found")
+    found = schedules_api.cancel_schedule(member, schedule_id)
+    if not found:
+        raise HTTPException(status_code=404, detail="Schedule not found or already inactive")
+    return {"ok": True}
+
+
 # ── Browser profile setup (one-time, from the UI instead of a CLI flag) ────
 # login_session() blocks until the user closes the Chrome window it opens, and
 # setup_profile() does file/sqlite copying that can take a few seconds for a large
@@ -1214,7 +1264,9 @@ async def browser_setup_profile_route(body: dict | None = None) -> dict:
 def run(port: int = 7855, host: str = "127.0.0.1") -> None:
     import os
     import uvicorn
+    from ..scheduler import start_scheduler_thread
     os.environ["AGENT_PARENT_PID"] = str(os.getpid())
     os.environ["AGENT_KILL_CHILDREN_ON_PARENT_EXIT"] = "1"
+    start_scheduler_thread()
     print(f"  Agent Dashboard → http://{host}:{port}")
     uvicorn.run(app, host=host, port=port, log_level="warning")

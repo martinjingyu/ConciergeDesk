@@ -5,6 +5,7 @@ import platform
 from datetime import datetime
 
 from .paths import SOURCE_DIR, workspace_root
+from .platform_utils import shell_guidance_text
 
 
 def shell_context() -> str:
@@ -12,9 +13,7 @@ def shell_context() -> str:
         "Shell context:\n"
         f"- OS: {platform.system()} {platform.release()}\n"
         f"- os.name: {os.name}\n"
-        "- terminal executes with shell=True.\n"
-        "- On Windows, write cmd.exe or explicit PowerShell commands. Prefer dir/type/copy/move/mkdir/rmdir/del or powershell -Command.\n"
-        "- Avoid Unix-only commands and flags such as mkdir -p, cp -r, rm -rf, grep, sed, head, tail, and chmod."
+        f"{shell_guidance_text()}"
     )
 
 

@@ -63,6 +63,26 @@ def test_send_message_multi_tool_call_turn(tmp_data_root, fake_llm):
     assert (member.workspace_path / "notes.md").read_text(encoding="utf-8") == "hello"
 
 
+def test_compact_threshold_is_model_aware(tmp_data_root):
+    from conciergedesk import persona_chat, staff as staff_api
+
+    default_model_staff = staff_api.create_staff("default-model-staff", "No model override")
+    pro_staff = staff_api.create_staff("pro-staff", "Uses deepseek-v4-pro", model="deepseek-v4-pro")
+    unknown_model_staff = staff_api.create_staff("unknown-model-staff", "Uses something unlisted", model="some-other-model")
+
+    assert persona_chat._compact_threshold_for(default_model_staff) == persona_chat.COMPACT_THRESHOLD_TOKENS
+    assert persona_chat._compact_threshold_for(pro_staff) == persona_chat._COMPACT_THRESHOLD_OVERRIDES["deepseek-v4-pro"]
+    assert persona_chat._compact_threshold_for(pro_staff) > persona_chat._compact_threshold_for(default_model_staff)
+    assert persona_chat._compact_threshold_for(unknown_model_staff) == persona_chat.COMPACT_THRESHOLD_TOKENS
+
+
+def test_compact_threshold_is_case_insensitive(tmp_data_root):
+    from conciergedesk import persona_chat, staff as staff_api
+
+    member = staff_api.create_staff("pro-staff-caps", "Uses DeepSeek-V4-Pro", model="DeepSeek-V4-Pro")
+    assert persona_chat._compact_threshold_for(member) == persona_chat._COMPACT_THRESHOLD_OVERRIDES["deepseek-v4-pro"]
+
+
 def test_compaction_fires_past_threshold_and_applies_memory_ops(tmp_data_root, fake_llm, monkeypatch):
     from conciergedesk import persona_chat, staff as staff_api
 

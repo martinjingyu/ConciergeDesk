@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { api, type StaffDetail } from "./api";
 import FileBrowser from "./FileBrowser";
 import QuestBoard from "./QuestBoard";
+import ScheduleBoard from "./ScheduleBoard";
 import { avatarFor } from "./VillageMap";
 
-type Tab = "stats" | "abilities" | "journal" | "quests";
+type Tab = "stats" | "abilities" | "journal" | "quests" | "schedules";
 
 export default function CharacterSheet({ staffName, isChief }: { staffName: string; isChief: boolean }) {
   const [detail, setDetail] = useState<StaffDetail | null>(null);
@@ -16,6 +17,18 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
     api.getStaff(staffName).then(setDetail).catch(() => setDetail(null));
   }, [staffName]);
 
+  async function handleDeleteMemory(index: number) {
+    if (!detail) return;
+    try {
+      await api.deleteStaffMemory(staffName, index);
+      setDetail((prev) =>
+        prev ? { ...prev, memory_entries: prev.memory_entries.filter((_, i) => i !== index) } : prev
+      );
+    } catch {
+      // ignore -- entry stays, user can retry
+    }
+  }
+
   if (!detail) {
     return (
       <div className="panel sheet-col">
@@ -25,7 +38,9 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
   }
 
   const fm = detail.frontmatter || {};
-  const tabs: Tab[] = isChief ? ["stats", "abilities", "journal", "quests"] : ["stats", "abilities", "journal"];
+  const tabs: Tab[] = isChief
+    ? ["stats", "abilities", "journal", "quests", "schedules"]
+    : ["stats", "abilities", "journal", "schedules"];
 
   return (
     <div className="panel sheet-col">
@@ -44,6 +59,7 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
             {t === "abilities" && "Abilities"}
             {t === "journal" && `Journal${detail.memory_entries.length ? ` (${detail.memory_entries.length})` : ""}`}
             {t === "quests" && "Quests"}
+            {t === "schedules" && "Schedules"}
           </button>
         ))}
       </div>
@@ -79,13 +95,25 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
         {tab === "abilities" && (
           <>
             <div className="detail-section">
-              <h3>Skills</h3>
+              <h3>Assigned skills</h3>
               {detail.skills.length === 0 ? (
-                <p className="empty-state" style={{ margin: 0 }}>None learned yet</p>
+                <p className="empty-state" style={{ margin: 0 }}>None assigned from the shared library</p>
               ) : (
                 <div className="chip-row">
                   {detail.skills.map((s) => <span className="chip" key={s}>{s}</span>)}
                 </div>
+              )}
+            </div>
+            <div className="detail-section">
+              <h3>Private skills</h3>
+              {detail.private_skills.length === 0 ? (
+                <p className="empty-state" style={{ margin: 0 }}>None learned yet</p>
+              ) : (
+                <ul className="memory-list" style={{ margin: 0 }}>
+                  {detail.private_skills.map((s) => (
+                    <li key={s.name}><strong>{s.name}</strong>{s.description ? ` — ${s.description}` : ""}</li>
+                  ))}
+                </ul>
               )}
             </div>
             <div className="detail-section">
@@ -107,8 +135,13 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
             {detail.memory_entries.length === 0 ? (
               <p className="empty-state" style={{ margin: "0 0 10px" }}>Nothing remembered yet</p>
             ) : (
-              <ul className="memory-list" style={{ marginBottom: 10 }}>
-                {detail.memory_entries.map((e, i) => <li key={i}>{e}</li>)}
+              <ul className="memory-list memory-list-deletable" style={{ marginBottom: 10 }}>
+                {detail.memory_entries.map((e, i) => (
+                  <li key={i}>
+                    <span>{e}</span>
+                    <button className="memory-delete-btn" title="Forget this" onClick={() => handleDeleteMemory(i)}>×</button>
+                  </li>
+                ))}
               </ul>
             )}
             <hr className="journal-divider" />
@@ -120,6 +153,7 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
         )}
 
         {tab === "quests" && <QuestBoard />}
+        {tab === "schedules" && <ScheduleBoard />}
       </div>
     </div>
   );

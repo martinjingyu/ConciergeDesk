@@ -14,6 +14,7 @@ private-skill isolation is structural rather than an audience-string convention.
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 
 import yaml
@@ -23,7 +24,7 @@ from .registry import json_result, registry
 
 _SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
-CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files"}
+CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files", "staff_seed_skill"}
 """Registered globally (register_staff_tools() runs for every staff member so
 staff_list/memory/skill are available to all), but reading another staff member's
 private memory/workspace should not be something every staff member can do to every
@@ -117,6 +118,28 @@ def _staff_memory(args: dict, runtime: dict) -> str:
     )
 
 
+def _memory_forget(args: dict, runtime: dict) -> str:
+    """Unlike the `memory` tool's action="remove" (deferred -- only takes effect if the
+    next compaction's own LLM pass independently re-derives the same removal from the
+    transcript, which isn't guaranteed), this deletes a stale/wrong entry from your
+    permanent memory right now. Reserved for a deliberate, rare correction -- not a
+    substitute for the `memory` tool's normal add/replace flow."""
+    name = runtime.get("staff_name")
+    if not name:
+        return json_result(success=False, error="No staff identity in runtime for this run")
+    try:
+        member = staff_api.load_staff(str(name))
+    except FileNotFoundError:
+        return json_result(success=False, error=f"Staff not found: {name}")
+    old_text = str(args.get("old_text") or "").strip()
+    if not old_text:
+        return json_result(success=False, error="old_text is required")
+    removed = staff_api.remove_staff_memory(member, old_text)
+    if removed == 0:
+        return json_result(success=False, error="No memory entry matched old_text")
+    return json_result(success=True, removed=removed)
+
+
 def _staff_skills_dir(runtime: dict) -> Path | None:
     path = runtime.get("staff_skills_dir")
     return Path(path) if path else None
@@ -156,26 +179,89 @@ def _skill_view(args: dict, runtime: dict) -> str:
     return json_result(success=False, error=f"Skill not found (checked your private skills and the shared library): {name}")
 
 
-def _skill_manage(args: dict, runtime: dict) -> str:
-    root = _staff_skills_dir(runtime)
-    if root is None:
-        return json_result(success=False, error="No staff_skills_dir in runtime for this run")
-    name = str(args.get("name") or "")
-    if not name or not _SKILL_NAME_RE.match(name) or len(name) > 64:
-        return json_result(success=False, error="name must be lowercase letters/numbers plus . _ -, starting with a letter or digit")
-    description = str(args.get("description") or "").strip()
-    if not description:
-        return json_result(success=False, error="description is required")
-    body = str(args.get("body") or "").strip()
-    if not body:
-        return json_result(success=False, error="body is required")
-
+def _write_private_skill(root: Path, name: str, description: str, body: str) -> Path:
     frontmatter_text = yaml.safe_dump({"name": name, "description": description}, allow_unicode=True, sort_keys=False).strip()
     content = f"---\n{frontmatter_text}\n---\n{body}\n"
     skill_dir = root / name
     skill_dir.mkdir(parents=True, exist_ok=True)
     (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
-    return json_result(success=True, message=f"Private skill '{name}' saved", path=str(skill_dir / "SKILL.md"))
+    return skill_dir / "SKILL.md"
+
+
+def _delete_private_skill(root: Path, name: str) -> bool:
+    skill_dir = root / name
+    if not skill_dir.is_dir():
+        return False
+    shutil.rmtree(skill_dir)
+    return True
+
+
+def _validate_skill_fields(args: dict) -> tuple[str, str, str] | str:
+    """Returns (name, description, body) on success, or an error string."""
+    name = str(args.get("name") or "")
+    if not name or not _SKILL_NAME_RE.match(name) or len(name) > 64:
+        return "name must be lowercase letters/numbers plus . _ -, starting with a letter or digit"
+    description = str(args.get("description") or "").strip()
+    if not description:
+        return "description is required"
+    body = str(args.get("body") or "").strip()
+    if not body:
+        return "body is required"
+    return name, description, body
+
+
+def _skill_manage(args: dict, runtime: dict) -> str:
+    root = _staff_skills_dir(runtime)
+    if root is None:
+        return json_result(success=False, error="No staff_skills_dir in runtime for this run")
+    action = str(args.get("action") or "save")
+    if action == "delete":
+        name = str(args.get("name") or "")
+        if not name:
+            return json_result(success=False, error="name is required")
+        if not _delete_private_skill(root, name):
+            return json_result(success=False, error=f"No private skill named '{name}'")
+        return json_result(success=True, message=f"Private skill '{name}' deleted")
+    if action != "save":
+        return json_result(success=False, error="action must be 'save' or 'delete'")
+    validated = _validate_skill_fields(args)
+    if isinstance(validated, str):
+        return json_result(success=False, error=validated)
+    name, description, body = validated
+    path = _write_private_skill(root, name, description, body)
+    return json_result(success=True, message=f"Private skill '{name}' saved", path=str(path))
+
+
+def _staff_seed_skill(args: dict, runtime: dict) -> str:
+    """Chief-only (see CHIEF_ONLY_TOOLS): writes directly into ANOTHER staff member's
+    private skills folder, unlike skill_manage which is self-scoped via
+    runtime["staff_skills_dir"] and can only ever write to the caller's own. Exists
+    specifically so chief can pre-load a starter skill for a staff member it just hired
+    (e.g. right after staff_create) instead of dispatching a whole kanban task and
+    hoping the new hire writes an equivalent skill for itself on its first turn."""
+    staff_name = str(args.get("staff_name") or "")
+    try:
+        target = staff_api.load_staff(staff_name)
+    except FileNotFoundError:
+        return json_result(success=False, error=f"Staff not found: {staff_name}")
+    if target.skills_path is None:
+        return json_result(success=False, error=f"{staff_name} has no private skills directory")
+    action = str(args.get("action") or "save")
+    if action == "delete":
+        name = str(args.get("name") or "")
+        if not name:
+            return json_result(success=False, error="name is required")
+        if not _delete_private_skill(target.skills_path, name):
+            return json_result(success=False, error=f"No private skill named '{name}' on {staff_name}")
+        return json_result(success=True, message=f"Deleted private skill '{name}' from {staff_name}")
+    if action != "save":
+        return json_result(success=False, error="action must be 'save' or 'delete'")
+    validated = _validate_skill_fields(args)
+    if isinstance(validated, str):
+        return json_result(success=False, error=validated)
+    name, description, body = validated
+    path = _write_private_skill(target.skills_path, name, description, body)
+    return json_result(success=True, message=f"Seeded private skill '{name}' into {staff_name}", path=str(path))
 
 
 _PEEK_MAX_CHARS = 20_000
@@ -278,7 +364,10 @@ def register_staff_tools() -> None:
                 "file structure (the index/profile file with headers, any subdirectories) per "
                 "their own purpose -- this establishes the file conventions from turn one instead "
                 "of leaving them to be improvised inconsistently on whatever request happens to "
-                "come in first."
+                "come in first. If you already know a specific checklist/format/convention this "
+                "staff member should follow from day one, use staff_seed_skill right after "
+                "creating them to write it directly into their private skills -- don't wait for "
+                "them to rediscover it on their own first task."
             ),
             "parameters": {
                 "type": "object",
@@ -331,6 +420,28 @@ def register_staff_tools() -> None:
         _staff_memory,
     )
     registry.register(
+        "memory_forget",
+        {
+            "description": (
+                "Immediately delete a specific entry from your own permanent memory -- unlike "
+                "the `memory` tool's action=\"remove\" (deferred to the next compaction, and only "
+                "applied if that pass independently re-derives the same removal), this takes "
+                "effect right now. Reserve this for a deliberate correction (an entry that's "
+                "flat-out wrong, or superseded and actively misleading) -- not routine cleanup, "
+                "which the normal compaction pass already handles on its own. `old_text` must "
+                "match part of the entry's text (see your own memory in the system prompt, or "
+                "call skill_list/staff_load-style introspection if unsure of exact wording); every "
+                "entry containing it is removed."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {"old_text": {"type": "string"}},
+                "required": ["old_text"],
+            },
+        },
+        _memory_forget,
+    )
+    registry.register(
         "skill_list",
         {
             "description": (
@@ -362,29 +473,59 @@ def register_staff_tools() -> None:
         "skill_manage",
         {
             "description": (
-                "Save or update one of your own private, reusable skills -- procedural memory for a "
-                "task class you handle repeatedly, visible and editable by you only (you cannot "
-                "write to the shared library). Use this when you notice a pattern worth keeping "
-                "for next time: a checklist, a format you settled on, a mistake to avoid. Check "
-                "skill_list first -- if something close already exists in the shared library, "
-                "there's no need to duplicate it privately. `name` must be lowercase/reusable/"
-                "class-level (not a one-off date, company, or task name -- e.g. "
+                "Save, update, or delete one of your own private, reusable skills -- procedural "
+                "memory for a task class you handle repeatedly, visible and editable by you only "
+                "(you cannot write to the shared library). Use this when you notice a pattern "
+                "worth keeping for next time: a checklist, a format you settled on, a mistake to "
+                "avoid. Check skill_list first -- if something close already exists in the shared "
+                "library, there's no need to duplicate it privately. `name` must be lowercase/"
+                "reusable/class-level (not a one-off date, company, or task name -- e.g. "
                 "'interview-prep-checklist', not 'google-interview-notes'). `body` is the full "
                 "procedure in your own words. Calling this again with the same name overwrites it "
                 "-- read the existing one with skill_view first if you're refining rather than "
-                "replacing."
+                "replacing. Set action='delete' (only `name` needed then) to remove one that's "
+                "outdated or was a mistake -- there's no separate delete tool."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "action": {"type": "string", "enum": ["save", "delete"], "description": "Defaults to 'save'."},
                     "name": {"type": "string"},
                     "description": {"type": "string"},
                     "body": {"type": "string"},
                 },
-                "required": ["name", "description", "body"],
+                "required": ["name"],
             },
         },
         _skill_manage,
+    )
+    registry.register(
+        "staff_seed_skill",
+        {
+            "description": (
+                "Write (or delete) a private skill directly in ANOTHER staff member's own skills "
+                "folder -- for pre-loading a starter skill (a checklist, a format, a convention) "
+                "into a staff member you just hired, before their first real task, instead of "
+                "hoping they write an equivalent skill for themselves. Unlike skill_manage (which "
+                "only ever writes to your own private skills), this targets staff_name explicitly. "
+                "The target staff member will see it via their own skill_list/skill_view exactly "
+                "as if they'd written it themselves -- same private-skill mechanics, just authored "
+                "by you on their behalf. Set action='delete' (only staff_name+name needed then) if "
+                "you seeded something wrong and need to remove it."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "staff_name": {"type": "string"},
+                    "action": {"type": "string", "enum": ["save", "delete"], "description": "Defaults to 'save'."},
+                    "name": {"type": "string"},
+                    "description": {"type": "string"},
+                    "body": {"type": "string"},
+                },
+                "required": ["staff_name", "name"],
+            },
+        },
+        _staff_seed_skill,
     )
     registry.register(
         "staff_peek_memory",

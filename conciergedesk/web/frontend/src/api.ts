@@ -1,6 +1,24 @@
 export interface StaffSummary {
   name: string;
   description: string;
+  last_proactive_at: string | null;
+}
+
+export interface Schedule {
+  id: string;
+  staff: string;
+  prompt: string;
+  title: string;
+  run_at: string;
+  repeat: "daily" | "weekly" | null;
+  active: boolean;
+  created_at: string;
+  last_fired_at: string | null;
+}
+
+export interface PrivateSkill {
+  name: string;
+  description: string;
 }
 
 export interface StaffDetail {
@@ -9,6 +27,7 @@ export interface StaffDetail {
   frontmatter: Record<string, unknown>;
   body: string;
   skills: string[];
+  private_skills: PrivateSkill[];
   tools: string[] | null;
   model: string | null;
   provider: string | null;
@@ -62,6 +81,8 @@ export const api = {
       method: "PUT",
       body: JSON.stringify(body),
     }),
+  deleteStaffMemory: (name: string, index: number) =>
+    req<{ ok: boolean }>(`/api/staff/${encodeURIComponent(name)}/memory/${index}`, { method: "DELETE" }),
   staffChatHistory: (name: string) =>
     req<{ staff: string; messages: ChatMessage[] }>(`/api/staff/${encodeURIComponent(name)}/chat/history`),
   sendStaffChat: (name: string, message: string, liveId?: string) =>
@@ -84,6 +105,10 @@ export const api = {
   kanbanBoards: () => req<Array<Record<string, unknown>>>("/api/kanban"),
   kanbanBoardDetail: (name: string) =>
     req<{ tasks: Array<Record<string, unknown>> }>(`/api/kanban/${encodeURIComponent(name)}`),
+  clearDoneKanbanTasks: (boardName: string) =>
+    req<{ ok: boolean; removed: number }>(`/api/kanban/${encodeURIComponent(boardName)}/clear-done`, {
+      method: "POST",
+    }),
   staffFiles: (name: string) =>
     req<{ staff: string; root: string; tree: FileNode[] }>(`/api/staff/${encodeURIComponent(name)}/files`),
   staffFileContent: (name: string, path: string) =>
@@ -100,4 +125,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(profileName ? { profile_name: profileName } : {}),
     }),
+  listSchedules: () => req<{ schedules: Schedule[] }>("/api/schedules"),
+  cancelSchedule: (staffName: string, scheduleId: string) =>
+    req<{ ok: boolean }>(
+      `/api/schedules/${encodeURIComponent(staffName)}/${encodeURIComponent(scheduleId)}/cancel`,
+      { method: "POST" }
+    ),
 };

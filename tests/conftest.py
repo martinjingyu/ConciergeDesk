@@ -54,6 +54,10 @@ def tmp_data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(paths, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(paths, "SKILLS_DIR", skills_dir)
     monkeypatch.setattr(paths, "SESSIONS_DIR", sessions_dir)
+    # staff.py's own bound copy (`from .paths import SKILLS_DIR`) -- iter_shared_skills()
+    # / staff_system_prompt() would otherwise read the real project skills/ directory
+    # even inside an isolated test.
+    monkeypatch.setattr(staff_mod, "SKILLS_DIR", skills_dir)
 
     # Modules that captured their own copy via `from ..paths import SESSIONS_DIR` /
     # `PROJECT_ROOT` at import time -- see this file's module docstring.
@@ -69,7 +73,9 @@ def tmp_data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(state_mod, "SESSIONS_DIR", sessions_dir)
     monkeypatch.setattr(background_mod, "SESSIONS_DIR", sessions_dir)
     monkeypatch.setattr(kanban_mod, "SESSIONS_DIR", sessions_dir)
-    monkeypatch.setattr(kanban_mod, "PROJECT_ROOT", tmp_path)
+    # kanban_mod no longer imports PROJECT_ROOT directly -- Popen's cwd now comes from
+    # subprocess_worker.spawn_payload(), which resolves paths.PROJECT_ROOT (patched
+    # above) via a local import at call time, so no separate module patch is needed here.
     monkeypatch.setattr(kanban_mod, "KANBAN_DIR", sessions_dir / "kanban")
     monkeypatch.setattr(kanban_mod, "NOTIFY_DIR", sessions_dir / "kanban" / ".notify")
     monkeypatch.setattr(browser_profile_mod, "PROJECT_ROOT", tmp_path)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -10,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .env import load_dotenv
+from .platform_utils import IS_WINDOWS, hidden_subprocess_kwargs
 
 
 def _now() -> str:
@@ -41,10 +43,47 @@ def _write_cache(path: Path, payload: dict[str, Any]) -> None:
             return
 
 
+def spawn_payload(payload: dict[str, Any], *, cache_path: Path, payload_path: Path, stdout_path: Path, stderr_path: Path) -> dict[str, Any]:
+    """Writes the cache/payload files and launches the subprocess that will process
+    `payload` (a kanban worker task or a fired schedule -- see main()'s kind dispatch).
+    Shared by tools/kanban.py's _spawn_worker() and scheduler.py so the frozen-vs-dev
+    command split and hidden_subprocess_kwargs() usage exist in exactly one place."""
+    from .paths import PROJECT_ROOT
+
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    payload_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+
+    kwargs: dict[str, Any] = hidden_subprocess_kwargs()
+    # A packaged (PyInstaller) build has no separate python.exe -- sys.executable IS the
+    # frozen app, which doesn't understand `-m`. Re-exec it with a marker flag instead;
+    # run_agent.py's main() intercepts it and dispatches straight to subprocess_worker.
+    if getattr(sys, "frozen", False):
+        cmd = [sys.executable, "--subprocess-worker", str(payload_path)]
+    else:
+        cmd = [sys.executable, "-B", "-m", "conciergedesk.subprocess_worker", str(payload_path)]
+    with stdout_path.open("w", encoding="utf-8") as stdout, stderr_path.open("w", encoding="utf-8") as stderr:
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(PROJECT_ROOT),
+            stdin=subprocess.DEVNULL,
+            stdout=stdout,
+            stderr=stderr,
+            **kwargs,
+        )
+    return {
+        "pid": int(proc.pid),
+        "cache_path": str(cache_path),
+        "payload_path": str(payload_path),
+        "stdout_path": str(stdout_path),
+        "stderr_path": str(stderr_path),
+    }
+
+
 def _process_exists(pid: int) -> bool:
     if pid <= 0:
         return False
-    if os.name == "nt":
+    if IS_WINDOWS:
         import ctypes
 
         handle = ctypes.windll.kernel32.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
@@ -105,7 +144,13 @@ def _run_staff_task(staff_ref: str, prompt: str, payload: dict[str, Any], cache_
     would. persona_chat.send_message() locks per-staff internally, so this safely
     serializes against a concurrent direct chat with the same staff member."""
     from . import persona_chat
-    final = persona_chat.send_message(staff_ref, prompt)
+    if payload.get("kind") == "scheduled_task":
+        # A fired schedule is inherently a proactive, unprompted turn -- route it
+        # through notify_staff() (not send_message() directly) so the village-map
+        # badge's .last_proactive marker gets written, same as a kanban completion.
+        final = persona_chat.notify_staff(staff_ref, prompt)
+    else:
+        final = persona_chat.send_message(staff_ref, prompt)
     cached = {
         "kind": payload.get("kind") or "kanban_worker",
         "status": "completed",
@@ -200,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     _start_parent_monitor(cache_path)
 
     try:
-        if payload.get("kind") == "kanban_worker":
+        if payload.get("kind") in ("kanban_worker", "scheduled_task"):
             _run_agent(payload, cache_path)
         else:
             raise ValueError(f"Unknown subprocess kind: {payload.get('kind')}")

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from ..platform_utils import IS_WINDOWS, shell_kind
 from .registry import registry
 
 
@@ -38,15 +39,26 @@ def _terminal(args: dict, runtime: dict) -> str:
     return run_with_settle(command, workdir_arg, timeout)
 
 
+if IS_WINDOWS:
+    _SHELL_DESCRIPTION = (
+        "This process runs on Windows with cmd.exe shell semantics ({kind}); prefer Windows commands "
+        "(dir, type, copy, move, mkdir, rmdir /s /q, del /f /q) or explicit powershell -Command. "
+        "Do not use Unix-only flags such as mkdir -p, cp -r, rm -rf, grep, sed, or head unless you "
+        "know they are available. Common Unix commands are normalized on Windows when possible."
+    ).format(kind=shell_kind())
+else:
+    _SHELL_DESCRIPTION = (
+        "This process runs on macOS/Linux with POSIX shell semantics ({kind}); use standard "
+        "bash/POSIX commands (ls, cp, mv, rm, mkdir -p, grep, sed, head, tail, chmod). "
+        "Do not use Windows-only commands such as dir, type, copy, move, or powershell -Command."
+    ).format(kind=shell_kind())
+
 registry.register(
     "terminal",
     {
         "description": (
             "Run a non-destructive shell command inside the Code workspace. "
-            "This project runs on Windows with cmd.exe shell semantics; prefer Windows commands "
-            "(dir, type, copy, move, mkdir, rmdir /s /q, del /f /q) or explicit powershell -Command. "
-            "Do not use Unix-only flags such as mkdir -p, cp -r, rm -rf, grep, sed, or head unless you "
-            "know they are available. Common Unix commands are normalized on Windows when possible. "
+            f"{_SHELL_DESCRIPTION} "
             "If the command doesn't finish within `timeout` seconds (default 60), it is NOT killed "
             "and this is NOT reported as a failure -- it's handed off to a background watcher (the "
             "same mechanism as run_background) and you'll be notified automatically with the result "

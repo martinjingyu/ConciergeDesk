@@ -25,6 +25,7 @@ from __future__ import annotations
 import concurrent.futures
 import json
 import os
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -49,9 +50,41 @@ still running, since persona_chat has no streaming/SSE transport of its own."""
 def live_chat_path(live_id: str) -> Path:
     return LIVE_CHAT_DIR / f"{live_id}.json"
 
-COMPACT_THRESHOLD_TOKENS = 12_000
-"""Deliberately small -- this is a chat working set, not a long agentic task's
-trajectory (agent.py's own threshold, 90k, is tuned for the latter)."""
+COMPACT_THRESHOLD_TOKENS = 42_000
+"""Pure cost-minimizing threshold, not just "small enough" -- compaction has a real
+price: the two compaction-time LLM calls (compact_messages + _run_memory_update) reuse
+the prior turn's cached prefix (cache HIT) but each pay for a small fresh
+control-message (cache MISS) plus their own output, and the very next turn after
+compaction sends a brand-new (post-compaction) prefix that's a full cache MISS too.
+Meanwhile every normal turn BEFORE compaction re-hits (cheap) an ever-growing prefix
+and only pays MISS on that turn's own new increment. Minimizing cost PER TURN (not
+per cycle) over this tradeoff gives a classic EOQ (economic order quantity) shape:
+    N* = 2 * sqrt([B + r_m*(B+Cc+Cm) + r_o*(Oc+Om)] / g)   ->   T* = B + N*g
+where r_m = cache_miss_price/cache_hit_price, r_o = output_price/cache_hit_price (the
+optimum depends only on these PRICE RATIOS, not absolute price), B is the
+post-compaction baseline size, Cc/Cm are the two control-messages' sizes, Oc/Om their
+outputs, and g is tokens added per turn. Computed for deepseek-v4-flash (this
+project's default model, see models/deepseek.py) from measured project constants
+(control messages: 439/465 tokens; a real checkpoint output: 856 tokens; a typical
+staff system prompt: ~2000 tokens) at a representative g of ~1000 tokens/turn -- see
+_COMPACT_THRESHOLD_OVERRIDES below for deepseek-v4-pro's own optimum, which comes out
+~1.5x higher because Pro's cache-hit discount is proportionally even steeper than
+Flash's. This ignores non-cost factors entirely (long-context quality degradation,
+first-token latency) -- by design, per an explicit decision to optimize for cost
+alone; revisit if either becomes a real problem in practice."""
+
+_COMPACT_THRESHOLD_OVERRIDES: dict[str, int] = {
+    "deepseek-v4-pro": 63_000,
+}
+"""Per-model overrides for COMPACT_THRESHOLD_TOKENS, keyed by lowercased model name --
+see that constant's docstring for the derivation. A staff with no explicit model:
+frontmatter field resolves to this project's default (deepseek-v4-flash), so
+COMPACT_THRESHOLD_TOKENS itself already covers that common case."""
+
+
+def _compact_threshold_for(member: staff_api.StaffMember) -> int:
+    model = (member.model or "").strip().lower()
+    return _COMPACT_THRESHOLD_OVERRIDES.get(model, COMPACT_THRESHOLD_TOKENS)
 PROTECT_LAST = 8
 """~4 recent turns kept verbatim -- smaller than agent.py's tool-loop-tuned default
 (12), since a plain chat adds ~2 messages/turn with no multi-tool-call tail to protect
@@ -158,7 +191,9 @@ def _build_staff_registry(member: staff_api.StaffMember):
     load_builtin_tools()
     register_persona_chat_tools()
     from .tools.staff import CHIEF_MANAGED_TOOLS, CHIEF_ONLY_TOOLS, register_staff_tools
+    from .tools.schedule import register_schedule_tools
     register_staff_tools()  # staff_list/staff_load -- harmless to register globally, gated by each member's own tool_names allowlist below
+    register_schedule_tools()  # schedule_create/list/cancel -- self-scoped via runtime["staff_name"], every staff gets these by default
     allowed = member.tool_names
     if allowed is None:
         # "Unrestricted" means the full default toolset, not literally everything --
@@ -312,7 +347,7 @@ def _run_memory_update(
 
 def _maybe_compact(member: staff_api.StaffMember, messages: list[dict[str, Any]], registry) -> list[dict[str, Any]]:
     system_prompt = staff_api.staff_system_prompt(member)
-    if rough_tokens(messages, system_prompt) <= COMPACT_THRESHOLD_TOKENS:
+    if rough_tokens(messages, system_prompt) <= _compact_threshold_for(member):
         return messages
 
     protect_first = 2
@@ -354,8 +389,8 @@ _CHIEF_TOOLS = [
     "kanban_list_tasks", "kanban_show_task", "kanban_update_task", "kanban_retry_task",
     "kanban_notify_subscribe", "kanban_list_boards",
     "staff_list", "staff_load", "staff_create",
-    "staff_peek_memory", "staff_peek_files",
-    "skill_list", "skill_view", "skill_manage", "memory",
+    "staff_peek_memory", "staff_peek_files", "staff_seed_skill",
+    "skill_list", "skill_view", "skill_manage", "memory", "memory_forget",
     "search_conversation_history", "read_conversation_at", "respond_to_user",
     "read_file",
 ]
@@ -378,10 +413,27 @@ def _seed_chief_skills(member: staff_api.StaffMember) -> None:
     shutil.copytree(SEED_CHIEF_SKILLS_DIR, member.skills_path, dirs_exist_ok=True)
 
 
+def _sync_chief_tools(member: staff_api.StaffMember) -> staff_api.StaffMember:
+    """_CHIEF_TOOLS is the code-level source of truth, but tools: is only ever written
+    to chief/DEFINITION.md once, at creation -- an already-installed chief never picks
+    up a tool this codebase adds later (e.g. staff_seed_skill) on its own. Called on
+    every ensure_chief_staff() so upgrading this codebase doesn't leave an existing
+    installation's chief permanently missing new tools; a no-op once caught up."""
+    current = member.tool_names or []
+    missing = [t for t in _CHIEF_TOOLS if t not in current]
+    if not missing:
+        return member
+    frontmatter = {k: v for k, v in member.frontmatter.items() if k not in ("name", "description", "tools")}
+    frontmatter["tools"] = current + missing
+    staff_api.create_staff(member.name, member.description, member.body, overwrite=True, **frontmatter)
+    return staff_api.load_staff(member.name, refresh=True)
+
+
 def ensure_chief_staff() -> staff_api.StaffMember:
     try:
         member = staff_api.load_staff(CHIEF_STAFF_NAME)
         _seed_chief_skills(member)
+        member = _sync_chief_tools(member)
         return member
     except FileNotFoundError:
         member = staff_api.create_staff(
@@ -434,13 +486,14 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
         live_path = live_chat_path(live_id) if live_id else None
         if live_path is not None:
             # Compaction (below) makes two real LLM calls before the turn even starts
-            # once a staff's history crosses COMPACT_THRESHOLD_TOKENS -- can easily take
-            # several seconds, during which GeneralAgent's own live-cache write (below)
-            # hasn't happened yet, so a poller would otherwise see nothing at all and it'd
-            # look like the whole request just hung. Same threshold check _maybe_compact
-            # itself uses, so this only fires when compaction is actually about to run.
+            # once a staff's history crosses this threshold -- can easily take several
+            # seconds, during which GeneralAgent's own live-cache write (below) hasn't
+            # happened yet, so a poller would otherwise see nothing at all and it'd look
+            # like the whole request just hung. Same threshold check _maybe_compact
+            # itself uses (per-model via _compact_threshold_for), so this only fires
+            # when compaction is actually about to run.
             system_prompt = staff_api.staff_system_prompt(member)
-            if rough_tokens(working_history, system_prompt) > COMPACT_THRESHOLD_TOKENS:
+            if rough_tokens(working_history, system_prompt) > _compact_threshold_for(member):
                 live_path.parent.mkdir(parents=True, exist_ok=True)
                 live_path.write_text(
                     json.dumps({"status": "compacting", "messages": []}, ensure_ascii=False),
@@ -481,3 +534,40 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
             # error) so .live_chat/ doesn't grow unbounded over a long-running server.
             if live_path is not None:
                 live_path.unlink(missing_ok=True)
+
+
+def _last_proactive_path(staff_name: str) -> Path:
+    return _chat_dir(staff_name) / ".last_proactive"
+
+
+def last_proactive_at(staff_name: str) -> str | None:
+    """Timestamp of this staff's most recent system-triggered turn (kanban completion,
+    scheduled task), for the web UI's village-map badge -- see notify_staff(). None if
+    it has never been proactively triggered."""
+    path = _last_proactive_path(staff_name)
+    if not path.exists():
+        return None
+    try:
+        return path.read_text(encoding="utf-8").strip() or None
+    except OSError:
+        return None
+
+
+def notify_staff(staff_ref: str, prompt: str) -> str | None:
+    """Runs a turn through staff_ref's own persistent chat right now, so a background
+    event (a kanban board finishing, a schedule firing) becomes a real message the user
+    sees the next time they look at that staff's conversation -- not just a file sitting
+    around waiting for some unrelated future call to happen to pick it up. This is the
+    single place any future delivery mechanism (a desktop notification, etc.) should
+    hook into -- both tools/kanban.py's fire_notifications() and
+    subprocess_worker.py's _run_staff_task() (for kind="scheduled_task", spawned by
+    scheduler.py's polling loop) call this instead of invoking send_message() directly,
+    so there's exactly one choke point to extend. Returns the turn's final text, or
+    None if the turn failed."""
+    try:
+        final = send_message(staff_ref, prompt)
+        _last_proactive_path(staff_ref).write_text(datetime.now().isoformat(timespec="seconds"), encoding="utf-8")
+        return final
+    except Exception as exc:
+        print(f"[notify_staff] failed to notify staff '{staff_ref}': {exc}", file=sys.stderr)
+        return None

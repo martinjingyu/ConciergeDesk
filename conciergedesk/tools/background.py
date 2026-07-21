@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Callable
 
 from ..paths import SESSIONS_DIR
+from ..platform_utils import IS_WINDOWS, new_process_group_kwargs
 from ..safety import build_subprocess_env, check_command, resolve_workspace_path
 from .registry import json_result, registry
 
@@ -83,7 +84,7 @@ def run_with_settle(command: str, workdir_arg: str | None, settle: float) -> str
     if not command:
         return json_result(success=False, error="command is required")
     check_command(command)
-    if os.name == "nt":
+    if IS_WINDOWS:
         from .terminal import _normalize_windows_cmd
 
         command = _normalize_windows_cmd(command)
@@ -103,9 +104,7 @@ def run_with_settle(command: str, workdir_arg: str | None, settle: float) -> str
 
     job_id = uuid.uuid4().hex[:8]
     log_path = workdir / f".background_{job_id}.log"
-    popen_kwargs: dict = {}
-    if os.name == "nt":
-        popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+    popen_kwargs: dict = new_process_group_kwargs()
     log_file = open(log_path, "w", encoding="utf-8", errors="replace")
     started = time.time()
     try:
@@ -189,7 +188,7 @@ def _pid_alive(pid: int) -> bool:
     completely different process (a fresh script, a different agent run) has
     no way to find a job there even though the real OS process and its log
     file are just as inspectable from anywhere."""
-    if os.name == "nt":
+    if IS_WINDOWS:
         # os.kill(pid, 0) is NOT a safe no-op probe on Windows -- for any signal
         # value other than CTRL_C_EVENT/CTRL_BREAK_EVENT it calls TerminateProcess
         # with that value as the exit code, i.e. os.kill(pid, 0) would actually
