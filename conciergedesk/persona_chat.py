@@ -357,7 +357,7 @@ _CHIEF_TOOLS = [
     "kanban_list_tasks", "kanban_show_task", "kanban_update_task", "kanban_retry_task",
     "kanban_notify_subscribe", "kanban_list_boards",
     "staff_list", "staff_load", "staff_create",
-    "staff_peek_memory", "staff_peek_files",
+    "staff_peek_memory", "staff_peek_files", "staff_seed_skill",
     "skill_list", "skill_view", "skill_manage", "memory",
     "search_conversation_history", "read_conversation_at", "respond_to_user",
     "read_file",
@@ -381,10 +381,27 @@ def _seed_chief_skills(member: staff_api.StaffMember) -> None:
     shutil.copytree(SEED_CHIEF_SKILLS_DIR, member.skills_path, dirs_exist_ok=True)
 
 
+def _sync_chief_tools(member: staff_api.StaffMember) -> staff_api.StaffMember:
+    """_CHIEF_TOOLS is the code-level source of truth, but tools: is only ever written
+    to chief/DEFINITION.md once, at creation -- an already-installed chief never picks
+    up a tool this codebase adds later (e.g. staff_seed_skill) on its own. Called on
+    every ensure_chief_staff() so upgrading this codebase doesn't leave an existing
+    installation's chief permanently missing new tools; a no-op once caught up."""
+    current = member.tool_names or []
+    missing = [t for t in _CHIEF_TOOLS if t not in current]
+    if not missing:
+        return member
+    frontmatter = {k: v for k, v in member.frontmatter.items() if k not in ("name", "description", "tools")}
+    frontmatter["tools"] = current + missing
+    staff_api.create_staff(member.name, member.description, member.body, overwrite=True, **frontmatter)
+    return staff_api.load_staff(member.name, refresh=True)
+
+
 def ensure_chief_staff() -> staff_api.StaffMember:
     try:
         member = staff_api.load_staff(CHIEF_STAFF_NAME)
         _seed_chief_skills(member)
+        member = _sync_chief_tools(member)
         return member
     except FileNotFoundError:
         member = staff_api.create_staff(

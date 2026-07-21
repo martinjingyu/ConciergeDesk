@@ -156,6 +156,27 @@ def find_shared_skill(name: str) -> Path | None:
     return fallback
 
 
+def private_skill_entries(member: StaffMember) -> list[dict[str, str]]:
+    """This staff member's own private skills (skills_path) as {name, description} --
+    distinct from skill_names, which is the frontmatter `skills:` allowlist of SHARED-
+    library skill names assigned at hire time. Used by the web UI's Abilities tab so
+    self-authored/seeded private skills are actually visible somewhere, not just baked
+    silently into the system prompt (see staff_system_prompt below)."""
+    if member.skills_path is None or not member.skills_path.exists():
+        return []
+    entries = []
+    for skill_md in sorted(member.skills_path.glob("*/SKILL.md")):
+        try:
+            frontmatter, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+        entries.append({
+            "name": str(frontmatter.get("name") or skill_md.parent.name),
+            "description": str(frontmatter.get("description") or "").strip(),
+        })
+    return entries
+
+
 def _validate_name(name: str) -> str | None:
     if not name:
         return "name is required"

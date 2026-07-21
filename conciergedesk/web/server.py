@@ -963,16 +963,13 @@ async def get_staff_route(name: str) -> dict:
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Staff member not found")
 
-    skills = []
-    for skill_name in member.skill_names:
-        skills.append({"name": skill_name})
-
     return {
         "name": member.name,
         "description": member.description,
         "frontmatter": member.frontmatter,
         "body": member.body,
         "skills": member.skill_names,
+        "private_skills": staff_api.private_skill_entries(member),
         "tools": member.tool_names,
         "model": member.model,
         "provider": member.provider,

@@ -83,13 +83,25 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
         {tab === "abilities" && (
           <>
             <div className="detail-section">
-              <h3>Skills</h3>
+              <h3>Assigned skills</h3>
               {detail.skills.length === 0 ? (
-                <p className="empty-state" style={{ margin: 0 }}>None learned yet</p>
+                <p className="empty-state" style={{ margin: 0 }}>None assigned from the shared library</p>
               ) : (
                 <div className="chip-row">
                   {detail.skills.map((s) => <span className="chip" key={s}>{s}</span>)}
                 </div>
+              )}
+            </div>
+            <div className="detail-section">
+              <h3>Private skills</h3>
+              {detail.private_skills.length === 0 ? (
+                <p className="empty-state" style={{ margin: 0 }}>None learned yet</p>
+              ) : (
+                <ul className="memory-list" style={{ margin: 0 }}>
+                  {detail.private_skills.map((s) => (
+                    <li key={s.name}><strong>{s.name}</strong>{s.description ? ` — ${s.description}` : ""}</li>
+                  ))}
+                </ul>
               )}
             </div>
             <div className="detail-section">

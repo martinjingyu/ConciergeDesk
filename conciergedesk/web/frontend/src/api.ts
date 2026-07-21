@@ -16,12 +16,18 @@ export interface Schedule {
   last_fired_at: string | null;
 }
 
+export interface PrivateSkill {
+  name: string;
+  description: string;
+}
+
 export interface StaffDetail {
   name: string;
   description: string;
   frontmatter: Record<string, unknown>;
   body: string;
   skills: string[];
+  private_skills: PrivateSkill[];
   tools: string[] | null;
   model: string | null;
   provider: string | null;
