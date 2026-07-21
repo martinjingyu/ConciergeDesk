@@ -54,6 +54,10 @@ def tmp_data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(paths, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(paths, "SKILLS_DIR", skills_dir)
     monkeypatch.setattr(paths, "SESSIONS_DIR", sessions_dir)
+    # staff.py's own bound copy (`from .paths import SKILLS_DIR`) -- iter_shared_skills()
+    # / staff_system_prompt() would otherwise read the real project skills/ directory
+    # even inside an isolated test.
+    monkeypatch.setattr(staff_mod, "SKILLS_DIR", skills_dir)
 
     # Modules that captured their own copy via `from ..paths import SESSIONS_DIR` /
     # `PROJECT_ROOT` at import time -- see this file's module docstring.

@@ -84,6 +84,38 @@ def test_memory_remove(tmp_data_root):
     assert staff_api.staff_memory_entries(member) == ["fact two"]
 
 
+def test_staff_system_prompt_lists_the_shared_skill_library(tmp_data_root):
+    """Regression: the shared library used to be completely invisible in the prompt --
+    a staff only ever learned it existed by proactively calling skill_list, which
+    nothing prompted it to do. staff_system_prompt() now always renders an index of it,
+    same as it already does for a staff's own assigned/private skills."""
+    from conciergedesk import staff as staff_api
+    from conciergedesk.paths import SKILLS_DIR
+
+    skill_dir = SKILLS_DIR / "some-shared-skill"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text(
+        "---\nname: some-shared-skill\ndescription: A reusable technique.\n---\nDo the thing.\n",
+        encoding="utf-8",
+    )
+
+    member = staff_api.create_staff("prompt-check", "Checks its own prompt")
+    prompt = staff_api.staff_system_prompt(member)
+
+    assert "Shared skill library" in prompt
+    assert "some-shared-skill" in prompt
+    assert "A reusable technique." in prompt
+
+
+def test_staff_system_prompt_omits_shared_library_section_when_empty(tmp_data_root):
+    from conciergedesk import staff as staff_api
+
+    member = staff_api.create_staff("prompt-check2", "Checks its own prompt")
+    prompt = staff_api.staff_system_prompt(member)
+
+    assert "Shared skill library" not in prompt
+
+
 def test_update_staff_description_preserves_other_fields(tmp_data_root):
     from conciergedesk import staff as staff_api
 

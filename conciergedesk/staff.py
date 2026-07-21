@@ -348,6 +348,20 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
     if member.body:
         parts.append(member.body)
 
+    shared_skills = iter_shared_skills()
+    if shared_skills:
+        lines = []
+        for skill_md in shared_skills:
+            frontmatter, _ = parse_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+            skill_name = str(frontmatter.get("name") or skill_md.parent.name)
+            desc = str(frontmatter.get("description") or "").strip()
+            lines.append(f"- {skill_name}" + (f" — {desc}" if desc else ""))
+        parts.append(
+            "Shared skill library (everyone can read, nobody can write) -- check here before "
+            "improvising an approach you might already have a proven technique for; use "
+            "skill_view(name) to read the full procedure of any of these:\n" + "\n".join(lines)
+        )
+
     if member.skill_names:
         lines = []
         for skill_name in member.skill_names:
