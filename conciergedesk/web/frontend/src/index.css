@@ -531,6 +531,23 @@ body {
   font-size: 0.95rem;
 }
 
+.quest-board-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 2px 8px;
+}
+
+.quest-clear-btn {
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--wood);
+  background: #fff;
+  cursor: pointer;
+}
+.quest-clear-btn:hover:not(:disabled) { background: var(--sun); }
+.quest-clear-btn:disabled { opacity: 0.45; cursor: default; }
+
 /* ── Quest board: a corkboard of pinned task cards ─────────────────── */
 .quest-board {
   display: grid;

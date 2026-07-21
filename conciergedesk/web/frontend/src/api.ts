@@ -97,6 +97,10 @@ export const api = {
   kanbanBoards: () => req<Array<Record<string, unknown>>>("/api/kanban"),
   kanbanBoardDetail: (name: string) =>
     req<{ tasks: Array<Record<string, unknown>> }>(`/api/kanban/${encodeURIComponent(name)}`),
+  clearDoneKanbanTasks: (boardName: string) =>
+    req<{ ok: boolean; removed: number }>(`/api/kanban/${encodeURIComponent(boardName)}/clear-done`, {
+      method: "POST",
+    }),
   staffFiles: (name: string) =>
     req<{ staff: string; root: string; tree: FileNode[] }>(`/api/staff/${encodeURIComponent(name)}/files`),
   staffFileContent: (name: string, path: string) =>

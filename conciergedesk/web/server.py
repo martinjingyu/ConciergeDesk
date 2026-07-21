@@ -690,6 +690,22 @@ async def delete_board(board_name: str) -> dict:
     return {"ok": True}
 
 
+@app.post("/api/kanban/{board_name}/clear-done")
+async def clear_done_kanban_tasks(board_name: str) -> dict:
+    """Removes finished tasks (done/blocked/error/cancelled) from a board so the Quest
+    Board doesn't accumulate forever -- kanban has no automatic expiry, this is the
+    manual "clear completed" action the web UI's Quest Board button calls."""
+    from ..tools.kanban import TERMINAL_STATES, _load_board, _save_board
+
+    data = _load_board(board_name)
+    tasks = data.get("tasks", {})
+    remaining = {tid: t for tid, t in tasks.items() if t.get("status") not in TERMINAL_STATES}
+    removed = len(tasks) - len(remaining)
+    data["tasks"] = remaining
+    _save_board(data, board_name)
+    return {"ok": True, "removed": removed}
+
+
 @app.post("/api/kanban/{board_name}/tasks/{task_id}/cancel")
 async def cancel_kanban_task(board_name: str, task_id: str) -> dict:
     from ..tools.kanban import _event, _kill_pid, _load_board, _save_board
