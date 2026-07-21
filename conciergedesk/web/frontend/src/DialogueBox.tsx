@@ -133,6 +133,17 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   const pollRef = useRef<number | null>(null);
   const busyRef = useRef(busy);
   busyRef.current = busy;
+  // "Stick to bottom" like a normal chat UI: auto-scroll on new content only while the
+  // user is already near the bottom. Once they scroll up to read history, repeated
+  // live-turn updates (every 700ms mid-generation) must not yank them back down.
+  const stickToBottomRef = useRef(true);
+
+  function handleLogScroll() {
+    const el = logRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    stickToBottomRef.current = distanceFromBottom < 80;
+  }
 
   function refresh() {
     return loadHistory()
@@ -142,6 +153,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
 
   useEffect(() => {
     setLoading(true);
+    stickToBottomRef.current = true; // switching staff/reloading -- always land at the bottom
     refresh().finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
@@ -164,7 +176,12 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   }, [reloadKey]);
 
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
+    if (!stickToBottomRef.current) return;
+    // "auto" (instant), not "smooth" -- an in-flight smooth-scroll animation fires
+    // scroll events at intermediate (still far-from-bottom) positions, which the
+    // handleLogScroll listener below would misread as "user scrolled up" and cancel
+    // the very stick-to-bottom behavior this effect is trying to do.
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "auto" });
   }, [messages, busy, liveTurn]);
 
   useEffect(() => {
@@ -181,6 +198,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     setBusy(true);
     setPendingUser(text); // shows immediately, not only after the whole turn finishes
     setLiveTurn(null);
+    stickToBottomRef.current = true; // sending a message re-anchors to the bottom
 
     const liveId = crypto.randomUUID();
     pollRef.current = window.setInterval(async () => {
@@ -211,7 +229,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
 
   return (
     <div className="panel dialogue-col">
-      <div className="dialogue-log" ref={logRef}>
+      <div className="dialogue-log" ref={logRef} onScroll={handleLogScroll}>
         {loading && <div className="empty-state">Loading…</div>}
         {!loading && turns.length === 0 && !pendingUser && (
           <div className="empty-state">Walk up and say hello — this conversation just keeps going, no need to start over.</div>
