@@ -50,9 +50,41 @@ still running, since persona_chat has no streaming/SSE transport of its own."""
 def live_chat_path(live_id: str) -> Path:
     return LIVE_CHAT_DIR / f"{live_id}.json"
 
-COMPACT_THRESHOLD_TOKENS = 12_000
-"""Deliberately small -- this is a chat working set, not a long agentic task's
-trajectory (agent.py's own threshold, 90k, is tuned for the latter)."""
+COMPACT_THRESHOLD_TOKENS = 42_000
+"""Pure cost-minimizing threshold, not just "small enough" -- compaction has a real
+price: the two compaction-time LLM calls (compact_messages + _run_memory_update) reuse
+the prior turn's cached prefix (cache HIT) but each pay for a small fresh
+control-message (cache MISS) plus their own output, and the very next turn after
+compaction sends a brand-new (post-compaction) prefix that's a full cache MISS too.
+Meanwhile every normal turn BEFORE compaction re-hits (cheap) an ever-growing prefix
+and only pays MISS on that turn's own new increment. Minimizing cost PER TURN (not
+per cycle) over this tradeoff gives a classic EOQ (economic order quantity) shape:
+    N* = 2 * sqrt([B + r_m*(B+Cc+Cm) + r_o*(Oc+Om)] / g)   ->   T* = B + N*g
+where r_m = cache_miss_price/cache_hit_price, r_o = output_price/cache_hit_price (the
+optimum depends only on these PRICE RATIOS, not absolute price), B is the
+post-compaction baseline size, Cc/Cm are the two control-messages' sizes, Oc/Om their
+outputs, and g is tokens added per turn. Computed for deepseek-v4-flash (this
+project's default model, see models/deepseek.py) from measured project constants
+(control messages: 439/465 tokens; a real checkpoint output: 856 tokens; a typical
+staff system prompt: ~2000 tokens) at a representative g of ~1000 tokens/turn -- see
+_COMPACT_THRESHOLD_OVERRIDES below for deepseek-v4-pro's own optimum, which comes out
+~1.5x higher because Pro's cache-hit discount is proportionally even steeper than
+Flash's. This ignores non-cost factors entirely (long-context quality degradation,
+first-token latency) -- by design, per an explicit decision to optimize for cost
+alone; revisit if either becomes a real problem in practice."""
+
+_COMPACT_THRESHOLD_OVERRIDES: dict[str, int] = {
+    "deepseek-v4-pro": 63_000,
+}
+"""Per-model overrides for COMPACT_THRESHOLD_TOKENS, keyed by lowercased model name --
+see that constant's docstring for the derivation. A staff with no explicit model:
+frontmatter field resolves to this project's default (deepseek-v4-flash), so
+COMPACT_THRESHOLD_TOKENS itself already covers that common case."""
+
+
+def _compact_threshold_for(member: staff_api.StaffMember) -> int:
+    model = (member.model or "").strip().lower()
+    return _COMPACT_THRESHOLD_OVERRIDES.get(model, COMPACT_THRESHOLD_TOKENS)
 PROTECT_LAST = 8
 """~4 recent turns kept verbatim -- smaller than agent.py's tool-loop-tuned default
 (12), since a plain chat adds ~2 messages/turn with no multi-tool-call tail to protect
@@ -315,7 +347,7 @@ def _run_memory_update(
 
 def _maybe_compact(member: staff_api.StaffMember, messages: list[dict[str, Any]], registry) -> list[dict[str, Any]]:
     system_prompt = staff_api.staff_system_prompt(member)
-    if rough_tokens(messages, system_prompt) <= COMPACT_THRESHOLD_TOKENS:
+    if rough_tokens(messages, system_prompt) <= _compact_threshold_for(member):
         return messages
 
     protect_first = 2
@@ -454,13 +486,14 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
         live_path = live_chat_path(live_id) if live_id else None
         if live_path is not None:
             # Compaction (below) makes two real LLM calls before the turn even starts
-            # once a staff's history crosses COMPACT_THRESHOLD_TOKENS -- can easily take
-            # several seconds, during which GeneralAgent's own live-cache write (below)
-            # hasn't happened yet, so a poller would otherwise see nothing at all and it'd
-            # look like the whole request just hung. Same threshold check _maybe_compact
-            # itself uses, so this only fires when compaction is actually about to run.
+            # once a staff's history crosses this threshold -- can easily take several
+            # seconds, during which GeneralAgent's own live-cache write (below) hasn't
+            # happened yet, so a poller would otherwise see nothing at all and it'd look
+            # like the whole request just hung. Same threshold check _maybe_compact
+            # itself uses (per-model via _compact_threshold_for), so this only fires
+            # when compaction is actually about to run.
             system_prompt = staff_api.staff_system_prompt(member)
-            if rough_tokens(working_history, system_prompt) > COMPACT_THRESHOLD_TOKENS:
+            if rough_tokens(working_history, system_prompt) > _compact_threshold_for(member):
                 live_path.parent.mkdir(parents=True, exist_ok=True)
                 live_path.write_text(
                     json.dumps({"status": "compacting", "messages": []}, ensure_ascii=False),
