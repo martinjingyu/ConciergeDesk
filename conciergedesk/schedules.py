@@ -4,8 +4,17 @@ LLM-facing schedule_create/schedule_list/schedule_cancel tools.
 
 Each entry:
     {"id": "sch_xxxx", "prompt": "...", "title": "...",
-     "run_at": "2026-07-25T09:00:00", "repeat": null | "daily" | "weekly",
+     "run_at": "2026-07-25T09:00:00", "rrule": null | "FREQ=WEEKLY;BYDAY=MO,FR",
      "active": true, "created_at": "...", "last_fired_at": null}
+
+Recurrence is expressed as a standard iCalendar RRULE string (RFC 5545, the same
+format Google Calendar/Outlook use under the hood), computed via python-dateutil's
+rrule module -- covers daily/weekly/monthly/yearly, arbitrary INTERVAL ("every 2
+weeks"), and specific weekdays (BYDAY=MO,FR) uniformly, instead of hand-rolling a
+separate case for each pattern as new ones come up. Deliberately restricted to a
+narrow subset of RRULE fields (_ALLOWED_RRULE_KEYS below) -- the full spec has a lot
+of rarely-needed surface area (BYSETPOS, BYYEARDAY, ...) that would just be more ways
+for an LLM-authored rule to go wrong without adding real value here.
 
 Lives under staff/, not sessions/, deliberately -- it's per-installation personal data
 like chat history, so it gets the same staff/** merge=ours isolation already set up on
@@ -20,10 +29,32 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from dateutil.rrule import rrulestr
+
 from . import staff as staff_api
 from .filelock import FileLock
 
-VALID_REPEATS = {"daily", "weekly"}
+_ALLOWED_RRULE_KEYS = {"FREQ", "INTERVAL", "BYDAY", "COUNT", "UNTIL"}
+
+CHECK_RESULTS_DIRNAME = "scheduled-checks"
+CHECK_RESULT_RETENTION_DAYS = 30
+"""record_check_result()'s output is a rolling log, not a durable record worth keeping
+forever like memory.md -- each entry is only really useful for whatever consumed it
+shortly after (chief's own digest, or the staff's own next check), so old entries are
+pruned automatically rather than needing a manual cleanup button (contrast with the
+Quest Board / diary entries, which ARE meant to be reviewed/curated later)."""
+
+
+def _check_rrule_keys(rrule_str: str) -> None:
+    body = rrule_str.split(":", 1)[-1]  # tolerate an optional leading "RRULE:"
+    for part in body.split(";"):
+        if not part:
+            continue
+        key = part.split("=", 1)[0].strip().upper()
+        if key not in _ALLOWED_RRULE_KEYS:
+            raise ValueError(
+                f"Unsupported RRULE field {key!r} -- only {sorted(_ALLOWED_RRULE_KEYS)} are supported"
+            )
 
 
 def _now() -> str:
@@ -85,8 +116,9 @@ def create_schedule(
     *,
     prompt: str,
     run_at: str,
-    repeat: str | None = None,
+    rrule: str | None = None,
     title: str = "",
+    attach_check_results: list[str] | None = None,
 ) -> dict[str, Any]:
     # Validates the ISO format up front -- a malformed run_at would otherwise silently
     # never fire (due_schedules() skips unparseable entries rather than raising).
@@ -100,15 +132,35 @@ def create_schedule(
             "run_at must be a naive local datetime with no timezone offset "
             "(e.g. '2026-07-25T09:00:00', not '...+08:00' or '...Z')"
         )
-    if repeat is not None and repeat not in VALID_REPEATS:
-        raise ValueError(f"repeat must be one of {sorted(VALID_REPEATS)} or omitted, got {repeat!r}")
+    rrule = (rrule or "").strip() or None
+    if rrule is not None:
+        _check_rrule_keys(rrule)
+        try:
+            rule = rrulestr(rrule, dtstart=parsed)
+            first_occurrence = rule.after(parsed, inc=True)
+        except ValueError:
+            raise
+        except Exception as exc:
+            raise ValueError(f"Invalid rrule {rrule!r}: {exc}") from exc
+        if first_occurrence is None:
+            raise ValueError(
+                f"rrule {rrule!r} produces no occurrences at or after run_at -- check COUNT/UNTIL"
+            )
+
+    attach_check_results = [str(s).strip() for s in (attach_check_results or []) if str(s).strip()] or None
+    if attach_check_results is not None:
+        known = set(staff_api.list_staff())
+        unknown = [s for s in attach_check_results if s not in known]
+        if unknown:
+            raise ValueError(f"attach_check_results references unknown staff: {unknown}")
 
     entry = {
         "id": f"sch_{uuid.uuid4().hex[:8]}",
         "prompt": prompt,
         "title": title.strip() or prompt.strip()[:60],
         "run_at": run_at,
-        "repeat": repeat,
+        "rrule": rrule,
+        "attach_check_results": attach_check_results,
         "active": True,
         "created_at": _now(),
         "last_fired_at": None,
@@ -133,23 +185,21 @@ def cancel_schedule(member: staff_api.StaffMember, schedule_id: str) -> bool:
     return found
 
 
-def next_run_at(run_at: str, repeat: str | None, *, now: datetime | None = None) -> str | None:
-    """The next fire time after `run_at` has just fired, given `repeat`. None means
-    "no more firings" -- caller should deactivate (one-shot reminder, already done).
+def next_run_at(run_at: str, rrule: str | None, *, now: datetime | None = None) -> str | None:
+    """The next fire time strictly after `now`, given the RRULE anchored at `run_at`.
+    None means "no more firings" -- caller should deactivate (one-shot reminder, or a
+    recurring rule that's exhausted its COUNT/UNTIL).
 
-    Alarm-clock semantics, not a catch-up queue: if the app was down/asleep and a
-    recurring schedule missed several occurrences, this jumps straight to the next
-    one still in the future rather than advancing one interval at a time -- a daily
-    reminder missed for 5 days fires once (now-ish), not 5 times in rapid succession
-    on the next 5 poll cycles."""
-    if not repeat:
+    Alarm-clock semantics, not a catch-up queue, for free: dateutil's rrule.after()
+    computes the next occurrence directly rather than enumerating every missed one, so
+    a recurring schedule missed for 5 days (app was down/asleep) fires once (now-ish)
+    when the app comes back, not 5 times in rapid succession on the next 5 polls."""
+    if not rrule:
         return None
     now = now or datetime.now()
-    dt = datetime.fromisoformat(run_at)
-    step = timedelta(days=1) if repeat == "daily" else timedelta(days=7)
-    while dt <= now:
-        dt += step
-    return dt.isoformat(timespec="seconds")
+    dtstart = datetime.fromisoformat(run_at)
+    nxt = rrulestr(rrule, dtstart=dtstart).after(now, inc=False)
+    return nxt.isoformat(timespec="seconds") if nxt is not None else None
 
 
 def mark_fired(member: staff_api.StaffMember, schedule_id: str, *, now: datetime | None = None) -> dict[str, Any] | None:
@@ -163,7 +213,7 @@ def mark_fired(member: staff_api.StaffMember, schedule_id: str, *, now: datetime
         for e in entries:
             if e.get("id") == schedule_id and e.get("active"):
                 e["last_fired_at"] = _now()
-                new_run_at = next_run_at(e["run_at"], e.get("repeat"), now=now)
+                new_run_at = next_run_at(e["run_at"], e.get("rrule"), now=now)
                 if new_run_at is None:
                     e["active"] = False
                 else:
@@ -194,6 +244,65 @@ def due_schedules(member: staff_api.StaffMember, *, now: datetime | None = None)
         if is_due:
             due.append(e)
     return due
+
+
+def _check_results_dir(member: staff_api.StaffMember) -> Path | None:
+    if member.workspace_path is None:
+        return None
+    return member.workspace_path / CHECK_RESULTS_DIRNAME
+
+
+def _prune_old_check_results(member: staff_api.StaffMember, *, now: datetime | None = None) -> None:
+    directory = _check_results_dir(member)
+    if directory is None or not directory.exists():
+        return
+    now = now or datetime.now()
+    cutoff = now - timedelta(days=CHECK_RESULT_RETENTION_DAYS)
+    for f in directory.glob("*.md"):
+        try:
+            file_date = datetime.strptime(f.stem, "%Y-%m-%d")
+        except ValueError:
+            continue  # not one of ours (unexpected filename) -- leave it alone
+        if file_date < cutoff:
+            try:
+                f.unlink()
+            except OSError:
+                pass
+
+
+def record_check_result(member: staff_api.StaffMember, content: str, *, now: datetime | None = None) -> Path | None:
+    """Writes today's scheduled-check finding to a fixed, date-stamped location --
+    staff/<name>/workspace/scheduled-checks/<YYYY-MM-DD>.md -- so chief (or the staff
+    itself, later) can find exactly what's new without guessing a path or re-reading
+    the staff's entire memory. Calling this again the same day overwrites that day's
+    entry. Also prunes entries older than CHECK_RESULT_RETENTION_DAYS as a side effect,
+    so this rolling log doesn't grow forever without needing a separate cleanup step."""
+    directory = _check_results_dir(member)
+    if directory is None:
+        return None
+    now = now or datetime.now()
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{now.strftime('%Y-%m-%d')}.md"
+    path.write_text(content.strip() + "\n", encoding="utf-8")
+    _prune_old_check_results(member, now=now)
+    return path
+
+
+def read_check_result(member: staff_api.StaffMember, *, date_str: str | None = None) -> str | None:
+    """Today's (or a specific date's) recorded check result for this staff, or None if
+    there isn't one -- used by scheduler.py to inline attach_check_results content into
+    a fired prompt without any tool call/LLM round-trip."""
+    directory = _check_results_dir(member)
+    if directory is None:
+        return None
+    date_str = date_str or datetime.now().strftime("%Y-%m-%d")
+    path = directory / f"{date_str}.md"
+    if not path.exists():
+        return None
+    try:
+        return path.read_text(encoding="utf-8", errors="replace").strip() or None
+    except OSError:
+        return None
 
 
 def all_schedules_across_staff() -> list[dict[str, Any]]:

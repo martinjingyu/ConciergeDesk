@@ -10,7 +10,7 @@ export interface Schedule {
   prompt: string;
   title: string;
   run_at: string;
-  repeat: "daily" | "weekly" | null;
+  rrule: string | null;
   active: boolean;
   created_at: string;
   last_fired_at: string | null;
