@@ -15,3 +15,5 @@ __pycache__/
 /build_exe*.log
 /.pytest_tmp/
 /.pytest_cache/
+# Machine-specific auto-start script (hardcoded local paths) -- personal, not portable
+/start_conciergedesk.bat
