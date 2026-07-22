@@ -207,10 +207,14 @@ def _build_staff_registry(member: staff_api.StaffMember):
 
 
 def _cross_staff_memory_snapshot() -> str:
-    """All OTHER staff members' memory entries, gathered for chief's own compaction-time
-    profile synthesis -- chief is the one place that's supposed to have a holistic view
-    of the user across domains, mirroring a real chief-of-staff who's briefed on
-    everything rather than each domain staying siloed in its own memory.md."""
+    """Every OTHER staff member -- name, description, and current memory entries --
+    gathered for chief's own compaction-time profile synthesis -- chief is the one place
+    that's supposed to have a holistic view of the user across domains, mirroring a real
+    chief-of-staff who's briefed on everything rather than each domain staying siloed in
+    its own memory.md. Always includes every staff member (not just ones with existing
+    memory) so this doubles as the roster _memory_update_control_message's staff_messages
+    feature needs to know who it can address -- a brand-new staff with nothing recorded
+    yet should still be a valid target."""
     sections: list[str] = []
     for name in staff_api.list_staff():
         if name == CHIEF_STAFF_NAME:
@@ -220,10 +224,8 @@ def _cross_staff_memory_snapshot() -> str:
             entries = staff_api.staff_memory_entries(other)
         except Exception:
             continue
-        if not entries:
-            continue
-        lines = "\n".join(f"- {e}" for e in entries)
-        sections.append(f"## {name}\n{lines}")
+        lines = "\n".join(f"- {e}" for e in entries) if entries else "(no memory yet)"
+        sections.append(f"## {name} -- {other.description}\n{lines}")
     return "\n\n".join(sections)
 
 
@@ -239,13 +241,24 @@ def _memory_update_control_message(profile_context: str | None = None) -> dict[s
             "own conversation with them PLUS what every other staff member's memory "
             "already knows.\n\n"
             f"Current user_profile.md (may be empty if this is the first pass):\n{current_profile or '(empty)'}\n\n"
-            f"What other staff members currently have in their own memory:\n{cross_staff or '(nothing yet)'}\n\n"
+            f"Staff roster -- every other staff member, their description, and what's "
+            f"currently in their own memory:\n{cross_staff or '(no other staff exist yet)'}\n\n"
             "Produce the COMPLETE new user_profile.md content (not a diff) -- merge in "
             "anything new from this conversation or from other staff's memory, keep "
             "what's still accurate, drop anything superseded. Organize it into clear "
             "sections (e.g. ## Career, ## Appearance & Style, ## Academics) rather than a "
             "flat list. If truly nothing should change from the current version, return "
-            "it unchanged rather than omitting the field."
+            "it unchanged rather than omitting the field.\n\n"
+            "You're also the only one who ever sees this whole cross-domain picture -- if "
+            "something you just learned (from the user, or from synthesizing across staff) "
+            "is actually useful for a SPECIFIC staff member to know and they don't already "
+            "have it (check their memory above), tell them via staff_messages. This is not "
+            "a broadcast: most compactions should produce an empty staff_messages list, and "
+            "most facts are relevant to at most one or two staff, not all of them. Address "
+            "the message directly to that staff member in your own words (it'll be "
+            "delivered to them as a real message, not copied verbatim into their memory) -- "
+            "they'll use their own judgment on whether to actually remember it. Only target "
+            "names from the staff roster above, never yourself."
         )
     content = (
         '<runtime_control mode="memory_update">\n'
@@ -280,11 +293,65 @@ def _memory_update_control_message(profile_context: str | None = None) -> dict[s
         '{"action": "replace", "old_text": "...", "content": "..."} | '
         '{"action": "remove", "old_text": "..."}'
         '], "description_update": "..." (or null)'
-        + (', "profile_markdown": "..." (the complete new user_profile.md content)' if profile_context is not None else "")
+        + (
+            ', "profile_markdown": "..." (the complete new user_profile.md content), '
+            '"staff_messages": [{"staff": "<name from the roster above>", "message": "..."}] '
+            "(empty list in the normal case -- see above)"
+            if profile_context is not None
+            else ""
+        )
         + "}\n"
         "</runtime_control>"
     )
     return {"role": "user", "content": content}
+
+
+def _dispatch_chief_message(staff_name: str, message: str) -> None:
+    """Chief's memory-update pass decided staff_name should hear this -- spawn a
+    background subprocess to deliver it (via notify_staff, same as a fired schedule)
+    instead of calling send_message() synchronously here. This runs inside
+    _apply_memory_update, itself inside one of _maybe_compact's concurrent threads --
+    blocking that thread on another staff member's full LLM turn would stall chief's
+    own turn, and compound for every staff member addressed in one pass."""
+    import uuid
+
+    from .subprocess_worker import spawn_payload
+
+    prompt = (
+        f"[chief update] {message.strip()[:80]}\n\n"
+        "This is a message from the chief Concierge (not the user) -- it noticed "
+        "something relevant to you while reviewing the wider conversation:\n\n"
+        f"{message.strip()}\n\n"
+        "If there's anything durable here worth remembering, use your own memory tool "
+        "as usual. No reply is expected -- this isn't a question."
+    )
+    root = SESSIONS_DIR / "chief_messages" / staff_name
+    stamp = datetime.now().strftime("%Y%m%dT%H%M%S%f")
+    run_id = uuid.uuid4().hex[:8]
+    base = root / f"{run_id}_{stamp}"
+    cache_path = base.with_suffix(".json")
+    payload_path = base.with_name(base.name + ".payload.json")
+    stdout_path = base.with_name(base.name + ".stdout.txt")
+    stderr_path = base.with_name(base.name + ".stderr.txt")
+    payload = {
+        "kind": "chief_broadcast",
+        "status": "queued",
+        "run_id": f"chief_msg_{run_id}",
+        "cache_path": str(cache_path),
+        "payload_path": str(payload_path),
+        "stdout_path": str(stdout_path),
+        "stderr_path": str(stderr_path),
+        "started_at": datetime.now().isoformat(timespec="seconds"),
+        "user_prompt": prompt,
+        "staff_ref": staff_name,
+    }
+    spawn_payload(
+        payload,
+        cache_path=cache_path,
+        payload_path=payload_path,
+        stdout_path=stdout_path,
+        stderr_path=stderr_path,
+    )
 
 
 def _apply_memory_update(member: staff_api.StaffMember, response: Any) -> None:
@@ -318,6 +385,19 @@ def _apply_memory_update(member: staff_api.StaffMember, response: Any) -> None:
     if isinstance(profile_markdown, str) and profile_markdown.strip() and member.workspace_path is not None:
         member.workspace_path.mkdir(parents=True, exist_ok=True)
         (member.workspace_path / "user_profile.md").write_text(profile_markdown.strip() + "\n", encoding="utf-8")
+
+    valid_staff = set(staff_api.list_staff())
+    for entry in parsed.get("staff_messages") or []:
+        if not isinstance(entry, dict):
+            continue
+        target = str(entry.get("staff") or "").strip()
+        text = str(entry.get("message") or "").strip()
+        if not target or not text or target == member.name or target not in valid_staff:
+            continue
+        try:
+            _dispatch_chief_message(target, text)
+        except Exception as exc:
+            print(f"[chief message] failed to dispatch to '{target}': {exc}", file=sys.stderr)
 
 
 def _run_memory_update(
