@@ -35,7 +35,7 @@ export default function ScheduleBoard() {
         <div className="schedule-row" key={`${s.staff}/${s.id}`}>
           <div className="schedule-title">{s.title}</div>
           <div className="schedule-meta">staff: {s.staff}</div>
-          <div className="schedule-meta">next: {s.run_at}{s.repeat ? ` (${s.repeat})` : ""}</div>
+          <div className="schedule-meta">next: {s.run_at}{s.rrule ? ` (${s.rrule})` : ""}</div>
           <span className={`schedule-status ${s.active ? "active" : "inactive"}`}>
             {s.active ? "active" : "inactive"}
           </span>

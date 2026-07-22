@@ -4,6 +4,30 @@ scheduler.py."""
 from __future__ import annotations
 
 
+def test_concurrent_create_schedule_does_not_lose_entries(tmp_data_root):
+    """Regression: schedules.json's read-modify-write had no locking -- two concurrent
+    writers (e.g. the scheduler's mark_fired and a live schedule_create) could clobber
+    each other, silently dropping one write. 20 threads all appending one entry each
+    should end with all 20 present, not fewer."""
+    import threading
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("concurrent-planner", "Plans things")
+
+    def create_one(i: int) -> None:
+        schedules_api.create_schedule(member, prompt=f"task {i}", run_at="2026-08-01T09:00:00")
+
+    threads = [threading.Thread(target=create_one, args=(i,)) for i in range(20)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    entries = schedules_api.list_schedules(member)
+    assert len(entries) == 20
+    assert len({e["id"] for e in entries}) == 20
+
+
 def test_create_list_cancel_roundtrip(tmp_data_root):
     from conciergedesk import schedules as schedules_api, staff as staff_api
 
@@ -11,7 +35,7 @@ def test_create_list_cancel_roundtrip(tmp_data_root):
     entry = schedules_api.create_schedule(member, prompt="check inbox", run_at="2026-08-01T09:00:00")
 
     assert entry["active"] is True
-    assert entry["repeat"] is None
+    assert entry["rrule"] is None
     assert schedules_api.list_schedules(member) == [entry]
 
     found = schedules_api.cancel_schedule(member, entry["id"])
@@ -22,42 +46,131 @@ def test_create_list_cancel_roundtrip(tmp_data_root):
     assert schedules_api.cancel_schedule(member, entry["id"]) is False
 
 
-def test_create_schedule_rejects_bad_run_at_and_repeat(tmp_data_root):
+def test_create_schedule_rejects_bad_run_at(tmp_data_root):
     import pytest
     from conciergedesk import schedules as schedules_api, staff as staff_api
 
     member = staff_api.create_staff("planner2", "Plans things")
     with pytest.raises(ValueError):
         schedules_api.create_schedule(member, prompt="x", run_at="not-a-date")
+
+
+def test_create_schedule_rejects_unsupported_rrule_fields(tmp_data_root):
+    import pytest
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("planner2c", "Plans things")
+    # BYSETPOS etc. are deliberately not in the supported subset -- narrower surface
+    # area than full RRULE, see schedules.py's _ALLOWED_RRULE_KEYS.
     with pytest.raises(ValueError):
-        schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00", repeat="monthly")
+        schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00", rrule="FREQ=MONTHLY;BYSETPOS=-1;BYDAY=FR")
+
+
+def test_create_schedule_rejects_malformed_rrule(tmp_data_root):
+    import pytest
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("planner2d", "Plans things")
+    with pytest.raises(ValueError):
+        schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00", rrule="not a valid rrule")
+
+
+def test_create_schedule_rejects_rrule_with_no_future_occurrences(tmp_data_root):
+    import pytest
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("planner2e", "Plans things")
+    # UNTIL before run_at itself -- the rule can never actually fire.
+    with pytest.raises(ValueError):
+        schedules_api.create_schedule(
+            member, prompt="x", run_at="2026-08-01T09:00:00", rrule="FREQ=DAILY;UNTIL=20260101T000000"
+        )
+
+
+def test_create_schedule_rejects_timezone_aware_run_at(tmp_data_root):
+    import pytest
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("planner2b", "Plans things")
+    # due_schedules() compares against a naive datetime.now() -- an aware run_at would
+    # crash that comparison later instead of failing loudly here at creation time.
+    with pytest.raises(ValueError):
+        schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00+08:00")
+    with pytest.raises(ValueError):
+        schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00Z")
 
 
 def test_next_run_at_one_shot_daily_weekly(tmp_data_root):
+    from datetime import datetime
     from conciergedesk import schedules as schedules_api
 
-    assert schedules_api.next_run_at("2026-08-01T09:00:00", None) is None
-    assert schedules_api.next_run_at("2026-08-01T09:00:00", "daily") == "2026-08-02T09:00:00"
-    assert schedules_api.next_run_at("2026-08-01T09:00:00", "weekly") == "2026-08-08T09:00:00"
+    just_fired = datetime(2026, 8, 1, 9, 0, 5)  # a few seconds after run_at -- "just fired"
+    assert schedules_api.next_run_at("2026-08-01T09:00:00", None, now=just_fired) is None
+    assert schedules_api.next_run_at("2026-08-01T09:00:00", "FREQ=DAILY", now=just_fired) == "2026-08-02T09:00:00"
+    assert schedules_api.next_run_at("2026-08-01T09:00:00", "FREQ=WEEKLY", now=just_fired) == "2026-08-08T09:00:00"
+
+
+def test_next_run_at_skips_multiple_missed_occurrences(tmp_data_root):
+    """Alarm-clock semantics, not a catch-up queue: missing 5 days of a daily reminder
+    (app was closed/asleep) should jump straight to the next still-future occurrence
+    in one step, not fire once per missed day on successive polls."""
+    from datetime import datetime
+    from conciergedesk import schedules as schedules_api
+
+    result = schedules_api.next_run_at("2026-08-01T09:00:00", "FREQ=DAILY", now=datetime(2026, 8, 6, 12, 0, 0))
+    assert result == "2026-08-07T09:00:00"
+
+
+def test_next_run_at_supports_byday_interval_and_monthly(tmp_data_root):
+    from datetime import datetime
+    from conciergedesk import schedules as schedules_api
+
+    # Aug 1 2026 is a Saturday; BYDAY=MO,FR from that anchor -> next is Mon Aug 3.
+    assert schedules_api.next_run_at(
+        "2026-08-01T09:00:00", "FREQ=WEEKLY;BYDAY=MO,FR", now=datetime(2026, 8, 1, 10, 0, 0)
+    ) == "2026-08-03T09:00:00"
+
+    # Every 2 weeks from Aug 1 -> next is Aug 15, not Aug 8.
+    assert schedules_api.next_run_at(
+        "2026-08-01T09:00:00", "FREQ=WEEKLY;INTERVAL=2", now=datetime(2026, 8, 1, 10, 0, 0)
+    ) == "2026-08-15T09:00:00"
+
+    # Monthly, same day-of-month.
+    assert schedules_api.next_run_at(
+        "2026-08-01T09:00:00", "FREQ=MONTHLY", now=datetime(2026, 8, 1, 10, 0, 0)
+    ) == "2026-09-01T09:00:00"
+
+
+def test_next_run_at_returns_none_when_rrule_exhausted(tmp_data_root):
+    from datetime import datetime
+    from conciergedesk import schedules as schedules_api
+
+    # COUNT=2: run_at itself is occurrence 1, one more after that, then nothing.
+    result = schedules_api.next_run_at(
+        "2026-08-01T09:00:00", "FREQ=DAILY;COUNT=2", now=datetime(2026, 8, 5, 0, 0, 0)
+    )
+    assert result is None
 
 
 def test_mark_fired_deactivates_one_shot_and_reschedules_recurring(tmp_data_root):
+    from datetime import datetime
     from conciergedesk import schedules as schedules_api, staff as staff_api
 
     member = staff_api.create_staff("planner3", "Plans things")
     one_shot = schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00")
-    recurring = schedules_api.create_schedule(member, prompt="y", run_at="2026-08-01T09:00:00", repeat="daily")
+    recurring = schedules_api.create_schedule(member, prompt="y", run_at="2026-08-01T09:00:00", rrule="FREQ=DAILY")
+    just_fired = datetime(2026, 8, 1, 9, 0, 5)
 
-    updated_one_shot = schedules_api.mark_fired(member, one_shot["id"])
+    updated_one_shot = schedules_api.mark_fired(member, one_shot["id"], now=just_fired)
     assert updated_one_shot["active"] is False
     assert updated_one_shot["last_fired_at"] is not None
 
-    updated_recurring = schedules_api.mark_fired(member, recurring["id"])
+    updated_recurring = schedules_api.mark_fired(member, recurring["id"], now=just_fired)
     assert updated_recurring["active"] is True
     assert updated_recurring["run_at"] == "2026-08-02T09:00:00"
 
     # Firing an already-inactive entry is a no-op, not an error.
-    assert schedules_api.mark_fired(member, one_shot["id"]) is None
+    assert schedules_api.mark_fired(member, one_shot["id"], now=just_fired) is None
 
 
 def test_due_schedules_only_returns_past_active_entries(tmp_data_root):
@@ -88,6 +201,98 @@ def test_all_schedules_across_staff_tags_owner(tmp_data_root):
     tagged = {(e["staff"], e["prompt"]) for e in all_entries}
     assert ("staff_a", "a-task") in tagged
     assert ("staff_b", "b-task") in tagged
+
+
+def test_record_and_read_check_result(tmp_data_root):
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("checker", "Records checks")
+    assert schedules_api.read_check_result(member) is None
+
+    path = schedules_api.record_check_result(member, "Found 3 new job postings.")
+    assert path is not None
+    assert path.name.endswith(".md")
+    assert schedules_api.read_check_result(member) == "Found 3 new job postings."
+
+    # Calling again the same day overwrites, doesn't append/duplicate.
+    schedules_api.record_check_result(member, "Updated: found 5 new postings.")
+    assert schedules_api.read_check_result(member) == "Updated: found 5 new postings."
+
+
+def test_record_check_result_prunes_old_entries(tmp_data_root):
+    from datetime import datetime, timedelta
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("checker2", "Records checks")
+    old_date = datetime.now() - timedelta(days=schedules_api.CHECK_RESULT_RETENTION_DAYS + 5)
+    recent_date = datetime.now() - timedelta(days=1)
+
+    schedules_api.record_check_result(member, "old finding", now=old_date)
+    schedules_api.record_check_result(member, "recent finding", now=recent_date)
+
+    directory = member.workspace_path / schedules_api.CHECK_RESULTS_DIRNAME
+    remaining = {f.stem for f in directory.glob("*.md")}
+    assert old_date.strftime("%Y-%m-%d") not in remaining
+    assert recent_date.strftime("%Y-%m-%d") in remaining
+
+
+def test_create_schedule_rejects_unknown_attach_check_results_staff(tmp_data_root):
+    import pytest
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("chief-like", "Acts like chief")
+    with pytest.raises(ValueError):
+        schedules_api.create_schedule(
+            member, prompt="digest", run_at="2026-08-01T09:00:00", attach_check_results=["nonexistent-staff"]
+        )
+
+
+def test_schedule_create_tool_attach_check_results_is_chief_only(tmp_data_root):
+    import json
+    from conciergedesk import staff as staff_api
+    from conciergedesk.tools import schedule as schedule_tool
+
+    staff_api.create_staff("not-chief", "A regular staff")
+    staff_api.create_staff("target-staff", "Gets read")
+    result = schedule_tool._schedule_create(
+        {"prompt": "digest", "run_at": "2026-08-01T09:00:00", "attach_check_results": ["target-staff"]},
+        {"staff_name": "not-chief"},
+    )
+    assert json.loads(result)["success"] is False
+
+
+def test_schedule_create_tool_attach_check_results_allowed_for_chief(tmp_data_root):
+    import json
+    from conciergedesk import persona_chat, staff as staff_api
+    from conciergedesk.tools import schedule as schedule_tool
+
+    staff_api.create_staff(persona_chat.CHIEF_STAFF_NAME, "The chief")
+    staff_api.create_staff("target-staff2", "Gets read")
+    result = schedule_tool._schedule_create(
+        {"prompt": "digest", "run_at": "2026-08-01T09:00:00", "attach_check_results": ["target-staff2"]},
+        {"staff_name": persona_chat.CHIEF_STAFF_NAME},
+    )
+    assert json.loads(result)["success"] is True
+
+
+def test_scheduler_inlines_attach_check_results_into_fired_prompt(tmp_data_root):
+    from conciergedesk import schedules as schedules_api, staff as staff_api, scheduler
+
+    reporter = staff_api.create_staff("reporter", "Reports findings")
+    schedules_api.record_check_result(reporter, "Found something worth mentioning.")
+    silent = staff_api.create_staff("silent-staff", "Never checked in")
+
+    entry = {
+        "id": "sch_test",
+        "prompt": "daily digest",
+        "title": "Daily digest",
+        "attach_check_results": ["reporter", "silent-staff"],
+    }
+    prompt = scheduler._scheduled_prompt(entry)
+
+    assert "Found something worth mentioning." in prompt
+    assert "reporter" in prompt
+    assert "(no check result recorded today)" in prompt
 
 
 def test_schedule_create_tool_scoped_to_calling_staff(tmp_data_root):

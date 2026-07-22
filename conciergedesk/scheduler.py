@@ -32,6 +32,23 @@ def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+def _attached_check_results(staff_names: list[str]) -> str:
+    """Resolves attach_check_results at fire time: reads each listed staff's TODAY
+    entry (record_check_result's output) directly off disk and inlines it -- no tool
+    call, no LLM round-trip, so a digest across N staff costs the same one API call as
+    a digest with none attached."""
+    sections = []
+    for name in staff_names:
+        try:
+            member = staff_api.load_staff(name)
+        except FileNotFoundError:
+            sections.append(f"## {name}\n(staff no longer exists)")
+            continue
+        result = schedules_api.read_check_result(member)
+        sections.append(f"## {name}\n{result if result else '(no check result recorded today)'}")
+    return "\n\n".join(sections)
+
+
 def _scheduled_prompt(entry: dict[str, Any]) -> str:
     content = (
         f"[scheduled task] {entry.get('title') or entry.get('prompt')}\n\n"
@@ -42,6 +59,12 @@ def _scheduled_prompt(entry: dict[str, Any]) -> str:
         "there's nothing new, if that's genuinely the case. Do not invent content just "
         "to fill this turn."
     )
+    attach = entry.get("attach_check_results")
+    if attach:
+        content += (
+            "\n\nAttached -- today's recorded check results from the staff you asked for "
+            "(already fetched, no tool call needed):\n\n" + _attached_check_results(attach)
+        )
     return content
 
 
@@ -87,21 +110,29 @@ def _fire_schedule(staff_name: str, entry: dict[str, Any]) -> None:
 
 def _poll_once() -> None:
     for staff_name in staff_api.list_staff():
+        # One staff's bad data (or any other unexpected error) must never stop the
+        # rest of the roster from being checked this cycle -- previously an uncaught
+        # error partway through due_schedules()/mark_fired() for one staff would abort
+        # this whole for-loop, silently skipping every staff sorted after it.
         try:
             member = staff_api.load_staff(staff_name)
+            due = schedules_api.due_schedules(member)
+            for entry in due:
+                # Persist the rescheduled/deactivated state before spawning -- see
+                # schedules.mark_fired()'s docstring for why this ordering matters.
+                updated = schedules_api.mark_fired(member, entry["id"])
+                if updated is None:
+                    continue
+                try:
+                    _fire_schedule(staff_name, updated)
+                except Exception as exc:
+                    # Isolated per-entry: a spawn failure for one schedule shouldn't
+                    # stop this same staff's other due entries from firing too.
+                    print(f"[scheduler] failed to fire schedule {entry['id']!r} for staff {staff_name!r}: {exc}", file=sys.stderr)
         except FileNotFoundError:
             continue
-        due = schedules_api.due_schedules(member)
-        for entry in due:
-            # Persist the rescheduled/deactivated state before spawning -- see
-            # schedules.mark_fired()'s docstring for why this ordering matters.
-            updated = schedules_api.mark_fired(member, entry["id"])
-            if updated is None:
-                continue
-            try:
-                _fire_schedule(staff_name, entry)
-            except Exception as exc:
-                print(f"[scheduler] failed to fire schedule {entry['id']!r} for staff {staff_name!r}: {exc}", file=sys.stderr)
+        except Exception as exc:
+            print(f"[scheduler] failed processing schedules for staff {staff_name!r}: {exc}", file=sys.stderr)
 
 
 def _loop() -> None:

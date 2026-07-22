@@ -34,6 +34,15 @@ function prettyJson(text: string): string {
   }
 }
 
+const NOTIFICATION_PREFIXES = ["[kanban notification]", "[scheduled task]", "[chief update]"];
+
+function notificationLabel(content: string): string {
+  if (content.startsWith("[kanban notification]")) return "Kanban board finished — reviewing results";
+  if (content.startsWith("[scheduled task]")) return "Scheduled check-in fired";
+  if (content.startsWith("[chief update]")) return "Message from chief";
+  return "System notification";
+}
+
 // Working history is the raw OpenAI-format transcript (user / assistant-with-tool_calls /
 // tool / final-assistant, repeated). Group it into one entry per user message so each
 // turn's tool-call steps can render as a separate collapsible action log above the
@@ -47,12 +56,13 @@ function groupIntoTurns(messages: ChatMessage[]): Turn[] {
     if (m.role === "user") {
       const content = typeof m.content === "string" ? m.content : "";
       if (content.startsWith("[CONTEXT COMPACTION")) continue; // synthetic, not a real turn
-      // A kanban board finishing, or a staff-set schedule firing, triggers a real turn
-      // on that staff (see tools/kanban.py's fire_notifications and
-      // scheduler.py/persona_chat.notify_staff) with one of these prefixes -- it's not
-      // something the user typed, render it distinctly (not as a user bubble).
-      const isNotification =
-        content.startsWith("[kanban notification]") || content.startsWith("[scheduled task]");
+      // A kanban board finishing, a staff-set schedule firing, or chief's memory-update
+      // pass deciding another staff should hear something, all trigger a real turn on
+      // that staff (see tools/kanban.py's fire_notifications, scheduler.py, and
+      // persona_chat._dispatch_chief_message -- all funnel through notify_staff) with
+      // one of these prefixes -- it's not something the user typed, render it distinctly
+      // (not as a user bubble).
+      const isNotification = NOTIFICATION_PREFIXES.some((p) => content.startsWith(p));
       current = { user: content, isNotification, steps: [], finalText: null };
       turns.push(current);
       stepById = {};
@@ -237,7 +247,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
         {turns.map((turn, i) => (
           <div className="dialogue-turn" key={i}>
             {turn.isNotification ? (
-              <div className="dialogue-system-marker">🔔 Kanban board finished — reviewing results</div>
+              <div className="dialogue-system-marker">🔔 {notificationLabel(turn.user)}</div>
             ) : (
               <div className="dialogue-line user">
                 <span className="dialogue-portrait">🧑</span>

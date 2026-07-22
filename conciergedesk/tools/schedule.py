@@ -33,17 +33,42 @@ def _schedule_create(args: dict, runtime: dict) -> str:
         return json_result(success=False, error="No staff identity in runtime for this run")
     prompt = str(args.get("prompt") or "").strip()
     run_at = str(args.get("run_at") or "").strip()
-    repeat = args.get("repeat") or None
+    rrule = args.get("rrule") or None
     title = str(args.get("title") or "")
+    attach_check_results = args.get("attach_check_results") or None
     if not prompt:
         return json_result(success=False, error="prompt is required")
     if not run_at:
         return json_result(success=False, error="run_at is required (ISO datetime, e.g. 2026-07-25T09:00:00)")
+    if attach_check_results:
+        from ..persona_chat import CHIEF_STAFF_NAME
+
+        if member.name != CHIEF_STAFF_NAME:
+            return json_result(
+                success=False,
+                error="attach_check_results is chief-only -- only chief can read other staff's check results",
+            )
     try:
-        entry = schedules_api.create_schedule(member, prompt=prompt, run_at=run_at, repeat=repeat, title=title)
+        entry = schedules_api.create_schedule(
+            member, prompt=prompt, run_at=run_at, rrule=rrule, title=title,
+            attach_check_results=attach_check_results,
+        )
     except ValueError as exc:
         return json_result(success=False, error=str(exc))
     return json_result(success=True, schedule=entry)
+
+
+def _record_check_result(args: dict, runtime: dict) -> str:
+    member = _current_member(runtime)
+    if member is None:
+        return json_result(success=False, error="No staff identity in runtime for this run")
+    content = str(args.get("content") or "").strip()
+    if not content:
+        return json_result(success=False, error="content is required")
+    path = schedules_api.record_check_result(member, content)
+    if path is None:
+        return json_result(success=False, error="No workspace available to record into")
+    return json_result(success=True, path=str(path))
 
 
 def _schedule_list(args: dict, runtime: dict) -> str:
@@ -78,7 +103,10 @@ def register_schedule_tools() -> None:
                 "as your instruction -- you'll have all your normal tools available then, so don't try "
                 "to pre-compute the answer now; just describe what to check/do at that time. If nothing "
                 "turns out to be worth telling the user when it fires, say so briefly rather than "
-                "inventing something to report."
+                "inventing something to report.\n\n"
+                "If it was missed (app wasn't running at the scheduled time), it fires once when the "
+                "app is next available, not once per missed occurrence -- you never get spammed with "
+                "backlog."
             ),
             "parameters": {
                 "type": "object",
@@ -89,22 +117,71 @@ def register_schedule_tools() -> None:
                     },
                     "run_at": {
                         "type": "string",
-                        "description": "ISO datetime of the first (or only) firing, e.g. '2026-07-25T09:00:00'.",
+                        "description": "ISO datetime of the first (or only) firing, e.g. '2026-07-25T09:00:00'. No timezone offset -- always your local time.",
                     },
-                    "repeat": {
+                    "rrule": {
                         "type": "string",
-                        "enum": ["daily", "weekly"],
-                        "description": "Omit for a one-shot reminder. 'daily'/'weekly' repeats at the same time-of-day starting from run_at.",
+                        "description": (
+                            "Omit for a one-shot reminder. Otherwise a standard RRULE recurrence string "
+                            "(the iCalendar/Google Calendar format), anchored at run_at. Only these "
+                            "fields are supported: FREQ (DAILY/WEEKLY/MONTHLY/YEARLY), INTERVAL (every N "
+                            "-- e.g. INTERVAL=2 with FREQ=WEEKLY is every 2 weeks), BYDAY (specific "
+                            "weekdays, e.g. MO,FR), COUNT (stop after N occurrences), UNTIL (stop after "
+                            "this date). Examples: 'FREQ=DAILY' (every day), 'FREQ=WEEKLY;BYDAY=MO,FR' "
+                            "(every Monday and Friday), 'FREQ=WEEKLY;BYDAY=SA,SU' (weekends), "
+                            "'FREQ=MONTHLY' (same day each month -- note: a month without that day, e.g. "
+                            "the 31st, is skipped that month, not clamped to month-end), 'FREQ=YEARLY', "
+                            "'FREQ=WEEKLY;INTERVAL=2' (every other week)."
+                        ),
                     },
                     "title": {
                         "type": "string",
                         "description": "Short label for the Schedule Board UI. Defaults to a truncated prompt if omitted.",
+                    },
+                    "attach_check_results": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": (
+                            "Chief-only. A list of staff names whose most recent record_check_result "
+                            "content (from today, if any) gets automatically read and inlined into the "
+                            "prompt the moment this schedule fires -- no tool calls needed on your part, "
+                            "it's already in the message when your turn starts. Use this to build a "
+                            "digest that pulls together several staff's own scheduled checks (each of "
+                            "which calls record_check_result when IT fires) without you having to "
+                            "individually peek at each one and burn a tool-call round trip per staff. "
+                            "Set your own run_at a bit later than theirs so they've likely finished."
+                        ),
                     },
                 },
                 "required": ["prompt", "run_at"],
             },
         },
         _schedule_create,
+    )
+    registry.register(
+        "record_check_result",
+        {
+            "description": (
+                "Record the outcome of a scheduled check-in you just did (from schedule_create firing) "
+                "so it can be picked up later -- most commonly by chief's own digest schedule via "
+                "attach_check_results, without chief needing to peek at your files directly. Writes to "
+                "a fixed, date-stamped location (today's date, computed automatically -- you don't "
+                "choose the path). Calling this again today overwrites today's entry, so call it once "
+                "per check with your complete findings. Old entries are pruned automatically after "
+                f"{schedules_api.CHECK_RESULT_RETENTION_DAYS} days -- no cleanup needed on your part."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "string",
+                        "description": "What you found/did during this check, in your own words.",
+                    },
+                },
+                "required": ["content"],
+            },
+        },
+        _record_check_result,
     )
     registry.register(
         "schedule_list",

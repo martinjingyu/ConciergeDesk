@@ -16,7 +16,23 @@ def test_send_message_happy_path_calls_respond_to_user(tmp_data_root, fake_llm):
 
     assert final == "hello back"
     history = persona_chat.load_working_history("greeter")
-    assert history[0] == {"role": "user", "content": "hi"}
+    # Stamped with the current time (see _stamp_with_current_time) so a staff computing
+    # a relative schedule_create run_at ("in 2 hours") has an actual "now" to work from.
+    assert history[0]["role"] == "user"
+    assert history[0]["content"].startswith("[Current time: ")
+    assert history[0]["content"].endswith("]\nhi")
+
+
+def test_stamp_with_current_time_skips_synthetic_markers():
+    from conciergedesk.persona_chat import _stamp_with_current_time
+
+    notification = "[kanban notification] Board 'x' pipeline_complete\n..."
+    assert _stamp_with_current_time(notification) == notification
+
+    plain = "remind me about this"
+    stamped = _stamp_with_current_time(plain)
+    assert stamped.startswith("[Current time: ")
+    assert stamped.endswith(f"]\n{plain}")
 
 
 def test_send_message_writes_and_cleans_up_live_cache(tmp_data_root, fake_llm):
@@ -117,3 +133,98 @@ def test_compaction_fires_past_threshold_and_applies_memory_ops(tmp_data_root, f
         isinstance(m.get("content"), str) and "CONTEXT COMPACTION" in m["content"]
         for m in history
     )
+
+
+def _long_history(n: int = 20) -> list[dict]:
+    history = []
+    for i in range(n):
+        history.append({"role": "user", "content": f"message number {i} with some padding text to add tokens"})
+        history.append({"role": "assistant", "content": f"reply number {i} with some padding text to add tokens"})
+    return history
+
+
+def test_staff_messages_dispatches_to_valid_target(tmp_data_root, fake_llm, monkeypatch):
+    from conciergedesk import persona_chat, staff as staff_api
+    import conciergedesk.subprocess_worker as subprocess_worker_mod
+
+    monkeypatch.setattr(persona_chat, "COMPACT_THRESHOLD_TOKENS", 50)
+    monkeypatch.setattr(persona_chat, "PROTECT_LAST", 2)
+
+    staff_api.create_staff("travel-planner", "Plans trips")
+    staff_api.create_staff(persona_chat.CHIEF_STAFF_NAME, "The chief", tools=persona_chat._CHIEF_TOOLS)
+    persona_chat.save_working_history(persona_chat.CHIEF_STAFF_NAME, _long_history())
+
+    dispatched: list[dict] = []
+    monkeypatch.setattr(subprocess_worker_mod, "spawn_payload", lambda payload, **kw: dispatched.append(payload))
+
+    fake_llm.push_keyed_text('mode="compact"', json.dumps({"checkpoint": "## Goal\nx"}))
+    fake_llm.push_keyed_text(
+        'mode="memory_update"',
+        json.dumps({
+            "memory_ops": [],
+            "description_update": None,
+            "profile_markdown": "## Career\nSomething durable.",
+            "staff_messages": [{"staff": "travel-planner", "message": "user prefers budget trips"}],
+        }),
+    )
+    fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
+
+    persona_chat.send_message(persona_chat.CHIEF_STAFF_NAME, "one more thing")
+
+    assert len(dispatched) == 1
+    payload = dispatched[0]
+    assert payload["staff_ref"] == "travel-planner"
+    assert payload["kind"] == "chief_broadcast"
+    assert payload["user_prompt"].startswith("[chief update]")
+    assert "user prefers budget trips" in payload["user_prompt"]
+
+    member = staff_api.load_staff(persona_chat.CHIEF_STAFF_NAME, refresh=True)
+    assert (member.workspace_path / "user_profile.md").read_text(encoding="utf-8").strip() == "## Career\nSomething durable."
+
+
+def test_staff_messages_ignores_unknown_and_self_targets(tmp_data_root, fake_llm, monkeypatch):
+    from conciergedesk import persona_chat, staff as staff_api
+    import conciergedesk.subprocess_worker as subprocess_worker_mod
+
+    monkeypatch.setattr(persona_chat, "COMPACT_THRESHOLD_TOKENS", 50)
+    monkeypatch.setattr(persona_chat, "PROTECT_LAST", 2)
+
+    staff_api.create_staff(persona_chat.CHIEF_STAFF_NAME, "The chief", tools=persona_chat._CHIEF_TOOLS)
+    persona_chat.save_working_history(persona_chat.CHIEF_STAFF_NAME, _long_history())
+
+    dispatched: list[dict] = []
+    monkeypatch.setattr(subprocess_worker_mod, "spawn_payload", lambda payload, **kw: dispatched.append(payload))
+
+    fake_llm.push_keyed_text('mode="compact"', json.dumps({"checkpoint": "## Goal\nx"}))
+    fake_llm.push_keyed_text(
+        'mode="memory_update"',
+        json.dumps({
+            "memory_ops": [],
+            "description_update": None,
+            "profile_markdown": None,
+            "staff_messages": [
+                {"staff": "nonexistent-staff", "message": "should be dropped"},
+                {"staff": persona_chat.CHIEF_STAFF_NAME, "message": "talking to myself"},
+            ],
+        }),
+    )
+    fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
+
+    persona_chat.send_message(persona_chat.CHIEF_STAFF_NAME, "one more thing")
+
+    assert dispatched == []
+
+
+def test_cross_staff_memory_snapshot_lists_every_staff_even_without_memory(tmp_data_root):
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("brand-new-staff", "Fresh hire, nothing recorded yet")
+    member = staff_api.create_staff("has-memory-staff", "Has recorded facts")
+    staff_api.append_staff_memory(member, "likes teal")
+
+    snapshot = persona_chat._cross_staff_memory_snapshot()
+
+    assert "brand-new-staff -- Fresh hire, nothing recorded yet" in snapshot
+    assert "(no memory yet)" in snapshot
+    assert "has-memory-staff -- Has recorded facts" in snapshot
+    assert "likes teal" in snapshot

@@ -144,8 +144,9 @@ def _run_staff_task(staff_ref: str, prompt: str, payload: dict[str, Any], cache_
     would. persona_chat.send_message() locks per-staff internally, so this safely
     serializes against a concurrent direct chat with the same staff member."""
     from . import persona_chat
-    if payload.get("kind") == "scheduled_task":
-        # A fired schedule is inherently a proactive, unprompted turn -- route it
+    if payload.get("kind") in ("scheduled_task", "chief_broadcast"):
+        # A fired schedule, or a message chief's memory-update pass decided another
+        # staff should hear, is inherently a proactive, unprompted turn -- route it
         # through notify_staff() (not send_message() directly) so the village-map
         # badge's .last_proactive marker gets written, same as a kanban completion.
         final = persona_chat.notify_staff(staff_ref, prompt)
@@ -245,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
     _start_parent_monitor(cache_path)
 
     try:
-        if payload.get("kind") in ("kanban_worker", "scheduled_task"):
+        if payload.get("kind") in ("kanban_worker", "scheduled_task", "chief_broadcast"):
             _run_agent(payload, cache_path)
         else:
             raise ValueError(f"Unknown subprocess kind: {payload.get('kind')}")
