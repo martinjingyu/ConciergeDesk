@@ -16,7 +16,23 @@ def test_send_message_happy_path_calls_respond_to_user(tmp_data_root, fake_llm):
 
     assert final == "hello back"
     history = persona_chat.load_working_history("greeter")
-    assert history[0] == {"role": "user", "content": "hi"}
+    # Stamped with the current time (see _stamp_with_current_time) so a staff computing
+    # a relative schedule_create run_at ("in 2 hours") has an actual "now" to work from.
+    assert history[0]["role"] == "user"
+    assert history[0]["content"].startswith("[Current time: ")
+    assert history[0]["content"].endswith("]\nhi")
+
+
+def test_stamp_with_current_time_skips_synthetic_markers():
+    from conciergedesk.persona_chat import _stamp_with_current_time
+
+    notification = "[kanban notification] Board 'x' pipeline_complete\n..."
+    assert _stamp_with_current_time(notification) == notification
+
+    plain = "remind me about this"
+    stamped = _stamp_with_current_time(plain)
+    assert stamped.startswith("[Current time: ")
+    assert stamped.endswith(f"]\n{plain}")
 
 
 def test_send_message_writes_and_cleans_up_live_cache(tmp_data_root, fake_llm):

@@ -17,15 +17,37 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from . import staff as staff_api
+from .filelock import FileLock
 
 VALID_REPEATS = {"daily", "weekly"}
 
 
 def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
+
+
+def _lock_path(member: staff_api.StaffMember) -> Path | None:
+    if member.schedules_path is None:
+        return None
+    return member.schedules_path.with_name(".schedules.lock")
+
+
+def _lock(member: staff_api.StaffMember) -> FileLock:
+    """The scheduler's background poll thread (mark_fired, on a 60s cadence) and a live
+    chat turn (schedule_create/schedule_cancel, running in the main process or a
+    kanban/scheduled-task subprocess) can both read-modify-write the same
+    schedules.json at once -- without a lock, whichever writes last silently wins and
+    the other's change is lost (e.g. a schedule created seconds before the scheduler
+    happened to be firing a different entry for the same staff would just vanish, no
+    error). Same lock-file mechanism as persona_chat's per-staff chat lock."""
+    path = _lock_path(member)
+    # No schedules_path means nothing to protect -- FileLock still needs *a* path, so
+    # fall back to a path that can never collide with a real one rather than crashing.
+    return FileLock(path if path is not None else Path(".unreachable-schedules.lock"))
 
 
 def _read(member: staff_api.StaffMember) -> list[dict[str, Any]]:
@@ -44,7 +66,13 @@ def _write(member: staff_api.StaffMember, entries: list[dict[str, Any]]) -> None
     if path is None:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Write-to-temp-then-rename: a reader that happens to read mid-write (the lock
+    # above only serializes other create/cancel/mark_fired calls, not due_schedules'
+    # plain reads) sees either the old or the new complete file, never a torn partial
+    # write.
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
 
 
 def list_schedules(member: staff_api.StaffMember, *, active_only: bool = False) -> list[dict[str, Any]]:
@@ -62,7 +90,16 @@ def create_schedule(
 ) -> dict[str, Any]:
     # Validates the ISO format up front -- a malformed run_at would otherwise silently
     # never fire (due_schedules() skips unparseable entries rather than raising).
-    datetime.fromisoformat(run_at)
+    parsed = datetime.fromisoformat(run_at)
+    if parsed.tzinfo is not None:
+        # due_schedules() compares against datetime.now() (naive, local) -- comparing a
+        # naive and an aware datetime raises TypeError, which used to be uncaught and
+        # would silently break every staff sorted after this one in that poll cycle,
+        # every 60s, forever. Reject at creation time instead of discovering it there.
+        raise ValueError(
+            "run_at must be a naive local datetime with no timezone offset "
+            "(e.g. '2026-07-25T09:00:00', not '...+08:00' or '...Z')"
+        )
     if repeat is not None and repeat not in VALID_REPEATS:
         raise ValueError(f"repeat must be one of {sorted(VALID_REPEATS)} or omitted, got {repeat!r}")
 
@@ -76,56 +113,65 @@ def create_schedule(
         "created_at": _now(),
         "last_fired_at": None,
     }
-    entries = _read(member)
-    entries.append(entry)
-    _write(member, entries)
+    with _lock(member):
+        entries = _read(member)
+        entries.append(entry)
+        _write(member, entries)
     return entry
 
 
 def cancel_schedule(member: staff_api.StaffMember, schedule_id: str) -> bool:
-    entries = _read(member)
-    found = False
-    for e in entries:
-        if e.get("id") == schedule_id and e.get("active"):
-            e["active"] = False
-            found = True
-    if found:
-        _write(member, entries)
+    with _lock(member):
+        entries = _read(member)
+        found = False
+        for e in entries:
+            if e.get("id") == schedule_id and e.get("active"):
+                e["active"] = False
+                found = True
+        if found:
+            _write(member, entries)
     return found
 
 
-def next_run_at(run_at: str, repeat: str | None) -> str | None:
+def next_run_at(run_at: str, repeat: str | None, *, now: datetime | None = None) -> str | None:
     """The next fire time after `run_at` has just fired, given `repeat`. None means
-    "no more firings" -- caller should deactivate (one-shot reminder, already done)."""
+    "no more firings" -- caller should deactivate (one-shot reminder, already done).
+
+    Alarm-clock semantics, not a catch-up queue: if the app was down/asleep and a
+    recurring schedule missed several occurrences, this jumps straight to the next
+    one still in the future rather than advancing one interval at a time -- a daily
+    reminder missed for 5 days fires once (now-ish), not 5 times in rapid succession
+    on the next 5 poll cycles."""
     if not repeat:
         return None
+    now = now or datetime.now()
     dt = datetime.fromisoformat(run_at)
-    if repeat == "daily":
-        return (dt + timedelta(days=1)).isoformat(timespec="seconds")
-    if repeat == "weekly":
-        return (dt + timedelta(days=7)).isoformat(timespec="seconds")
-    return None
+    step = timedelta(days=1) if repeat == "daily" else timedelta(days=7)
+    while dt <= now:
+        dt += step
+    return dt.isoformat(timespec="seconds")
 
 
-def mark_fired(member: staff_api.StaffMember, schedule_id: str) -> dict[str, Any] | None:
+def mark_fired(member: staff_api.StaffMember, schedule_id: str, *, now: datetime | None = None) -> dict[str, Any] | None:
     """Called by the scheduler right before spawning a subprocess for this entry --
     NOT after -- so the rescheduled/deactivated state is persisted immediately and a
     long-running fire can't leave the entry looking "still due" and get picked up
     twice on the next poll. Returns the updated entry, or None if not found/inactive."""
-    entries = _read(member)
-    updated: dict[str, Any] | None = None
-    for e in entries:
-        if e.get("id") == schedule_id and e.get("active"):
-            e["last_fired_at"] = _now()
-            new_run_at = next_run_at(e["run_at"], e.get("repeat"))
-            if new_run_at is None:
-                e["active"] = False
-            else:
-                e["run_at"] = new_run_at
-            updated = e
-            break
-    if updated is not None:
-        _write(member, entries)
+    with _lock(member):
+        entries = _read(member)
+        updated: dict[str, Any] | None = None
+        for e in entries:
+            if e.get("id") == schedule_id and e.get("active"):
+                e["last_fired_at"] = _now()
+                new_run_at = next_run_at(e["run_at"], e.get("repeat"), now=now)
+                if new_run_at is None:
+                    e["active"] = False
+                else:
+                    e["run_at"] = new_run_at
+                updated = e
+                break
+        if updated is not None:
+            _write(member, entries)
     return updated
 
 
@@ -133,11 +179,19 @@ def due_schedules(member: staff_api.StaffMember, *, now: datetime | None = None)
     now = now or datetime.now()
     due = []
     for e in list_schedules(member, active_only=True):
+        # create_schedule() rejects timezone-aware run_at now, but this stays
+        # defensive against pre-existing/hand-edited entries -- comparing a naive and
+        # an aware datetime raises TypeError, and this whole call sits inside
+        # scheduler.py's per-staff loop with no per-entry isolation, so one bad entry
+        # here used to silently block every staff sorted after it, every poll, forever.
         try:
             run_at = datetime.fromisoformat(e["run_at"])
+            if run_at.tzinfo is not None:
+                run_at = run_at.replace(tzinfo=None)
+            is_due = run_at <= now
         except (KeyError, TypeError, ValueError):
             continue
-        if run_at <= now:
+        if is_due:
             due.append(e)
     return due
 

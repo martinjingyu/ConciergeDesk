@@ -4,6 +4,30 @@ scheduler.py."""
 from __future__ import annotations
 
 
+def test_concurrent_create_schedule_does_not_lose_entries(tmp_data_root):
+    """Regression: schedules.json's read-modify-write had no locking -- two concurrent
+    writers (e.g. the scheduler's mark_fired and a live schedule_create) could clobber
+    each other, silently dropping one write. 20 threads all appending one entry each
+    should end with all 20 present, not fewer."""
+    import threading
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("concurrent-planner", "Plans things")
+
+    def create_one(i: int) -> None:
+        schedules_api.create_schedule(member, prompt=f"task {i}", run_at="2026-08-01T09:00:00")
+
+    threads = [threading.Thread(target=create_one, args=(i,)) for i in range(20)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    entries = schedules_api.list_schedules(member)
+    assert len(entries) == 20
+    assert len({e["id"] for e in entries}) == 20
+
+
 def test_create_list_cancel_roundtrip(tmp_data_root):
     from conciergedesk import schedules as schedules_api, staff as staff_api
 
@@ -33,31 +57,59 @@ def test_create_schedule_rejects_bad_run_at_and_repeat(tmp_data_root):
         schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00", repeat="monthly")
 
 
+def test_create_schedule_rejects_timezone_aware_run_at(tmp_data_root):
+    import pytest
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("planner2b", "Plans things")
+    # due_schedules() compares against a naive datetime.now() -- an aware run_at would
+    # crash that comparison later instead of failing loudly here at creation time.
+    with pytest.raises(ValueError):
+        schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00+08:00")
+    with pytest.raises(ValueError):
+        schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00Z")
+
+
 def test_next_run_at_one_shot_daily_weekly(tmp_data_root):
+    from datetime import datetime
     from conciergedesk import schedules as schedules_api
 
-    assert schedules_api.next_run_at("2026-08-01T09:00:00", None) is None
-    assert schedules_api.next_run_at("2026-08-01T09:00:00", "daily") == "2026-08-02T09:00:00"
-    assert schedules_api.next_run_at("2026-08-01T09:00:00", "weekly") == "2026-08-08T09:00:00"
+    just_fired = datetime(2026, 8, 1, 9, 0, 5)  # a few seconds after run_at -- "just fired"
+    assert schedules_api.next_run_at("2026-08-01T09:00:00", None, now=just_fired) is None
+    assert schedules_api.next_run_at("2026-08-01T09:00:00", "daily", now=just_fired) == "2026-08-02T09:00:00"
+    assert schedules_api.next_run_at("2026-08-01T09:00:00", "weekly", now=just_fired) == "2026-08-08T09:00:00"
+
+
+def test_next_run_at_skips_multiple_missed_occurrences(tmp_data_root):
+    """Alarm-clock semantics, not a catch-up queue: missing 5 days of a daily reminder
+    (app was closed/asleep) should jump straight to the next still-future occurrence
+    in one step, not fire once per missed day on successive polls."""
+    from datetime import datetime
+    from conciergedesk import schedules as schedules_api
+
+    result = schedules_api.next_run_at("2026-08-01T09:00:00", "daily", now=datetime(2026, 8, 6, 12, 0, 0))
+    assert result == "2026-08-07T09:00:00"
 
 
 def test_mark_fired_deactivates_one_shot_and_reschedules_recurring(tmp_data_root):
+    from datetime import datetime
     from conciergedesk import schedules as schedules_api, staff as staff_api
 
     member = staff_api.create_staff("planner3", "Plans things")
     one_shot = schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00")
     recurring = schedules_api.create_schedule(member, prompt="y", run_at="2026-08-01T09:00:00", repeat="daily")
+    just_fired = datetime(2026, 8, 1, 9, 0, 5)
 
-    updated_one_shot = schedules_api.mark_fired(member, one_shot["id"])
+    updated_one_shot = schedules_api.mark_fired(member, one_shot["id"], now=just_fired)
     assert updated_one_shot["active"] is False
     assert updated_one_shot["last_fired_at"] is not None
 
-    updated_recurring = schedules_api.mark_fired(member, recurring["id"])
+    updated_recurring = schedules_api.mark_fired(member, recurring["id"], now=just_fired)
     assert updated_recurring["active"] is True
     assert updated_recurring["run_at"] == "2026-08-02T09:00:00"
 
     # Firing an already-inactive entry is a no-op, not an error.
-    assert schedules_api.mark_fired(member, one_shot["id"]) is None
+    assert schedules_api.mark_fired(member, one_shot["id"], now=just_fired) is None
 
 
 def test_due_schedules_only_returns_past_active_entries(tmp_data_root):

@@ -24,9 +24,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
-import os
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -34,6 +32,7 @@ from typing import Any
 from . import staff as staff_api
 from .agent import GeneralAgent
 from .context import compact_messages, parse_json_content, rough_tokens
+from .filelock import FileLock
 from .llm import LLMClient
 from .paths import SESSIONS_DIR, staff_root
 from .tools import load_builtin_tools, registry as global_registry
@@ -109,45 +108,12 @@ def _lock_path(staff_name: str) -> Path:
     return _chat_dir(staff_name) / ".lock"
 
 
-_LOCK_TIMEOUT_SECONDS = 300
-_LOCK_POLL_SECONDS = 0.2
-
-
-class _ChatLock:
+def _chat_lock(staff_name: str) -> FileLock:
     """Cross-process lock so a staff member processes one turn at a time -- a direct
     web chat message and a kanban-dispatched staff_ref task can now both call
     send_message() for the same staff member from different processes, and without
-    this they'd race to read-modify-write the same working_history.json. A lock file
-    older than the timeout is treated as abandoned (crashed holder) and reclaimed
-    rather than deadlocking forever."""
-
-    def __init__(self, staff_name: str):
-        self._path = _lock_path(staff_name)
-        self._fd: int | None = None
-
-    def __enter__(self) -> "_ChatLock":
-        deadline = time.monotonic() + _LOCK_TIMEOUT_SECONDS
-        while True:
-            try:
-                self._fd = os.open(str(self._path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                return self
-            except FileExistsError:
-                try:
-                    if time.time() - self._path.stat().st_mtime > _LOCK_TIMEOUT_SECONDS:
-                        self._path.unlink(missing_ok=True)
-                        continue
-                except OSError:
-                    continue
-                if time.monotonic() > deadline:
-                    raise TimeoutError(
-                        f"Timed out waiting for {self._path} -- another turn may be stuck."
-                    )
-                time.sleep(_LOCK_POLL_SECONDS)
-
-    def __exit__(self, *exc: object) -> None:
-        if self._fd is not None:
-            os.close(self._fd)
-        self._path.unlink(missing_ok=True)
+    this they'd race to read-modify-write the same working_history.json."""
+    return FileLock(_lock_path(staff_name))
 
 
 def load_working_history(staff_name: str) -> list[dict[str, Any]]:
@@ -557,9 +523,24 @@ def ensure_chief_staff() -> staff_api.StaffMember:
         return member
 
 
+def _stamp_with_current_time(text: str) -> str:
+    """The system prompt only carries today's DATE (staff.py's staff_system_prompt),
+    never the current time-of-day -- a staff computing an absolute run_at for
+    schedule_create from a relative request ("remind me in 2 hours", "tonight at 8")
+    had no way to know what "now" actually is and had to guess. Stamping the actual
+    outgoing message fixes that at the point it's needed, for every message regardless
+    of provider/session. Skipped for messages that already start with a synthetic
+    "[...]" marker (kanban notification / scheduled task / chief update) so the
+    frontend's prefix-based notification-marker detection (DialogueBox.tsx) keeps
+    matching the very first characters."""
+    if text.startswith("["):
+        return text
+    return f"[Current time: {datetime.now().isoformat(timespec='seconds')}]\n{text}"
+
+
 def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> str:
     member = staff_api.load_staff(staff_name)
-    with _ChatLock(staff_name):
+    with _chat_lock(staff_name):
         working_history = load_working_history(staff_name)
         registry = _build_staff_registry(member)
 
@@ -605,7 +586,7 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
                     "archive_path": str(_archive_path(staff_name)),
                 },
             )
-            result = agent.run(text, history=working_history, system_prompt=staff_api.staff_system_prompt(member))
+            result = agent.run(_stamp_with_current_time(text), history=working_history, system_prompt=staff_api.staff_system_prompt(member))
             save_working_history(staff_name, result["messages"])
             return result.get("final") or ""
         finally:

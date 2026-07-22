@@ -87,21 +87,29 @@ def _fire_schedule(staff_name: str, entry: dict[str, Any]) -> None:
 
 def _poll_once() -> None:
     for staff_name in staff_api.list_staff():
+        # One staff's bad data (or any other unexpected error) must never stop the
+        # rest of the roster from being checked this cycle -- previously an uncaught
+        # error partway through due_schedules()/mark_fired() for one staff would abort
+        # this whole for-loop, silently skipping every staff sorted after it.
         try:
             member = staff_api.load_staff(staff_name)
+            due = schedules_api.due_schedules(member)
+            for entry in due:
+                # Persist the rescheduled/deactivated state before spawning -- see
+                # schedules.mark_fired()'s docstring for why this ordering matters.
+                updated = schedules_api.mark_fired(member, entry["id"])
+                if updated is None:
+                    continue
+                try:
+                    _fire_schedule(staff_name, updated)
+                except Exception as exc:
+                    # Isolated per-entry: a spawn failure for one schedule shouldn't
+                    # stop this same staff's other due entries from firing too.
+                    print(f"[scheduler] failed to fire schedule {entry['id']!r} for staff {staff_name!r}: {exc}", file=sys.stderr)
         except FileNotFoundError:
             continue
-        due = schedules_api.due_schedules(member)
-        for entry in due:
-            # Persist the rescheduled/deactivated state before spawning -- see
-            # schedules.mark_fired()'s docstring for why this ordering matters.
-            updated = schedules_api.mark_fired(member, entry["id"])
-            if updated is None:
-                continue
-            try:
-                _fire_schedule(staff_name, entry)
-            except Exception as exc:
-                print(f"[scheduler] failed to fire schedule {entry['id']!r} for staff {staff_name!r}: {exc}", file=sys.stderr)
+        except Exception as exc:
+            print(f"[scheduler] failed processing schedules for staff {staff_name!r}: {exc}", file=sys.stderr)
 
 
 def _loop() -> None:
