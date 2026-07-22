@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ..paths import SESSIONS_DIR
+from ..platform_utils import IS_WINDOWS
 from .registry import json_result, registry
 
 
@@ -176,6 +177,8 @@ def _kill_pid(pid: int) -> None:
         import signal
         os.kill(pid, signal.SIGTERM)
     except Exception:
+        if not IS_WINDOWS:
+            return
         try:
             import ctypes
             ctypes.windll.kernel32.TerminateProcess(
