@@ -1,0 +1,24 @@
+> 最后更新：2026-07-23（第2版 — 用户确认求职方向：Agent LLM）
+> 用户目标：**Agent LLM**（AI Agent + LLM 方向，偏 MLE/Research Engineer）
+| 选课理由 | 与 AI Agent + LLM 研究方向高度相关，对 MLE 求职核心技能 |
+| 选课理由 | GPU 架构对 LLM 训练/推理/Agent 部署的底层理解有帮助 |
+## 第3门课 — 🔥 更新推荐（基于 Agent LLM 方向）
+> 用户已确认：想做 **Agent LLM**，英语中等偏下（阅读 OK，口语一般）
+你的定位是 **Agent LLM** → 本质上这是 **MLE / AI Research Engineer** 方向：
+- 需要 **ML/DL/LLM 底层理解**（CS 260D ✅）
+| **Agent 系统/Infra** | Agent 部署、分布式推理、Agent 框架工程 | **CS 232 Distributed Systems** |
+| **Agent 算法/研究** | LLM 微调、Agent 策略、RL/训练方法 | **CS 269 AI Topics**（如果有 Agent 主题） |
+### 📊 方案对比（基于 Agent LLM 重新评估）
+| 对 Agent LLM 求职帮助 | ⭐⭐⭐⭐⭐ — Agent 需要部署多个 LLM 实例协同工作，分布式是基础 |
+| 与 Agent LLM 关联 | ⭐⭐⭐⭐ — Agent infrastructure / distributed serving（vLLM, TGI）|
+| **适合** | 想做 **Agent 系统/Infra 方向**，或想用分布式知识面试 MLE 岗位 |
+| 对 Agent LLM 求职帮助 | ⭐⭐⭐⭐⭐ — 如果有 Agent/LLM 项目可写在简历上 |
+| 与 Agent LLM 关联 | ⭐⭐⭐⭐⭐ — 如果 Fall 2026 有 Agent 主题 |
+| **适合** | 想做 **Agent 算法/研究**，且有 PhD 申请打算 |
+| 对 Agent LLM 帮助 | ⭐⭐ — 不直接相关 |
+| 理由 | 除非你想补系统基础做 Agent Infra，否则不如 CS 232 划算 |
+**基于你做 Agent LLM + 英语中等偏下 + 找工作优先：**
+> 1. **Agent LLM 需要分布式知识** — 多 Agent 协作、分布式推理、vLLM/TGI 部署全是分布式系统
+> **🥈 备选：CS 269 AI Topics（如果 Fall 有 Agent 主题且你不怕 workload）**
+> 如果 Fall 2026 正好有 Agent 相关主题，可以做 project 写到简历上——但 workload 可能很重。
+## 学期总 Workload（Agent LLM 方向）

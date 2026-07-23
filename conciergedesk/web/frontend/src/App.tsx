@@ -82,6 +82,7 @@ export default function App() {
       <div className="stage">
         {isChief ? (
           <DialogueBox
+            key={activeStaffName}
             title="Chief Concierge"
             subtitle="plans & dispatches"
             avatar="🎩"
@@ -92,6 +93,7 @@ export default function App() {
           />
         ) : (
           <DialogueBox
+            key={activeStaffName}
             title={selected!}
             subtitle={currentDescription}
             avatar={avatarFor(selected!)}

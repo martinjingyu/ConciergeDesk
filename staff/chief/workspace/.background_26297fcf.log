@@ -1,0 +1,8 @@
+所在位置 行:1 字符: 1
++ @
++ ~
+源文本中包含无法识别的标记。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsError 
+   RecordException
+    + FullyQualifiedErrorId : UnrecognizedToken
+ 
