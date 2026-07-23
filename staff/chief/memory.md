@@ -1,5 +1,39 @@
-User is a male CS master's student, 168cm/58kg, medium athletic build (broad shoulders, thick legs), fair skin, straight soft hair. Low budget for clothing (≤180 RMB/item). Currently pursuing both North America job search (Google New Grad already submitted, deadline 2026-09-30) and PhD application in parallel. English foundation is weak, starting from middle-school level vocabulary.
-§
 Six staff members exist: english-tutor, image-consultant, na-job-search, research-scout, travel-planner (created 2026-07-17). I (chief) am the central coordinator who dispatches work to them.
 §
 When asked to collect info from all staff and build a user profile + push updates to each staff member, I successfully: (1) read all 5 staff workspaces and their files, (2) synthesized a cross-domain user profile, (3) dispatched 5 parallel kanban tasks for each staff to update their records with the user's full background.
+§
+User is a 22-year-old male CS master's student (born 2004), currently in China, will enroll at UCLA end of September 2026 to pursue Master's in CS.
+§
+User's research directions (confirmed): AI Agent, Agentic Training, Agent Framework Infrastructure. He is simultaneously pursuing North America job search (Google New Grad already submitted, deadline 2026-09-30) and PhD application.
+§
+User's English level was previously mis-recorded as middle-school level. Correction: user is a CS master's student who tutors a middle-school student in English. User's own English level is unknown/awaiting confirmation.
+§
+Face shape self-described: upper half normal/round, lower half has prominent jawline, has a chin but not pointed. Judged as square-ish face shape by image consultant.
+§
+Travel preferences: likes niche/special places that are genuinely well-run tourism, dislikes heavy commercialization and forced tourist experiences. Student budget, value-for-money oriented, good stamina for walking/hiking. Future home base: Los Angeles (UCLA).
+§
+Travel-planner staff member was already created and initialized (workspace: notes/user-profile.md, trips/README.md, trips/template.md). No need to re-create.
+§
+User created life-admin staff (personal life assistant) on 2026-07-20 to manage birthdays, important dates, to-do tracking, contacts, and checklists. Initialized with workspace files: index.md, important-dates.md, contacts.md, todo-tracker.md, checklists/.
+§
+User is going to the beach with half of his extended family around late July 2026 to celebrate his grandmother's birthday. There will be a family dinner and swimming at the beach. image-consultant produced a complete outfit plan (consultations/2026-07-20-海边家族聚会穿搭方案.md).
+§
+na-job-search completed a comprehensive job search plan (plan/full-timeline.md) with monthly timeline from 2026-07 to 2027-06, company tiers, OA/interview prep plan, and coordination with PhD application timeline.
+§
+life-admin recorded the grandmother's birthday event in important-dates.md (approximate end of July 2026, specific date unconfirmed), added contact entry, and created a todo item for preparation.
+§
+用户父母经营台灯制造业，产品主要出口美国进口商。用户拥有制造业供应链基础 + CS/AI专业背景的双重优势，正在构思如何从代工制造升级为自有品牌/产品创新，方向包括AI智能家居硬件、智能灯具等。当前处于想法孵化阶段，尚未创建对应的staff成员。
+§
+Three leetcode skills (leetcode-note-classification, leetcode-note-append-pattern, leetcode-review-digest) were successfully migrated from chief's private skills to leetcode-helper's private skills via staff_seed_skill on 2026-07-21.
+§
+User requested a travel planning assistant — travel-planner already existed (created 2026-07-17) with complete workspace (notes/user-profile.md, trips/README.md, trips/template.md). No new staff creation needed.
+§
+leetcode-helper initialization task completed on 2026-07-21. Workspace verified: 30 files across 6 categories (模板库/5 files, 数据结构/9 files, 算法思想/8 files, 动态规划/5 files, 专题笔记/4 files) plus root index.md. The 3 private skills were migrated from chief to leetcode-helper after initialization.
+§
+用户深刻认识到"好的性格胜过外貌"，起因是在电脑城清灰时遇到一位性格极好的女生，短短半小时对其产生好感，被对方的说话方式、态度、价值观表达所触动。用户希望系统性地培养个人魅力——不是表演/套路，而是让对方和自己相处时感到舒服、愿意继续聊下去，中英文社交场景都需要。为此于2026-07-21创建了 social-charm（社交魅力训练助理），预装了3套私有skill：personal-charisma-foundation（真诚关注/积极能量/自然表达/参与感四维度）、social-scene-debrief（3层复盘法）、scenario-rehearsal（中英双语场景预演）。profile.md 和 growth-plan.md 初始文件已建，待用户自行填写信息。用户明确表示需求重点是"提升个人魅力让对方有好感"而不是背话术/吸引异性工具化。
+§
+3个leetcode技能（leetcode-note-classification, leetcode-note-append-pattern, leetcode-review-digest）已从chief的私用技能库彻底删除，同时已完成迁移至leetcode-helper的私用技能库。chief当前私用技能仅保留3个：kanban-background-dispatch, multi-staff-request-decomposition, staff-discovery-before-routing。
+§
+用户于2026-07-21提出想建一个 UCLA 华人 Discord server（含自己部署的Agent），作为建立知名度、锻炼社区运营、部署自己产品的平台。这个项目属于产品/社区创业范畴，最适合交给 product-innovator 跟进推动。life-admin 不适合——life-admin 定位是生活琐事（生日/待办/联系人），不是创业项目管理。product-innovator 当前 purpose 偏灯饰制造但工作框架（创意→调研→方案→推进计划）完全匹配软件/社区产品项目。product-innovator 的 index.md 当前为空，尚无活跃项目记录。
+§
+用户多线并行时间压力：2026年9月底UCLA入学 + 2027暑期实习求职（刷题备战期）+ 博士申请（UCLA 12/15截止）+ 家族产品创业孵化 + 社交魅力训练 + Discord社区项目。chief 协调时需尊重并考虑用户综合时间约束。
