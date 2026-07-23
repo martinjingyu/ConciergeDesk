@@ -79,3 +79,37 @@ def test_talk_to_chief_is_available_to_plain_staff_but_not_chief(tmp_data_root):
 
     assert "talk_to_chief" in plain_registry.names
     assert "talk_to_chief" not in chief_registry.names
+
+
+def test_talk_to_user_is_chief_only(tmp_data_root):
+    from conciergedesk import persona_chat, staff as staff_api
+
+    plain = staff_api.create_staff("plain-staff2", "No tools: field set")
+    chief = staff_api.create_staff(persona_chat.CHIEF_STAFF_NAME, "The chief", tools=persona_chat._CHIEF_TOOLS)
+
+    assert "talk_to_user" not in persona_chat._build_staff_registry(plain).names
+    assert "talk_to_user" in persona_chat._build_staff_registry(chief).names
+
+
+def test_talk_to_chief_flags_question_for_user_when_chief_uses_talk_to_user(tmp_data_root, fake_llm):
+    """When chief decides it doesn't know the answer and calls talk_to_user instead of
+    respond_to_user, talk_to_chief must not hand that text back as if it were a usable
+    fact -- it should flag chief_needs_user_input so the calling staff knows to relay
+    the question rather than treat it as an answer."""
+    from conciergedesk import persona_chat, staff as staff_api
+    from conciergedesk.tools.staff import _talk_to_chief
+
+    staff_api.create_staff("na-job-search2", "Job search staff")
+    staff_api.create_staff(persona_chat.CHIEF_STAFF_NAME, "The chief", tools=persona_chat._CHIEF_TOOLS)
+    fake_llm.push_tool_call("talk_to_user", {"message": "What's the user's target salary range?"})
+
+    result = _talk_to_chief(
+        {"question": "What's the user's target compensation?"},
+        {"staff_name": "na-job-search2"},
+    )
+    parsed = json.loads(result)
+
+    assert parsed["success"] is True
+    assert parsed.get("chief_needs_user_input") is True
+    assert parsed["question_for_user"] == "What's the user's target salary range?"
+    assert "chief_response" not in parsed

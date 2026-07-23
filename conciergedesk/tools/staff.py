@@ -24,13 +24,17 @@ from .registry import json_result, registry
 
 _SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
-CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files", "staff_seed_skill"}
+CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files", "staff_seed_skill", "talk_to_user"}
 """Registered globally (register_staff_tools() runs for every staff member so
-staff_list/memory/skill are available to all), but reading another staff member's
-private memory/workspace should not be something every staff member can do to every
-other one -- persona_chat._build_staff_registry() excludes this set from any staff
+staff_list/memory/skill are available to all), but not something every staff member
+should get -- persona_chat._build_staff_registry() excludes this set from any staff
 whose tool_names is unset (the 'full default toolset' case), so only the chief
-(which explicitly allowlists these) actually gets them."""
+(which explicitly allowlists these) actually gets them. staff_peek_memory/
+staff_peek_files/staff_seed_skill are excluded because reading/writing another staff
+member's private memory/workspace/skills shouldn't be something every staff can do to
+every other one; talk_to_user (tools/respond.py) is excluded because the ambiguity it
+resolves -- "is this respond_to_user answering the staff who asked via talk_to_chief,
+or does chief actually need to ask the real user?" -- only exists for chief."""
 
 CHIEF_MANAGED_TOOLS = {
     # Kanban is the chief's dispatch mechanism -- a domain staff member has no
@@ -170,7 +174,35 @@ def _talk_to_chief(args: dict, runtime: dict) -> str:
         final = send_message(CHIEF_STAFF_NAME, prompt)
     except Exception as exc:
         return json_result(success=False, error=f"chief did not respond: {exc}")
+
+    if _chief_turn_ended_with_talk_to_user():
+        # Chief decided it doesn't actually know and needs the real user, not you --
+        # don't hand this back as if it were a usable fact.
+        return json_result(success=True, chief_needs_user_input=True, question_for_user=final)
     return json_result(success=True, chief_response=final)
+
+
+def _chief_turn_ended_with_talk_to_user() -> bool:
+    """talk_to_chief just ran a real chief turn via send_message(), which only ever
+    returns the plain final text -- to tell whether that text came from
+    respond_to_user (an answer, meant for the staff who asked) or talk_to_user (a
+    question chief wants bounced to the real user instead), re-read chief's own
+    just-saved working_history.json and check which tool its last turn actually
+    called. A bit indirect, but keeps persona_chat.send_message()'s return type (a
+    plain str, relied on by every other caller in the codebase) untouched."""
+    from ..persona_chat import CHIEF_STAFF_NAME, load_working_history
+
+    history = load_working_history(CHIEF_STAFF_NAME)
+    for message in reversed(history):
+        if message.get("role") != "assistant":
+            continue
+        for tc in message.get("tool_calls") or []:
+            name = (tc.get("function") or {}).get("name")
+            if name == "talk_to_user":
+                return True
+            if name == "respond_to_user":
+                return False
+    return False
 
 
 def _staff_skills_dir(runtime: dict) -> Path | None:

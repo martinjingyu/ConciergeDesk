@@ -437,7 +437,7 @@ _CHIEF_TOOLS = [
     "staff_list", "staff_load", "staff_create",
     "staff_peek_memory", "staff_peek_files", "staff_seed_skill",
     "skill_list", "skill_view", "skill_manage", "memory", "memory_forget",
-    "search_conversation_history", "read_conversation_at", "respond_to_user",
+    "search_conversation_history", "read_conversation_at", "respond_to_user", "talk_to_user",
     "read_file",
 ]
 

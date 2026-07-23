@@ -59,5 +59,6 @@ tools:
 - read_file
 - staff_seed_skill
 - memory_forget
+- talk_to_user
 ---
 
