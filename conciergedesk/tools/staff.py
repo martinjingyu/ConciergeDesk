@@ -169,7 +169,19 @@ def _talk_to_chief(args: dict, runtime: dict) -> str:
     question = str(args.get("question") or "").strip()
     if not question:
         return json_result(success=False, error="question is required")
-    prompt = f"[staff question] from {caller_name}:\n\n{question}"
+    prompt = (
+        f"[staff question] from {caller_name}:\n\n{question}\n\n"
+        f"This is a SYNCHRONOUS question -- {caller_name} is blocked, mid-turn, waiting "
+        "right now for your answer (this is not a background request). Answer directly "
+        "using what you already know or a quick staff_peek_memory/staff_peek_files look "
+        "-- do NOT kanban_dispatch this. In particular, never dispatch a task with "
+        f"staff_ref='{caller_name}' from this turn: their own turn hasn't finished yet "
+        "(it's the one waiting on you right now), so a worker targeting them would just "
+        "block trying to acquire their chat lock -- either timing out, or landing a "
+        "confusing, delayed extra turn in their conversation later once they're done. If "
+        "you genuinely don't know and need the real user, call talk_to_user instead of "
+        "guessing or dispatching work to find out."
+    )
     try:
         final = send_message(CHIEF_STAFF_NAME, prompt)
     except Exception as exc:
