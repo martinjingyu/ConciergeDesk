@@ -140,6 +140,39 @@ def _memory_forget(args: dict, runtime: dict) -> str:
     return json_result(success=True, removed=removed)
 
 
+def _talk_to_chief(args: dict, runtime: dict) -> str:
+    """Runs a REAL, synchronous turn on chief's own persistent chat (not a throwaway
+    call -- it shows up in chief's own conversation like any other turn) and blocks
+    until chief actually responds, returning that response as this call's result. This
+    is the one place in the codebase that deliberately calls persona_chat.send_message()
+    synchronously from inside another staff's own turn -- every other cross-staff
+    mechanism (notify_staff, kanban dispatch, scheduled tasks) is fire-and-forget via a
+    subprocess specifically to avoid this kind of blocking, but here the CALLER is the
+    one who needs the answer before it can keep going, so blocking is the actual intent.
+    Can take a real amount of time (chief's own context may need compacting first) --
+    that cost is inherent to a synchronous cross-agent call, not a bug to fix here."""
+    caller_name = runtime.get("staff_name")
+    if not caller_name:
+        return json_result(success=False, error="No staff identity in runtime for this run")
+    from ..persona_chat import CHIEF_STAFF_NAME, send_message
+
+    if caller_name == CHIEF_STAFF_NAME:
+        # Structurally shouldn't happen -- this tool is never added to chief's own
+        # tools: allowlist -- but guard directly too: send_message's per-staff lock
+        # isn't reentrant, so chief calling this on itself would deadlock against its
+        # own already-held lock until the 300s timeout, not fail fast.
+        return json_result(success=False, error="chief cannot talk_to_chief itself")
+    question = str(args.get("question") or "").strip()
+    if not question:
+        return json_result(success=False, error="question is required")
+    prompt = f"[staff question] from {caller_name}:\n\n{question}"
+    try:
+        final = send_message(CHIEF_STAFF_NAME, prompt)
+    except Exception as exc:
+        return json_result(success=False, error=f"chief did not respond: {exc}")
+    return json_result(success=True, chief_response=final)
+
+
 def _staff_skills_dir(runtime: dict) -> Path | None:
     path = runtime.get("staff_skills_dir")
     return Path(path) if path else None
@@ -440,6 +473,38 @@ def register_staff_tools() -> None:
             },
         },
         _memory_forget,
+    )
+    registry.register(
+        "talk_to_chief",
+        {
+            "description": (
+                "Ask chief a question when you're missing context about the user or their "
+                "situation that chief likely already knows -- chief is the one place with a "
+                "holistic cross-domain view (its own conversation with the user, plus what's "
+                "synthesized from every other staff's memory), so this is often faster and "
+                "more reliable than asking the user yourself, and saves the user from having "
+                "to re-explain things they've already told chief or another staff. Use this "
+                "when you're genuinely missing something you need, or the user tells you to "
+                "go ask chief -- not as a first resort for anything you could reasonably infer "
+                "or ask the user directly.\n\n"
+                "This runs a real turn on chief's own persistent chat (visible in chief's own "
+                "conversation, not a throwaway call) and BLOCKS until chief actually responds "
+                "-- can take a real amount of time, especially if chief's own context needs "
+                "compacting first. The response you get back is exactly what chief decided to "
+                "say, not guaranteed to fully answer your question if chief doesn't know either."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string",
+                        "description": "What you need to know, addressed to chief in your own words.",
+                    },
+                },
+                "required": ["question"],
+            },
+        },
+        _talk_to_chief,
     )
     registry.register(
         "skill_list",

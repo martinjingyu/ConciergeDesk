@@ -34,12 +34,13 @@ function prettyJson(text: string): string {
   }
 }
 
-const NOTIFICATION_PREFIXES = ["[kanban notification]", "[scheduled task]", "[chief update]"];
+const NOTIFICATION_PREFIXES = ["[kanban notification]", "[scheduled task]", "[chief update]", "[staff question]"];
 
 function notificationLabel(content: string): string {
   if (content.startsWith("[kanban notification]")) return "Kanban board finished — reviewing results";
   if (content.startsWith("[scheduled task]")) return "Scheduled check-in fired";
   if (content.startsWith("[chief update]")) return "Message from chief";
+  if (content.startsWith("[staff question]")) return "A staff member is asking chief something";
   return "System notification";
 }
 
