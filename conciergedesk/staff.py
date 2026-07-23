@@ -86,7 +86,7 @@ class StaffMember:
 
     @property
     def max_iterations(self) -> int:
-        return int(self.frontmatter.get("max_iterations") or 8)
+        return int(self.frontmatter.get("max_iterations") or 30)
 
 
 staff: dict[str, StaffMember] = {}
