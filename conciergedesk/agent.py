@@ -191,7 +191,7 @@ class GeneralAgent:
         model: str | None = None,
         provider: str | None = None,
         reasoning_effort: str | None = None,
-        max_iterations: int = 24,
+        max_iterations: int = 30,
         context_threshold_tokens: int = 90000,
         auto_compact: bool = True,
         semantic_review: bool = False,

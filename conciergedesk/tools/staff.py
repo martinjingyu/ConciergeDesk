@@ -24,13 +24,17 @@ from .registry import json_result, registry
 
 _SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
-CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files", "staff_seed_skill"}
+CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files", "staff_seed_skill", "talk_to_user"}
 """Registered globally (register_staff_tools() runs for every staff member so
-staff_list/memory/skill are available to all), but reading another staff member's
-private memory/workspace should not be something every staff member can do to every
-other one -- persona_chat._build_staff_registry() excludes this set from any staff
+staff_list/memory/skill are available to all), but not something every staff member
+should get -- persona_chat._build_staff_registry() excludes this set from any staff
 whose tool_names is unset (the 'full default toolset' case), so only the chief
-(which explicitly allowlists these) actually gets them."""
+(which explicitly allowlists these) actually gets them. staff_peek_memory/
+staff_peek_files/staff_seed_skill are excluded because reading/writing another staff
+member's private memory/workspace/skills shouldn't be something every staff can do to
+every other one; talk_to_user (tools/respond.py) is excluded because the ambiguity it
+resolves -- "is this respond_to_user answering the staff who asked via talk_to_chief,
+or does chief actually need to ask the real user?" -- only exists for chief."""
 
 CHIEF_MANAGED_TOOLS = {
     # Kanban is the chief's dispatch mechanism -- a domain staff member has no
@@ -138,6 +142,79 @@ def _memory_forget(args: dict, runtime: dict) -> str:
     if removed == 0:
         return json_result(success=False, error="No memory entry matched old_text")
     return json_result(success=True, removed=removed)
+
+
+def _talk_to_chief(args: dict, runtime: dict) -> str:
+    """Runs a REAL, synchronous turn on chief's own persistent chat (not a throwaway
+    call -- it shows up in chief's own conversation like any other turn) and blocks
+    until chief actually responds, returning that response as this call's result. This
+    is the one place in the codebase that deliberately calls persona_chat.send_message()
+    synchronously from inside another staff's own turn -- every other cross-staff
+    mechanism (notify_staff, kanban dispatch, scheduled tasks) is fire-and-forget via a
+    subprocess specifically to avoid this kind of blocking, but here the CALLER is the
+    one who needs the answer before it can keep going, so blocking is the actual intent.
+    Can take a real amount of time (chief's own context may need compacting first) --
+    that cost is inherent to a synchronous cross-agent call, not a bug to fix here."""
+    caller_name = runtime.get("staff_name")
+    if not caller_name:
+        return json_result(success=False, error="No staff identity in runtime for this run")
+    from ..persona_chat import CHIEF_STAFF_NAME, send_message
+
+    if caller_name == CHIEF_STAFF_NAME:
+        # Structurally shouldn't happen -- this tool is never added to chief's own
+        # tools: allowlist -- but guard directly too: send_message's per-staff lock
+        # isn't reentrant, so chief calling this on itself would deadlock against its
+        # own already-held lock until the 300s timeout, not fail fast.
+        return json_result(success=False, error="chief cannot talk_to_chief itself")
+    question = str(args.get("question") or "").strip()
+    if not question:
+        return json_result(success=False, error="question is required")
+    prompt = (
+        f"[staff question] from {caller_name}:\n\n{question}\n\n"
+        f"This is a SYNCHRONOUS question -- {caller_name} is blocked, mid-turn, waiting "
+        "right now for your answer (this is not a background request). Answer directly "
+        "using what you already know or a quick staff_peek_memory/staff_peek_files look "
+        "-- do NOT kanban_dispatch this. In particular, never dispatch a task with "
+        f"staff_ref='{caller_name}' from this turn: their own turn hasn't finished yet "
+        "(it's the one waiting on you right now), so a worker targeting them would just "
+        "block trying to acquire their chat lock -- either timing out, or landing a "
+        "confusing, delayed extra turn in their conversation later once they're done. If "
+        "you genuinely don't know and need the real user, call talk_to_user instead of "
+        "guessing or dispatching work to find out."
+    )
+    try:
+        final = send_message(CHIEF_STAFF_NAME, prompt)
+    except Exception as exc:
+        return json_result(success=False, error=f"chief did not respond: {exc}")
+
+    if _chief_turn_ended_with_talk_to_user():
+        # Chief decided it doesn't actually know and needs the real user, not you --
+        # don't hand this back as if it were a usable fact.
+        return json_result(success=True, chief_needs_user_input=True, question_for_user=final)
+    return json_result(success=True, chief_response=final)
+
+
+def _chief_turn_ended_with_talk_to_user() -> bool:
+    """talk_to_chief just ran a real chief turn via send_message(), which only ever
+    returns the plain final text -- to tell whether that text came from
+    respond_to_user (an answer, meant for the staff who asked) or talk_to_user (a
+    question chief wants bounced to the real user instead), re-read chief's own
+    just-saved working_history.json and check which tool its last turn actually
+    called. A bit indirect, but keeps persona_chat.send_message()'s return type (a
+    plain str, relied on by every other caller in the codebase) untouched."""
+    from ..persona_chat import CHIEF_STAFF_NAME, load_working_history
+
+    history = load_working_history(CHIEF_STAFF_NAME)
+    for message in reversed(history):
+        if message.get("role") != "assistant":
+            continue
+        for tc in message.get("tool_calls") or []:
+            name = (tc.get("function") or {}).get("name")
+            if name == "talk_to_user":
+                return True
+            if name == "respond_to_user":
+                return False
+    return False
 
 
 def _staff_skills_dir(runtime: dict) -> Path | None:
@@ -440,6 +517,38 @@ def register_staff_tools() -> None:
             },
         },
         _memory_forget,
+    )
+    registry.register(
+        "talk_to_chief",
+        {
+            "description": (
+                "Ask chief a question when you're missing context about the user or their "
+                "situation that chief likely already knows -- chief is the one place with a "
+                "holistic cross-domain view (its own conversation with the user, plus what's "
+                "synthesized from every other staff's memory), so this is often faster and "
+                "more reliable than asking the user yourself, and saves the user from having "
+                "to re-explain things they've already told chief or another staff. Use this "
+                "when you're genuinely missing something you need, or the user tells you to "
+                "go ask chief -- not as a first resort for anything you could reasonably infer "
+                "or ask the user directly.\n\n"
+                "This runs a real turn on chief's own persistent chat (visible in chief's own "
+                "conversation, not a throwaway call) and BLOCKS until chief actually responds "
+                "-- can take a real amount of time, especially if chief's own context needs "
+                "compacting first. The response you get back is exactly what chief decided to "
+                "say, not guaranteed to fully answer your question if chief doesn't know either."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "question": {
+                        "type": "string",
+                        "description": "What you need to know, addressed to chief in your own words.",
+                    },
+                },
+                "required": ["question"],
+            },
+        },
+        _talk_to_chief,
     )
     registry.register(
         "skill_list",

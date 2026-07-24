@@ -143,7 +143,7 @@ def _long_history(n: int = 20) -> list[dict]:
     return history
 
 
-def test_staff_messages_dispatches_to_valid_target(tmp_data_root, fake_llm, monkeypatch):
+def test_staff_messages_urgent_dispatches_to_valid_target(tmp_data_root, fake_llm, monkeypatch):
     from conciergedesk import persona_chat, staff as staff_api
     import conciergedesk.subprocess_worker as subprocess_worker_mod
 
@@ -164,7 +164,7 @@ def test_staff_messages_dispatches_to_valid_target(tmp_data_root, fake_llm, monk
             "memory_ops": [],
             "description_update": None,
             "profile_markdown": "## Career\nSomething durable.",
-            "staff_messages": [{"staff": "travel-planner", "message": "user prefers budget trips"}],
+            "staff_messages": [{"staff": "travel-planner", "message": "user prefers budget trips", "urgent": True}],
         }),
     )
     fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
@@ -180,6 +180,85 @@ def test_staff_messages_dispatches_to_valid_target(tmp_data_root, fake_llm, monk
 
     member = staff_api.load_staff(persona_chat.CHIEF_STAFF_NAME, refresh=True)
     assert (member.workspace_path / "user_profile.md").read_text(encoding="utf-8").strip() == "## Career\nSomething durable."
+
+    # Not urgent -- nothing gets parked as a chill note either.
+    assert persona_chat._read_chief_notes("travel-planner") == []
+
+
+def test_staff_messages_defaults_to_chill_note_not_dispatch(tmp_data_root, fake_llm, monkeypatch):
+    """urgent defaults to false (omitted entirely here) -- should be parked as a note
+    for travel-planner's own next compaction, not spawn a real turn right now."""
+    from conciergedesk import persona_chat, staff as staff_api
+    import conciergedesk.subprocess_worker as subprocess_worker_mod
+
+    monkeypatch.setattr(persona_chat, "COMPACT_THRESHOLD_TOKENS", 50)
+    monkeypatch.setattr(persona_chat, "PROTECT_LAST", 2)
+
+    staff_api.create_staff("travel-planner2", "Plans trips")
+    staff_api.create_staff(persona_chat.CHIEF_STAFF_NAME, "The chief", tools=persona_chat._CHIEF_TOOLS)
+    persona_chat.save_working_history(persona_chat.CHIEF_STAFF_NAME, _long_history())
+
+    dispatched: list[dict] = []
+    monkeypatch.setattr(subprocess_worker_mod, "spawn_payload", lambda payload, **kw: dispatched.append(payload))
+
+    fake_llm.push_keyed_text('mode="compact"', json.dumps({"checkpoint": "## Goal\nx"}))
+    fake_llm.push_keyed_text(
+        'mode="memory_update"',
+        json.dumps({
+            "memory_ops": [],
+            "description_update": None,
+            "profile_markdown": None,
+            "staff_messages": [{"staff": "travel-planner2", "message": "user mentioned liking budget trips"}],
+        }),
+    )
+    fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
+
+    persona_chat.send_message(persona_chat.CHIEF_STAFF_NAME, "one more thing")
+
+    assert dispatched == []
+    notes = persona_chat._read_chief_notes("travel-planner2")
+    assert len(notes) == 1
+    assert notes[0]["message"] == "user mentioned liking budget trips"
+    assert "added_at" in notes[0]
+
+
+def test_chief_notes_get_folded_into_next_compaction_and_cleared(tmp_data_root, fake_llm, monkeypatch):
+    """The whole point of the chill channel: a note left for a staff shows up in that
+    staff's OWN next memory-update pass (no extra LLM call spawned for it), and is
+    cleared afterward so it doesn't resurface a second time."""
+    from conciergedesk import persona_chat, staff as staff_api
+
+    monkeypatch.setattr(persona_chat, "COMPACT_THRESHOLD_TOKENS", 50)
+    monkeypatch.setattr(persona_chat, "PROTECT_LAST", 2)
+
+    staff_api.create_staff("notetaker", "Has a pending note")
+    persona_chat._append_chief_note("notetaker", "chief noticed something in passing")
+    persona_chat.save_working_history("notetaker", _long_history())
+
+    fake_llm.push_keyed_text('mode="compact"', json.dumps({"checkpoint": "## Goal\nx"}))
+    fake_llm.push_keyed_text(
+        'mode="memory_update"',
+        json.dumps({
+            "memory_ops": [{"action": "add", "content": "learned via chief's note"}],
+            "description_update": None,
+        }),
+    )
+    fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
+
+    persona_chat.send_message("notetaker", "one more thing")
+
+    assert "learned via chief's note" in staff_api.staff_memory_entries(staff_api.load_staff("notetaker", refresh=True))
+    # Consumed -- doesn't resurface on a later compaction.
+    assert persona_chat._read_chief_notes("notetaker") == []
+
+    # The note's actual text was really in the memory-update call's prompt, not just
+    # coincidentally matched by push_keyed_text's substring check.
+    memory_update_calls = [
+        c for c in fake_llm.chat_calls
+        if isinstance(c["messages"][-1].get("content"), str) and 'mode="memory_update"' in c["messages"][-1]["content"]
+    ]
+    assert len(memory_update_calls) == 1
+    assert "chief noticed something in passing" in memory_update_calls[0]["messages"][-1]["content"]
 
 
 def test_staff_messages_ignores_unknown_and_self_targets(tmp_data_root, fake_llm, monkeypatch):

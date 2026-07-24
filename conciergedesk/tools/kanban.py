@@ -111,7 +111,7 @@ def _spawn_worker(task: dict[str, Any], board: str, runtime: dict[str, Any]) -> 
         "parent_task_id": runtime.get("task_id"),
         "provider": task.get("provider"),
         "model": task.get("model"),
-        "max_iterations": task.get("max_iterations") or 16,
+        "max_iterations": task.get("max_iterations") or 30,
         "auto_compact": task.get("auto_compact", True),
         "user_prompt": prompt,
         "system_prompt": "",
@@ -742,7 +742,7 @@ registry.register("kanban_create_task", {
             "parents": {"type": "array", "items": {"type": "string"}},
             "status": {"type": "string", "enum": ["ready", "todo", "blocked"], "default": "ready"},
             "metadata": {"type": "object"},
-            "max_iterations": {"type": "integer", "default": 16},
+            "max_iterations": {"type": "integer", "default": 30},
             "auto_compact": {
                 "type": "boolean",
                 "default": True,
@@ -771,7 +771,7 @@ registry.register("kanban_create_pipeline", {
             "board": {"type": "string", "default": DEFAULT_BOARD},
             "sequential": {"type": "boolean", "default": False, "description": "If true, each task depends on the previous task unless it already has parents/depends_on."},
             "default_skill": {"type": "string", "description": "Optional skill applied to tasks that do not specify their own skill."},
-            "max_iterations": {"type": "integer", "default": 16},
+            "max_iterations": {"type": "integer", "default": 30},
             "auto_compact": {
                 "type": "boolean",
                 "default": True,

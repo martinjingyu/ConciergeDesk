@@ -108,6 +108,50 @@ def _lock_path(staff_name: str) -> Path:
     return _chat_dir(staff_name) / ".lock"
 
 
+def _chief_notes_path(staff_name: str) -> Path:
+    return _chat_dir(staff_name) / ".chief_notes.json"
+
+
+def _chief_notes_lock(staff_name: str) -> FileLock:
+    """Chief's own compaction thread (appending a new note) and this staff's own
+    compaction (popping notes to fold into its memory-update prompt) can run
+    concurrently in different processes -- same class of race schedules.json already
+    guards against."""
+    return FileLock(_chief_notes_path(staff_name).with_name(".chief_notes.lock"))
+
+
+def _read_chief_notes(staff_name: str) -> list[dict[str, str]]:
+    path = _chief_notes_path(staff_name)
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def _append_chief_note(staff_name: str, message: str) -> None:
+    """The "chill" half of staff_messages (urgent=false, see _apply_memory_update):
+    chief noticed something worth mentioning but not worth interrupting anyone for --
+    parked here instead of spawning a real turn, picked up the next time this staff's
+    own compaction runs (see _pop_chief_notes / _run_memory_update)."""
+    with _chief_notes_lock(staff_name):
+        notes = _read_chief_notes(staff_name)
+        notes.append({"message": message, "added_at": datetime.now().isoformat(timespec="seconds")})
+        _chief_notes_path(staff_name).write_text(json.dumps(notes, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _pop_chief_notes(staff_name: str) -> list[dict[str, str]]:
+    """Read + clear atomically -- once a compaction pass has had the chance to fold
+    these into memory, they shouldn't resurface again next time."""
+    with _chief_notes_lock(staff_name):
+        notes = _read_chief_notes(staff_name)
+        if notes:
+            _chief_notes_path(staff_name).write_text("[]", encoding="utf-8")
+    return notes
+
+
 def _chat_lock(staff_name: str) -> FileLock:
     """Cross-process lock so a staff member processes one turn at a time -- a direct
     web chat message and a kanban-dispatched staff_ref task can now both call
@@ -195,7 +239,9 @@ def _cross_staff_memory_snapshot() -> str:
     return "\n\n".join(sections)
 
 
-def _memory_update_control_message(profile_context: str | None = None) -> dict[str, str]:
+def _memory_update_control_message(
+    profile_context: str | None = None, chief_notes: list[dict[str, str]] | None = None
+) -> dict[str, str]:
     profile_section = ""
     if profile_context is not None:
         current_profile, cross_staff = profile_context
@@ -218,13 +264,28 @@ def _memory_update_control_message(profile_context: str | None = None) -> dict[s
             "You're also the only one who ever sees this whole cross-domain picture -- if "
             "something you just learned (from the user, or from synthesizing across staff) "
             "is actually useful for a SPECIFIC staff member to know and they don't already "
-            "have it (check their memory above), tell them via staff_messages. This is not "
-            "a broadcast: most compactions should produce an empty staff_messages list, and "
-            "most facts are relevant to at most one or two staff, not all of them. Address "
-            "the message directly to that staff member in your own words (it'll be "
-            "delivered to them as a real message, not copied verbatim into their memory) -- "
-            "they'll use their own judgment on whether to actually remember it. Only target "
-            "names from the staff roster above, never yourself."
+            "have it (check their memory above), tell them via staff_messages. Two weights, "
+            "pick per-entry: urgent=true spawns a real turn on them right now (reserve this "
+            "for things that genuinely can't wait -- a deadline, something needing a decision "
+            "soon); urgent=false (the default, and the common case) just leaves a note that "
+            "surfaces next time THEY compact, no interruption, essentially free. Default to "
+            "false whenever you're unsure -- if you catch yourself explaining why something "
+            "is only tangentially related to their domain, that's a sign it belongs at "
+            "urgent=false, or possibly not at all. Address the message directly to that staff "
+            "member in your own words (it'll be delivered as a real message or a note, never "
+            "copied verbatim into their memory) -- they'll use their own judgment on whether "
+            "to actually remember it. Only target names from the staff roster above, never "
+            "yourself."
+        )
+    notes_section = ""
+    if chief_notes:
+        lines = "\n".join(f"- ({n.get('added_at', '?')}) {n.get('message', '')}" for n in chief_notes)
+        notes_section = (
+            "\n\nChief left the following note(s) for you since your last compaction -- not "
+            "part of your own conversation, just something chief noticed in passing and "
+            "thought you might want to know (not urgent, or it would have interrupted you "
+            "directly instead). Weigh it the same as anything else in this pass: fold it "
+            "into memory_ops if it's genuinely worth keeping, ignore it otherwise.\n" + lines
         )
     content = (
         '<runtime_control mode="memory_update">\n'
@@ -239,7 +300,8 @@ def _memory_update_control_message(profile_context: str | None = None) -> dict[s
         "than replaying those calls literally: merge near-duplicates, drop anything a later "
         "message superseded or corrected, and phrase each entry as a clean standalone fact (not "
         "a fragment that only makes sense next to the message that prompted it)."
-        f"{profile_section}\n"
+        f"{profile_section}"
+        f"{notes_section}\n"
         "\n"
         "Rules:\n"
         "- Do not answer the user's original task. Do not execute the task.\n"
@@ -261,7 +323,8 @@ def _memory_update_control_message(profile_context: str | None = None) -> dict[s
         '], "description_update": "..." (or null)'
         + (
             ', "profile_markdown": "..." (the complete new user_profile.md content), '
-            '"staff_messages": [{"staff": "<name from the roster above>", "message": "..."}] '
+            '"staff_messages": [{"staff": "<name from the roster above>", "message": "...", '
+            '"urgent": true|false (defaults to false if omitted)}] '
             "(empty list in the normal case -- see above)"
             if profile_context is not None
             else ""
@@ -360,10 +423,20 @@ def _apply_memory_update(member: staff_api.StaffMember, response: Any) -> None:
         text = str(entry.get("message") or "").strip()
         if not target or not text or target == member.name or target not in valid_staff:
             continue
-        try:
-            _dispatch_chief_message(target, text)
-        except Exception as exc:
-            print(f"[chief message] failed to dispatch to '{target}': {exc}", file=sys.stderr)
+        urgent = bool(entry.get("urgent"))
+        if urgent:
+            try:
+                _dispatch_chief_message(target, text)
+            except Exception as exc:
+                print(f"[chief message] failed to dispatch to '{target}': {exc}", file=sys.stderr)
+        else:
+            # Not worth interrupting them for -- park it where their own NEXT
+            # compaction will pick it up for free (see _run_memory_update's
+            # chief_notes handling), instead of spawning a real turn just for this.
+            try:
+                _append_chief_note(target, text)
+            except Exception as exc:
+                print(f"[chief message] failed to note for '{target}': {exc}", file=sys.stderr)
 
 
 def _run_memory_update(
@@ -374,11 +447,12 @@ def _run_memory_update(
         profile_path = member.workspace_path / "user_profile.md"
         current_profile = profile_path.read_text(encoding="utf-8", errors="replace") if profile_path.exists() else ""
         profile_context = (current_profile, _cross_staff_memory_snapshot())
+    chief_notes = _pop_chief_notes(member.name) if member.name != CHIEF_STAFF_NAME else None
 
     api_messages = (
         [{"role": "system", "content": system_prompt}]
         + messages
-        + [_memory_update_control_message(profile_context)]
+        + [_memory_update_control_message(profile_context, chief_notes)]
     )
     try:
         response = llm.chat(api_messages, registry.definitions())
@@ -437,7 +511,7 @@ _CHIEF_TOOLS = [
     "staff_list", "staff_load", "staff_create",
     "staff_peek_memory", "staff_peek_files", "staff_seed_skill",
     "skill_list", "skill_view", "skill_manage", "memory", "memory_forget",
-    "search_conversation_history", "read_conversation_at", "respond_to_user",
+    "search_conversation_history", "read_conversation_at", "respond_to_user", "talk_to_user",
     "read_file",
 ]
 
