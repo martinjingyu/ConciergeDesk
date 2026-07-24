@@ -37,3 +37,19 @@ leetcode-helper initialization task completed on 2026-07-21. Workspace verified:
 用户于2026-07-21提出想建一个 UCLA 华人 Discord server（含自己部署的Agent），作为建立知名度、锻炼社区运营、部署自己产品的平台。这个项目属于产品/社区创业范畴，最适合交给 product-innovator 跟进推动。life-admin 不适合——life-admin 定位是生活琐事（生日/待办/联系人），不是创业项目管理。product-innovator 当前 purpose 偏灯饰制造但工作框架（创意→调研→方案→推进计划）完全匹配软件/社区产品项目。product-innovator 的 index.md 当前为空，尚无活跃项目记录。
 §
 用户多线并行时间压力：2026年9月底UCLA入学 + 2027暑期实习求职（刷题备战期）+ 博士申请（UCLA 12/15截止）+ 家族产品创业孵化 + 社交魅力训练 + Discord社区项目。chief 协调时需尊重并考虑用户综合时间约束。
+§
+academic-advisor was created on 2026-07-22 to manage the user's UCLA MSCS academic planning (course selection, degree requirements, academic calendar, professor contact tracking). User is UCLA MSCS Thesis Track, 2026 Fall, AI Agent direction. Has workspace files: index.md, degree-requirements.md, academic-calendar.md, courses/2026-fall.md, professors.md, resources.md.
+§
+User's 2026 Fall courses: CS 260D (Large-Scale ML) and CS 254A (Advanced GPU Microarchitecture). Third course undecided. User prioritizes job search. academic-advisor recommended CS 232 but it's actually Static Program Analysis (not Distributed Systems), not CS 134 (Distributed Systems, undergrad). User's math: calculus, discrete math, probability (all rusty), no stats, no convex optimization. Python strong.
+§
+User contacted Kai-Wei Chang (UCLA CS, NLP/ML/AI Agent, AVIS paper) for thesis advising, no reply yet. Should send follow-up and also contact Aditya Grover, Guy Van den Broeck, Cho-Jui Hsieh, Nanyun Peng, Wei Wang. PhD application deadline (UCLA CS) is 2026-12-15.
+§
+na-job-search was corrected: user has already submitted Google New Grad 2026 (Software Engineer, Early Career) in mid-July 2026, deadline 2026-09-30. Also pursuing Google SWE Intern MS Summer 2027 (Early Consideration deadline 2026-07-24). Dual-track strategy: New Grad (submitted) + 2027 Intern (preparing).
+§
+User discussed Shortest Palindrome (LeetCode 214) on 2026-07-23. Thought for 5 minutes, only found O(n^2) solution. Optimal solution uses KMP (O(n)).
+§
+User's social-charm target image (confirmed 2026-07-23): 'A person who has ideas but doesn't put on airs, who can naturally chat with anyone. Not someone people find impressive but hard to approach, but someone people find interesting and comfortable to talk to.' Three keywords: authenticity, connection, aftertaste. This was recorded in social-charm's profile.md and growth-plan.md as the north star goal.
+§
+User considered gifts for grandmother (70+, lives with aunt, leg mobility issues, likes mahjong/TV/light walks, in Guangdong). Budget 200-1000 RMB. Had issue with grandmother not wanting to throw away leftovers. Chief recommended electric mini cooking pot (~300) + custom photo album (~200). User rejected all suggestions.
+§
+product-innovator's UCLA Discord Server project got technical direction: use DeepSeek V4 (Flash, $0.14/M tokens) as LLM, Python discord.py, low-cost VPS for deployment (CF Workers can't handle discord.py WebSocket long connections). Knowledge base: use browser search first, build local KB later. User has WeChat groups as promotion channels. No Discord Nitro needed.

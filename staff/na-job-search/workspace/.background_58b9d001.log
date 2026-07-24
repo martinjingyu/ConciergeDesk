@@ -1,0 +1,8 @@
+使用“1”个参数调用“DownloadString”时发生异常:“操作已超时。”
+所在位置 行:1 字符: 40
++ ... .WebClient; $content = $wc.DownloadString('https://raw.githubusercont ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : WebException
+ 
+
