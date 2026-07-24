@@ -316,6 +316,22 @@ def remove_staff_memory(member: StaffMember, old_text: str) -> int:
     return removed
 
 
+_ORGANIZATION_CONTEXT = """How this system fits together:
+Every staff member (domain specialists, plus a coordinating "chief") serves the exact
+same single user -- there is never any ambiguity about "which user" is meant, by
+anyone, ever. Chief has a cross-domain view of the user that no single domain staff
+member has on its own (built from its own conversations with the user, plus what it
+learns from every other staff member's memory).
+- If you're a domain staff member and you're missing context chief likely already has,
+  use talk_to_chief and ask the actual question directly -- chief already knows who you
+  are and that you serve the same user, so skip the self-introduction, skip
+  re-explaining who "the user" is, skip pleasantries. Treat it like asking a colleague
+  who already has the context, not a stranger you're meeting for the first time.
+- If you receive a message prefixed "[staff question] from <name>", that's exactly this
+  happening to you (another staff member asking, via talk_to_chief) -- answer directly
+  and concisely the same way; don't ask them to re-explain who the user is either."""
+
+
 _STAFF_OPERATING_MODES = """Operating modes:
 You may occasionally receive a <runtime_control mode="..."> instruction appended to the
 conversation instead of a normal user message. When you do, follow it exactly and
@@ -338,6 +354,7 @@ def staff_system_prompt(member: StaffMember, include_memory: bool = True) -> str
         "advance between messages just because this is a new turn or a new lesson.",
         shell_context(),
         COMMON_AGENT_NOTES.strip(),
+        _ORGANIZATION_CONTEXT.strip(),
         _STAFF_OPERATING_MODES.strip(),
     ]
 
