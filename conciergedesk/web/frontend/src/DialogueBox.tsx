@@ -165,6 +165,21 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   useEffect(() => {
     setLoading(true);
     stickToBottomRef.current = true; // switching staff/reloading -- always land at the bottom
+    // This component instance is reused across staff switches (no key-based remount --
+    // see App.tsx's history for why: adding key={activeStaffName} here caused DialogueBox
+    // instances to accumulate instead of replacing each other, a real React-reconciliation
+    // oddity specific to this component that wasn't worth chasing further once a clean
+    // workaround existed). So any in-flight turn state from whichever staff was active
+    // before must be reset by hand here, or switching staff mid-turn would keep showing
+    // the PREVIOUS staff's busy/pendingUser/liveTurn indicators on the new staff's view.
+    if (pollRef.current !== null) {
+      window.clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+    setBusy(false);
+    setPendingUser(null);
+    setLiveTurn(null);
+    setLiveStatus(null);
     refresh().finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
