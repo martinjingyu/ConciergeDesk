@@ -17,3 +17,9 @@
 用户2026-07-23确认了Google SWE Intern MS Summer 2027的截止日期：Early Consideration窗口2026-07-24截止（多方交叉验证：Interndock、Edubard.in等来源）。薪资范围$47.12-$62.98/hr（$98k-$131k年化）。用户时区为中国时区（北京时间），PST截止换算为北京时间7/25中午前。
 §
 我的applications/index.md当前有2条记录：(1) Google New Grad 2026 - 已投递；(2) Google SWE Intern MS Summer 2027 - 待申请（截止7/24）。profile.md已更新，plan.md已更新。UCLA MSCS Thesis Track信息已确认。
+§
+用户家族产业为台灯制造业（父母经营），产品出口美国进口商。用户有制造业供应链+CS/AI双重背景，正构思从代工制造升级为自有品牌/智能灯具方向。2026-07-24 用户主动询问 Philips Hue（Signify），因其智能照明产品与家族产业天然相关。Signify 有 H1B赞助记录但实习岗接受CPT/OPT不确定，薪资约$23-31/hr，非优先目标。
+§
+Chief 2026-07-27 通知：用户近期讨论了 LeetCode 214 (Shortest Palindrome, KMP O(n))，能主动做 Hard 题，算法基础不错。已追加到 prep/oa-progress.md。
+§
+2026-07-27 每日检查：Google MS SWE Intern 2027 岗位仍在线（$72/hr），Early Consideration 7/24已过但没关闭；Salesforce Futureforce SWE Intern 2027 新开。Amazon/Meta/Microsoft/Databricks/Stripe/Uber/Scale AI 尚未开放2027暑期实习。applications/index.md 中 Google Intern 仍为待申请状态（不确定用户是否已提交）。
