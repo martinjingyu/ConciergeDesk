@@ -152,6 +152,52 @@ def _pop_chief_notes(staff_name: str) -> list[dict[str, str]]:
     return notes
 
 
+def _staff_reports_path() -> Path:
+    """The reverse of _chief_notes_path: chief's OWN inbox for self-review reports any
+    staff member's compaction pass flags upward (tool friction, missing capabilities --
+    see _memory_update_control_message's self-review section). One shared inbox (chief
+    only has one compaction pass to fold them into), not per-reporter."""
+    return _chat_dir(CHIEF_STAFF_NAME) / ".staff_reports.json"
+
+
+def _staff_reports_lock() -> FileLock:
+    return FileLock(_staff_reports_path().with_name(".staff_reports.lock"))
+
+
+def _read_staff_reports() -> list[dict[str, str]]:
+    path = _staff_reports_path()
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def _append_staff_report(from_staff: str, message: str) -> None:
+    """The "chill" half of a staff member's self-review chief_report (urgent=false, see
+    _apply_memory_update) -- parked here instead of spawning a real turn on chief,
+    picked up the next time chief's own compaction runs (see _pop_staff_reports)."""
+    with _staff_reports_lock():
+        reports = _read_staff_reports()
+        reports.append({
+            "from": from_staff,
+            "message": message,
+            "added_at": datetime.now().isoformat(timespec="seconds"),
+        })
+        _staff_reports_path().write_text(json.dumps(reports, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _pop_staff_reports() -> list[dict[str, str]]:
+    """Read + clear atomically -- same reasoning as _pop_chief_notes."""
+    with _staff_reports_lock():
+        reports = _read_staff_reports()
+        if reports:
+            _staff_reports_path().write_text("[]", encoding="utf-8")
+    return reports
+
+
 def _chat_lock(staff_name: str) -> FileLock:
     """Cross-process lock so a staff member processes one turn at a time -- a direct
     web chat message and a kanban-dispatched staff_ref task can now both call
@@ -240,7 +286,10 @@ def _cross_staff_memory_snapshot() -> str:
 
 
 def _memory_update_control_message(
-    profile_context: str | None = None, chief_notes: list[dict[str, str]] | None = None
+    profile_context: str | None = None,
+    chief_notes: list[dict[str, str]] | None = None,
+    staff_reports: list[dict[str, str]] | None = None,
+    reporter_name: str | None = None,
 ) -> dict[str, str]:
     profile_section = ""
     if profile_context is not None:
@@ -287,6 +336,35 @@ def _memory_update_control_message(
             "directly instead). Weigh it the same as anything else in this pass: fold it "
             "into memory_ops if it's genuinely worth keeping, ignore it otherwise.\n" + lines
         )
+    reports_section = ""
+    if staff_reports:
+        lines = "\n".join(
+            f"- ({r.get('added_at', '?')}) {r.get('from', '?')}: {r.get('message', '')}"
+            for r in staff_reports
+        )
+        reports_section = (
+            "\n\nStaff members flagged the following self-review report(s) since your last "
+            "compaction -- tooling/capability friction they hit in their OWN work (a tool "
+            "that kept failing, or something they wished they had), not user-task content. "
+            "Use your own judgment on whether/when it's worth actually raising with the user "
+            "(they're the one who can fix or add tools) -- you don't have to mention every "
+            "one immediately, but don't let real recurring friction go unmentioned forever "
+            "either.\n" + lines
+        )
+    self_review_section = ""
+    if reporter_name is not None:
+        self_review_section = (
+            "\n\nSelf-review (separate from the memory pass above): did you hit any friction "
+            "with your OWN tools or capabilities this stretch -- a tool call that kept "
+            "failing or behaved unexpectedly, or a moment where a tool you don't have (or an "
+            "option an existing one is missing) would have genuinely helped you do this work? "
+            "This is about your own tooling, not the user's task content, and most "
+            "compactions should have nothing to report here -- skip it entirely if nothing "
+            "like that came up. If something is actively blocking real work right now, "
+            "urgent=true sends a real message to chief immediately; otherwise urgent=false "
+            "(the default) just leaves a note chief picks up at its own next compaction, no "
+            "interruption."
+        )
     content = (
         '<runtime_control mode="memory_update">\n'
         "The conversation above is about to be compacted -- this is your one chance to decide "
@@ -301,7 +379,9 @@ def _memory_update_control_message(
         "message superseded or corrected, and phrase each entry as a clean standalone fact (not "
         "a fragment that only makes sense next to the message that prompted it)."
         f"{profile_section}"
-        f"{notes_section}\n"
+        f"{notes_section}"
+        f"{reports_section}"
+        f"{self_review_section}\n"
         "\n"
         "Rules:\n"
         "- Do not answer the user's original task. Do not execute the task.\n"
@@ -329,32 +409,30 @@ def _memory_update_control_message(
             if profile_context is not None
             else ""
         )
+        + (
+            ', "chief_report": {"message": "...", "urgent": true|false} '
+            "(omit entirely, or null, if nothing worth flagging this stretch -- the normal case)"
+            if reporter_name is not None
+            else ""
+        )
         + "}\n"
         "</runtime_control>"
     )
     return {"role": "user", "content": content}
 
 
-def _dispatch_chief_message(staff_name: str, message: str) -> None:
-    """Chief's memory-update pass decided staff_name should hear this -- spawn a
-    background subprocess to deliver it (via notify_staff, same as a fired schedule)
-    instead of calling send_message() synchronously here. This runs inside
-    _apply_memory_update, itself inside one of _maybe_compact's concurrent threads --
-    blocking that thread on another staff member's full LLM turn would stall chief's
-    own turn, and compound for every staff member addressed in one pass."""
+def _spawn_chief_broadcast(staff_ref: str, prompt: str) -> None:
+    """Shared plumbing for both async directions of chief<->staff messaging
+    (_dispatch_chief_message: chief -> staff, _dispatch_report_to_chief: staff ->
+    chief) -- spawns a background subprocess turn on staff_ref instead of calling
+    send_message() synchronously here. This runs inside _apply_memory_update, itself
+    inside one of _maybe_compact's concurrent threads -- blocking that thread on
+    another staff member's full LLM turn would stall the caller's own turn."""
     import uuid
 
     from .subprocess_worker import spawn_payload
 
-    prompt = (
-        f"[chief update] {message.strip()[:80]}\n\n"
-        "This is a message from the chief Concierge (not the user) -- it noticed "
-        "something relevant to you while reviewing the wider conversation:\n\n"
-        f"{message.strip()}\n\n"
-        "If there's anything durable here worth remembering, use your own memory tool "
-        "as usual. No reply is expected -- this isn't a question."
-    )
-    root = SESSIONS_DIR / "chief_messages" / staff_name
+    root = SESSIONS_DIR / "chief_messages" / staff_ref
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S%f")
     run_id = uuid.uuid4().hex[:8]
     base = root / f"{run_id}_{stamp}"
@@ -372,7 +450,7 @@ def _dispatch_chief_message(staff_name: str, message: str) -> None:
         "stderr_path": str(stderr_path),
         "started_at": datetime.now().isoformat(timespec="seconds"),
         "user_prompt": prompt,
-        "staff_ref": staff_name,
+        "staff_ref": staff_ref,
     }
     spawn_payload(
         payload,
@@ -381,6 +459,35 @@ def _dispatch_chief_message(staff_name: str, message: str) -> None:
         stdout_path=stdout_path,
         stderr_path=stderr_path,
     )
+
+
+def _dispatch_chief_message(staff_name: str, message: str) -> None:
+    """Chief's memory-update pass decided staff_name should hear this -- see
+    _spawn_chief_broadcast for why this is async rather than synchronous."""
+    prompt = (
+        f"[chief update] {message.strip()[:80]}\n\n"
+        "This is a message from the chief Concierge (not the user) -- it noticed "
+        "something relevant to you while reviewing the wider conversation:\n\n"
+        f"{message.strip()}\n\n"
+        "If there's anything durable here worth remembering, use your own memory tool "
+        "as usual. No reply is expected -- this isn't a question."
+    )
+    _spawn_chief_broadcast(staff_name, prompt)
+
+
+def _dispatch_report_to_chief(from_staff: str, message: str) -> None:
+    """The reverse direction: from_staff's own memory-update pass flagged something
+    urgent during self-review (tool friction, a missing capability) -- spawn a
+    background turn on chief instead of blocking here (see _spawn_chief_broadcast)."""
+    prompt = (
+        f"[staff report] from {from_staff}: {message.strip()[:80]}\n\n"
+        f"{from_staff} flagged this during its own self-review (not the user, not a "
+        "question) -- friction with its own tools/capabilities:\n\n"
+        f"{message.strip()}\n\n"
+        "Use your own judgment on whether/when this is worth raising with the user -- "
+        "no reply is expected from you right now."
+    )
+    _spawn_chief_broadcast(CHIEF_STAFF_NAME, prompt)
 
 
 def _apply_memory_update(member: staff_api.StaffMember, response: Any) -> None:
@@ -438,6 +545,21 @@ def _apply_memory_update(member: staff_api.StaffMember, response: Any) -> None:
             except Exception as exc:
                 print(f"[chief message] failed to note for '{target}': {exc}", file=sys.stderr)
 
+    chief_report = parsed.get("chief_report")
+    if isinstance(chief_report, dict) and member.name != CHIEF_STAFF_NAME:
+        text = str(chief_report.get("message") or "").strip()
+        if text:
+            if bool(chief_report.get("urgent")):
+                try:
+                    _dispatch_report_to_chief(member.name, text)
+                except Exception as exc:
+                    print(f"[staff report] failed to dispatch from '{member.name}': {exc}", file=sys.stderr)
+            else:
+                try:
+                    _append_staff_report(member.name, text)
+                except Exception as exc:
+                    print(f"[staff report] failed to note from '{member.name}': {exc}", file=sys.stderr)
+
 
 def _run_memory_update(
     member: staff_api.StaffMember, messages: list[dict[str, Any]], system_prompt: str, registry, llm: LLMClient
@@ -448,11 +570,13 @@ def _run_memory_update(
         current_profile = profile_path.read_text(encoding="utf-8", errors="replace") if profile_path.exists() else ""
         profile_context = (current_profile, _cross_staff_memory_snapshot())
     chief_notes = _pop_chief_notes(member.name) if member.name != CHIEF_STAFF_NAME else None
+    staff_reports = _pop_staff_reports() if member.name == CHIEF_STAFF_NAME else None
+    reporter_name = member.name if member.name != CHIEF_STAFF_NAME else None
 
     api_messages = (
         [{"role": "system", "content": system_prompt}]
         + messages
-        + [_memory_update_control_message(profile_context, chief_notes)]
+        + [_memory_update_control_message(profile_context, chief_notes, staff_reports, reporter_name)]
     )
     try:
         response = llm.chat(api_messages, registry.definitions())

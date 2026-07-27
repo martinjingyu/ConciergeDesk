@@ -261,6 +261,122 @@ def test_chief_notes_get_folded_into_next_compaction_and_cleared(tmp_data_root, 
     assert "chief noticed something in passing" in memory_update_calls[0]["messages"][-1]["content"]
 
 
+def test_chief_report_urgent_dispatches_to_chief(tmp_data_root, fake_llm, monkeypatch):
+    """The reverse of staff_messages: a domain staff's own memory-update pass flags
+    something urgent about its OWN tooling -- should spawn a real turn on chief right
+    away, not wait for chief's own next compaction."""
+    from conciergedesk import persona_chat, staff as staff_api
+    import conciergedesk.subprocess_worker as subprocess_worker_mod
+
+    monkeypatch.setattr(persona_chat, "COMPACT_THRESHOLD_TOKENS", 50)
+    monkeypatch.setattr(persona_chat, "PROTECT_LAST", 2)
+
+    staff_api.create_staff("researcher", "Does research")
+    persona_chat.save_working_history("researcher", _long_history())
+
+    dispatched: list[dict] = []
+    monkeypatch.setattr(subprocess_worker_mod, "spawn_payload", lambda payload, **kw: dispatched.append(payload))
+
+    fake_llm.push_keyed_text('mode="compact"', json.dumps({"checkpoint": "## Goal\nx"}))
+    fake_llm.push_keyed_text(
+        'mode="memory_update"',
+        json.dumps({
+            "memory_ops": [],
+            "description_update": None,
+            "chief_report": {"message": "web_search keeps timing out on this domain", "urgent": True},
+        }),
+    )
+    fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
+
+    persona_chat.send_message("researcher", "one more thing")
+
+    assert len(dispatched) == 1
+    payload = dispatched[0]
+    assert payload["staff_ref"] == persona_chat.CHIEF_STAFF_NAME
+    assert payload["kind"] == "chief_broadcast"
+    assert payload["user_prompt"].startswith("[staff report] from researcher")
+    assert "web_search keeps timing out" in payload["user_prompt"]
+
+    # Not chill -- nothing parked as a note either.
+    assert persona_chat._read_staff_reports() == []
+
+
+def test_chief_report_defaults_to_chill_note_not_dispatch(tmp_data_root, fake_llm, monkeypatch):
+    """urgent defaults to false (omitted entirely here) -- should be parked in chief's
+    own inbox for chief's next compaction, not spawn a real turn right now."""
+    from conciergedesk import persona_chat, staff as staff_api
+    import conciergedesk.subprocess_worker as subprocess_worker_mod
+
+    monkeypatch.setattr(persona_chat, "COMPACT_THRESHOLD_TOKENS", 50)
+    monkeypatch.setattr(persona_chat, "PROTECT_LAST", 2)
+
+    staff_api.create_staff("researcher2", "Does research")
+    persona_chat.save_working_history("researcher2", _long_history())
+
+    dispatched: list[dict] = []
+    monkeypatch.setattr(subprocess_worker_mod, "spawn_payload", lambda payload, **kw: dispatched.append(payload))
+
+    fake_llm.push_keyed_text('mode="compact"', json.dumps({"checkpoint": "## Goal\nx"}))
+    fake_llm.push_keyed_text(
+        'mode="memory_update"',
+        json.dumps({
+            "memory_ops": [],
+            "description_update": None,
+            "chief_report": {"message": "wish I had a pdf_extract tool"},
+        }),
+    )
+    fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
+
+    persona_chat.send_message("researcher2", "one more thing")
+
+    assert dispatched == []
+    reports = persona_chat._read_staff_reports()
+    assert len(reports) == 1
+    assert reports[0]["from"] == "researcher2"
+    assert reports[0]["message"] == "wish I had a pdf_extract tool"
+    assert "added_at" in reports[0]
+
+
+def test_staff_reports_get_folded_into_chiefs_next_compaction_and_cleared(tmp_data_root, fake_llm, monkeypatch):
+    """The whole point of the chill channel, reversed direction: a report left for
+    chief shows up in CHIEF's own next memory-update pass (no extra LLM call spawned
+    for it), and is cleared afterward so it doesn't resurface a second time."""
+    from conciergedesk import persona_chat, staff as staff_api
+
+    monkeypatch.setattr(persona_chat, "COMPACT_THRESHOLD_TOKENS", 50)
+    monkeypatch.setattr(persona_chat, "PROTECT_LAST", 2)
+
+    staff_api.create_staff(persona_chat.CHIEF_STAFF_NAME, "The chief", tools=persona_chat._CHIEF_TOOLS)
+    persona_chat._append_staff_report("researcher3", "tool X kept failing")
+    persona_chat.save_working_history(persona_chat.CHIEF_STAFF_NAME, _long_history())
+
+    fake_llm.push_keyed_text('mode="compact"', json.dumps({"checkpoint": "## Goal\nx"}))
+    fake_llm.push_keyed_text(
+        'mode="memory_update"',
+        json.dumps({
+            "memory_ops": [{"action": "add", "content": "researcher3 hit tool X failures"}],
+            "description_update": None,
+            "profile_markdown": None,
+            "staff_messages": [],
+        }),
+    )
+    fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
+
+    persona_chat.send_message(persona_chat.CHIEF_STAFF_NAME, "one more thing")
+
+    assert "researcher3 hit tool X failures" in staff_api.staff_memory_entries(
+        staff_api.load_staff(persona_chat.CHIEF_STAFF_NAME, refresh=True)
+    )
+    assert persona_chat._read_staff_reports() == []
+
+    memory_update_calls = [
+        c for c in fake_llm.chat_calls
+        if isinstance(c["messages"][-1].get("content"), str) and 'mode="memory_update"' in c["messages"][-1]["content"]
+    ]
+    assert len(memory_update_calls) == 1
+    assert "tool X kept failing" in memory_update_calls[0]["messages"][-1]["content"]
+
+
 def test_staff_messages_ignores_unknown_and_self_targets(tmp_data_root, fake_llm, monkeypatch):
     from conciergedesk import persona_chat, staff as staff_api
     import conciergedesk.subprocess_worker as subprocess_worker_mod
