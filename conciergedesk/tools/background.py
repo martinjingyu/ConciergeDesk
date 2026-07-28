@@ -182,12 +182,13 @@ def _run_background(args: dict, runtime: dict) -> str:
     return run_with_settle(str(args.get("command") or ""), args.get("workdir"), settle)
 
 
-def _pid_alive(pid: int) -> bool:
+def pid_alive(pid: int) -> bool:
     """Cross-process liveness check by PID. Needed because _ACTIVE_JOBS is only
     ever known to the process that called run_background/terminal -- a
     completely different process (a fresh script, a different agent run) has
     no way to find a job there even though the real OS process and its log
-    file are just as inspectable from anywhere."""
+    file are just as inspectable from anywhere. Public because gc.py's
+    AgentBrowser scratch-profile sweep reuses this exact check."""
     if IS_WINDOWS:
         # os.kill(pid, 0) is NOT a safe no-op probe on Windows -- for any signal
         # value other than CTRL_C_EVENT/CTRL_BREAK_EVENT it calls TerminateProcess
@@ -247,7 +248,7 @@ def _check_background(args: dict, runtime: dict) -> str:
     # directly from the OS and the log file instead of just giving up.
     if log_path_arg:
         log_tail, truncated = _tail(str(log_path_arg), 8000)
-        alive = _pid_alive(int(pid)) if pid else None
+        alive = pid_alive(int(pid)) if pid else None
         if alive is True:
             status = "running"
         elif alive is False:

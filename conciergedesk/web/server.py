@@ -1282,9 +1282,11 @@ async def browser_setup_profile_route(body: dict | None = None) -> dict:
 def run(port: int = 7855, host: str = "127.0.0.1") -> None:
     import os
     import uvicorn
+    from ..gc import start_gc_thread
     from ..scheduler import start_scheduler_thread
     os.environ["AGENT_PARENT_PID"] = str(os.getpid())
     os.environ["AGENT_KILL_CHILDREN_ON_PARENT_EXIT"] = "1"
     start_scheduler_thread()
+    start_gc_thread()
     print(f"  Agent Dashboard → http://{host}:{port}")
     uvicorn.run(app, host=host, port=port, log_level="warning")

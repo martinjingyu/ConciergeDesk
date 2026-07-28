@@ -6,6 +6,7 @@ import uuid
 from datetime import date
 from pathlib import Path
 from typing import Any
+import json
 
 from . import paths
 from . import staff as staff_api
@@ -15,6 +16,32 @@ from .ui import ConsoleUI
 
 EPHEMERAL_SESSION_DIRNAME = ".ephemeral_staff"
 DEFAULT_EPHEMERAL_RETENTION_DAYS = 7
+PROGRESS_EVENT_PREFIX = "__CONCIERGE_EVENT__"
+
+
+class JsonProgressUI(ConsoleUI):
+    """Emit machine-readable progress events for external adapters."""
+
+    def __init__(self) -> None:
+        super().__init__(enabled=False)
+
+    def _emit(self, **event: Any) -> None:
+        print(PROGRESS_EVENT_PREFIX + json.dumps(event, ensure_ascii=False, default=str), flush=True)
+
+    def model_start(self, iteration: int) -> None:
+        self._emit(type="model_start", iteration=iteration)
+
+    def tool_start(self, name: str, args: dict[str, Any]) -> None:
+        self._emit(type="tool_start", name=name)
+
+    def tool_done(self, name: str, result: str) -> None:
+        self._emit(type="tool_end", name=name)
+
+    def event(self, label: str, detail: str = "") -> None:
+        self._emit(type="event", label=label, detail=detail)
+
+    def final(self) -> None:
+        self._emit(type="final")
 
 
 def _format_context(context: dict[str, Any] | None) -> str:
@@ -67,6 +94,42 @@ def _looks_like_status_only(text: str) -> bool:
     return any(marker in lowered for marker in status_markers)
 
 
+def _write_debug_context(
+    scratch_root: Path,
+    *,
+    staff_name: str,
+    system_prompt: str,
+    user_message: str,
+    tool_names: set[str],
+    context: dict[str, Any] | None,
+    result: dict[str, Any],
+) -> None:
+    scratch_root.mkdir(parents=True, exist_ok=True)
+    system_prompt_path = scratch_root / "system_prompt.md"
+    debug_path = scratch_root / "debug.json"
+    system_prompt_path.write_text(system_prompt, encoding="utf-8")
+    debug_path.write_text(
+        json.dumps(
+            {
+                "staff": staff_name,
+                "system_prompt_path": str(system_prompt_path),
+                "user_message": user_message,
+                "context": context or {},
+                "tools": sorted(tool_names),
+                "result": {
+                    "session_id": result.get("session_id"),
+                    "session_path": result.get("session_path"),
+                    "final": result.get("final"),
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+            default=str,
+        ),
+        encoding="utf-8",
+    )
+
+
 def run_ephemeral_staff(
     staff_name: str,
     text: str,
@@ -75,6 +138,7 @@ def run_ephemeral_staff(
     include_memory: bool = True,
     debug_keep_session: bool = False,
     session_retention_days: int = DEFAULT_EPHEMERAL_RETENTION_DAYS,
+    progress_events: bool = False,
 ) -> dict[str, Any]:
     """Run one staff turn without appending to that staff member's chat history.
 
@@ -106,7 +170,7 @@ def run_ephemeral_staff(
             provider=member.provider,
             max_iterations=member.max_iterations,
             registry=registry,
-            ui=ConsoleUI(enabled=False),
+            ui=JsonProgressUI() if progress_events else ConsoleUI(enabled=False),
             sub_agent=True,
             agent_role="ephemeral_staff",
             workspace_root=member.workspace_path,
@@ -120,20 +184,35 @@ def run_ephemeral_staff(
                 "discord_context": dict(context or {}),
             },
         )
+        system_prompt = staff_api.staff_system_prompt(member, include_memory=include_memory)
+        stamped_user_message = _stamp_with_current_time(user_message)
         result = agent.run(
-            _stamp_with_current_time(user_message),
+            stamped_user_message,
             history=[],
-            system_prompt=staff_api.staff_system_prompt(member, include_memory=include_memory),
+            system_prompt=system_prompt,
         )
-        return {
+        response = {
             "staff": member.name,
             "final": result.get("final") or "",
             "session_id": session_id,
             "session_path": str(session_path) if debug_keep_session else None,
+            "system_prompt_path": str(scratch_root / "system_prompt.md") if debug_keep_session else None,
+            "debug_path": str(scratch_root / "debug.json") if debug_keep_session else None,
             "ephemeral": True,
             "debug_kept_session": debug_keep_session,
             "session_retention_days": session_retention_days if debug_keep_session else None,
         }
+        if debug_keep_session:
+            _write_debug_context(
+                scratch_root,
+                staff_name=member.name,
+                system_prompt=system_prompt,
+                user_message=stamped_user_message,
+                tool_names=registry.names,
+                context=context,
+                result=response,
+            )
+        return response
     finally:
         if not debug_keep_session:
             shutil.rmtree(scratch_root, ignore_errors=True)
@@ -144,7 +223,7 @@ def run_discord_daily_brief(
     *,
     target_date: str | date | None = None,
     staff_name: str = "discord-daily-brief-staff",
-    channel_name: str = "每日新闻活动要点",
+    channel_name: str = "每日校闻",
     channel_id: str | None = None,
     admin_instruction: str | None = None,
     debug_keep_session: bool = False,
