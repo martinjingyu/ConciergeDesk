@@ -949,6 +949,7 @@ async def list_staff_route() -> dict:
                 "name": member.name,
                 "description": member.description,
                 "last_proactive_at": persona_chat.last_proactive_at(name),
+                "running": persona_chat.is_running(name),
             })
         except Exception:
             continue
@@ -1145,6 +1146,12 @@ def _persona_chat_live(live_id: str) -> dict:
         return {"status": "pending", "messages": []}
 
 
+def _persona_chat_running(staff_name: str) -> dict:
+    from .. import persona_chat
+    payload = persona_chat.running_turn(staff_name) or {"status": "running", "messages": []}
+    return {"running": persona_chat.is_running(staff_name), **payload}
+
+
 @app.post("/api/staff/{name}/chat")
 async def staff_chat_route(name: str, body: dict) -> dict:
     return await _persona_chat_response(name, str(body.get("message") or ""), body.get("live_id"))
@@ -1158,6 +1165,11 @@ async def staff_chat_history_route(name: str) -> dict:
 @app.get("/api/staff/{name}/chat/live/{live_id}")
 async def staff_chat_live_route(name: str, live_id: str) -> dict:
     return _persona_chat_live(live_id)
+
+
+@app.get("/api/staff/{name}/chat/running")
+async def staff_chat_running_route(name: str) -> dict:
+    return _persona_chat_running(name)
 
 
 @app.post("/api/chief/chat")
@@ -1177,6 +1189,12 @@ async def chief_chat_history_route() -> dict:
 @app.get("/api/chief/chat/live/{live_id}")
 async def chief_chat_live_route(live_id: str) -> dict:
     return _persona_chat_live(live_id)
+
+
+@app.get("/api/chief/chat/running")
+async def chief_chat_running_route() -> dict:
+    from .. import persona_chat
+    return _persona_chat_running(persona_chat.CHIEF_STAFF_NAME)
 
 
 @app.get("/api/schedules")

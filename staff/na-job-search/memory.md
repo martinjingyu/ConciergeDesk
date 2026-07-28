@@ -23,3 +23,7 @@
 Chief 2026-07-27 通知：用户近期讨论了 LeetCode 214 (Shortest Palindrome, KMP O(n))，能主动做 Hard 题，算法基础不错。已追加到 prep/oa-progress.md。
 §
 2026-07-27 每日检查：Google MS SWE Intern 2027 岗位仍在线（$72/hr），Early Consideration 7/24已过但没关闭；Salesforce Futureforce SWE Intern 2027 新开。Amazon/Meta/Microsoft/Databricks/Stripe/Uber/Scale AI 尚未开放2027暑期实习。applications/index.md 中 Google Intern 仍为待申请状态（不确定用户是否已提交）。
+§
+2026-07-27/28 用户询问了 Salesforce Futureforce SWE Intern 2027 详情，查看了岗位薪资($48-62/hr, 中位数$51)、地点(SF为主)、所需技能(Java/C++/Python/SQL/OOD)。Salesforce 的 Agentforce 平台与用户 AI Agent 方向对口。用户纠正了我关于实习CPT的顾虑——2027暑假实习时用户已在UCLA读了大半年，CPT没问题。岗位未添加到index.md，用户未给出明确决定。
+§
+2026-07-28 每日岗位检查结果：speedyapply GitHub 上 Google MS SWE Intern 2027 从5d变为6d（岗位仍在但没新变动），FAANG+目标公司无新开放窗口。无0-1d全新岗位。用户仍未确认是否已提交Google Intern申请。

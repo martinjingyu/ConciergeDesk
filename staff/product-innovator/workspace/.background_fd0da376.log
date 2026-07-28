@@ -1,7 +1,0 @@
-Move-Item : 找不到与参数名称“NewName”匹配的参数。
-所在位置 行:1 字符: 64
-+ ... -Path 'research\2026-07-25-智能照明市场趋势-平价方案Matter协议.md' -NewName '2026-0 ...
-+                                                          ~~~~~~~~
-    + CategoryInfo          : InvalidArgument: (:) [Move-Item]，ParameterBindingException
-    + FullyQualifiedErrorId : NamedParameterNotFound,Microsoft.PowerShell.Commands.MoveItemCommand
- 

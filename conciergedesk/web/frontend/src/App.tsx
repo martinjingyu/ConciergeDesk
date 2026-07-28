@@ -38,7 +38,7 @@ export function hasProactiveBadge(name: string, lastProactiveAt: string | null):
   return !seen || lastProactiveAt > seen;
 }
 
-const ROSTER_POLL_MS = 15000;
+const ROSTER_POLL_MS = 4000;
 
 export default function App() {
   const [allStaff, setAllStaff] = useState<StaffSummary[]>([]);
@@ -73,6 +73,7 @@ export default function App() {
       <VillageMap
         staff={staff}
         chiefLastProactiveAt={chiefSummary?.last_proactive_at ?? null}
+        chiefRunning={chiefSummary?.running ?? false}
         selected={selected}
         onSelect={setSelected}
         onNewStaff={() => setShowNewStaff(true)}
@@ -89,6 +90,8 @@ export default function App() {
             loadHistory={api.chiefChatHistory}
             send={(msg, liveId) => api.sendChiefChat(msg, liveId)}
             loadLive={api.chiefChatLive}
+            running={chiefSummary?.running ?? false}
+            loadRunning={api.chiefChatRunning}
           />
         ) : (
           <DialogueBox
@@ -99,6 +102,8 @@ export default function App() {
             loadHistory={() => api.staffChatHistory(selected!)}
             send={(msg, liveId) => api.sendStaffChat(selected!, msg, liveId)}
             loadLive={(liveId) => api.staffChatLive(selected!, liveId)}
+            running={staff.find((r) => r.name === selected)?.running ?? false}
+            loadRunning={() => api.staffChatRunning(selected!)}
           />
         )}
         <CharacterSheet staffName={activeStaffName} isChief={isChief} key={activeStaffName} />

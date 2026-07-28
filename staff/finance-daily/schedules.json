@@ -3,11 +3,11 @@
     "id": "sch_ab8287d8",
     "prompt": "执行每日金融市场调研与分析。\n\n1. 用浏览器调研当日金融市场核心动态\n2. 调研范围：美股三大指数（S&P 500, Nasdaq, Dow Jones）、中概股、关键个股、宏观指标（CPI/FOMC/失业率等）、大宗商品（黄金/原油）、汇率（美元/人民币），以及影响市场的地缘政治/政策事件\n3. 产出格式：daily/YYYY-MM-DD.md 的 Markdown 文件\n4. 更新 index.md 追加当日条目\n5. 检查上一期预测，按复盘规则判定是否需要复盘\n6. 完成时用 respond_to_user 报告，并调用 record_check_result 记录检查结果\n\n当前日期是 2026-07-27（周一），这是你第一次触发。从今天开始覆盖本周。",
     "title": "每日金融市场分析 - 08:00",
-    "run_at": "2026-07-28T08:00:00",
+    "run_at": "2026-07-29T08:00:00",
     "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-07-27T12:38:20",
-    "last_fired_at": null
+    "last_fired_at": "2026-07-28T09:33:33"
   }
 ]

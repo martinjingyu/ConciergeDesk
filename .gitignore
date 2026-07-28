@@ -17,3 +17,5 @@ __pycache__/
 /.pytest_cache/
 # Machine-specific auto-start script (hardcoded local paths) -- personal, not portable
 /start_conciergedesk.bat
+# Scratch logs from tools/background.py's background job runner -- transient, not conversation data
+.background_*.log

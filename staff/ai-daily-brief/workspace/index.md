@@ -47,4 +47,4 @@
 
 | 日期 | 标题 | 关键词 | 链接 |
 |------|------|--------|------|
-|      |      |        |      |
+| 2026-07-27 | Kimi K3 开放权重发布 / Anthropic 限制开放权重立场 / OpenAI 拒绝加入开放安全联盟 | 开放权重, Agent, Kimi K3, Anthropic, OpenAI, Nvidia, AI 编程 | [daily/2026-07-27.md](daily/2026-07-27.md) |

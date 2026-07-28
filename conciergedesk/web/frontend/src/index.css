@@ -173,6 +173,25 @@ body {
   z-index: 2;
 }
 
+.tile-running {
+  position: absolute;
+  bottom: 22px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #4caf6b;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+  animation: tile-running-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tile-running-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+
 /* ── Main stage: dialogue box + character sheet, side by side ─────────── */
 .stage {
   flex: 1;
