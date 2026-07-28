@@ -10,7 +10,7 @@ def load_builtin_tools() -> None:
     global _builtin_loaded
     if _builtin_loaded:
         return
-    from . import background, compact, files, kanban, respond, terminal  # noqa: F401
+    from . import background, compact, discord, files, kanban, respond, terminal  # noqa: F401
     try:
         from . import browser  # noqa: F401
     except ImportError:

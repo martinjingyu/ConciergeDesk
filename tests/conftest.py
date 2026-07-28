@@ -63,6 +63,7 @@ def tmp_data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     # `PROJECT_ROOT` at import time -- see this file's module docstring.
     import conciergedesk.agent as agent_mod
     import conciergedesk.browser_profile as browser_profile_mod
+    import conciergedesk.gc as gc_mod
     import conciergedesk.persona_chat as persona_chat_mod
     import conciergedesk.state as state_mod
     import conciergedesk.tools.background as background_mod
@@ -80,6 +81,8 @@ def tmp_data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(kanban_mod, "NOTIFY_DIR", sessions_dir / "kanban" / ".notify")
     monkeypatch.setattr(browser_profile_mod, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr(browser_profile_mod, "PROFILES_DIR", tmp_path / ".agentbrowser" / "profiles")
+    monkeypatch.setattr(gc_mod, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(gc_mod, "SESSIONS_DIR", sessions_dir)
     # persona_chat's own live-chat scratch dir is derived from SESSIONS_DIR at import
     # time too (LIVE_CHAT_DIR = SESSIONS_DIR / ".live_chat").
     monkeypatch.setattr(persona_chat_mod, "LIVE_CHAT_DIR", sessions_dir / ".live_chat")
