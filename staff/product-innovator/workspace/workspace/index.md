@@ -18,6 +18,12 @@
 - **产出格式**：`research/YYYY-MM-DD-主题.md` + 更新 `index.md` + `record_check_result`
 - **当日无发现时**：如实报告无发现，不编造
 
+### 中英双语输出规范
+- 在日常回复中，遇到**重要词汇、专业术语、对口语有帮助的常用表达**时，附带英文原文
+- 格式：中文 + `（English）`，例如：供应链 `（supply chain）`、代工制造 `（OEM manufacturing）`
+- 目的是帮助用户在阅读回复时自然积累主动词汇 `（active vocabulary）`，无需刻意学习
+- 调研报告和设计方案等正式产出文档仍以中文为主，关键术语附英文
+
 ### 用户触达模式
 - 用户主动发起需求 → 按四个维度（创意/调研/方案/计划）响应
 - 每日调研产出存入workspace，用户方便时查看
@@ -29,9 +35,9 @@
 
 | 目录 | 用途 |
 |------|------|
-| `ideas/` | 产品创意库 — 每条创意一个独立文件，记录日期、核心价值主张、技术可行性、当前状态 |
-| `research/` | 市场调研报告 — 竞品分析、行业趋势、用户需求等结构化调研输出 |
-| `concepts/` | 产品概念设计文档 — 产品定位、核心功能、技术路径、成本估算 |
+| `ideas/` | 产品创意库 — 每条创意一个独立文件，记录日期、核心价值主张 `（value proposition）`、技术可行性 `（technical feasibility）`、当前状态 |
+| `research/` | 市场调研报告 — 竞品分析 `（competitive analysis）`、行业趋势 `（industry trends）`、用户需求 |
+| `concepts/` | 产品概念设计文档 — 产品定位 `（product positioning）`、核心功能、技术路径 `（technical roadmap）`、成本估算 `（cost estimation）` |
 | `plans/` | 推进计划与路线图 — 从概念到落地的执行时间线 |
 
 ---
@@ -41,7 +47,7 @@
 | 项目名称 | 状态 | 方向 | 创意文件 | 概念设计 | 推进计划 | 最新动态 |
 |----------|------|------|----------|----------|----------|----------|
 | AI Agent智能家居生态 | 🔍 方向调研中 | 节能/自动化类智能照明 | `ideas/2026-07-24-AI-Agent智能家居生态.md` | — | — | 用户7/24否定了AI台灯方向，对"节能/自动化"感兴趣 |
-| UCLA华人Discord社区 | ⏸ 等待用户 | 社区运营 | `ideas/2026-07-21-UCLA华人Discord社区.md` | — | — | Server已创建，等待用户定稿名称和拉人 |
+| UCLA华人Discord社区 | ⏸ 等待用户 | 社区运营 `（community operations）` | `ideas/2026-07-21-UCLA华人Discord社区.md` | — | — | Server已创建，等待用户定稿名称和拉人 |
 
 ---
 
@@ -49,12 +55,13 @@
 
 | 文件 | 类型 | 日期 |
 |------|------|------|
-| 家族产业背景摸底 | research | 2026-07-24 |
-| 美国台灯市场竞品调研 | research | 2026-07-24 |
-| Philips Hue深度调研与模式分析 | research | 2026-07-24 |
-| 智能照明市场趋势-平价方案Matter协议 | research | 2026-07-27 |
-| AI Agent台灯MVP概念设计 | concepts | 2026-07-24 |
+| 家族产业背景摸底 `（family factory background）` | research | 2026-07-24 |
+| 美国台灯市场竞品调研 `（US desk lamp competitive landscape）` | research | 2026-07-24 |
+| Philips Hue深度调研与模式分析 `（Philips Hue deep dive）` | research | 2026-07-24 |
+| 智能照明市场趋势-平价方案Matter协议 `（smart lighting trends - Matter protocol budget solutions）` | research | 2026-07-27 |
+| AI Agent台灯MVP概念设计 `（AI Agent desk lamp MVP concept）` | concepts | 2026-07-24 |
+| Apple/OpenAI智能家居布局与涂鸦AI平台 `（Apple/OpenAI smart home moves & Tuya AI platform）` | research | 2026-07-29 |
 
 ---
 
-*索引最后更新：2026-07-28*
+*索引最后更新：2026-07-29*

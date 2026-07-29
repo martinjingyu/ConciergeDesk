@@ -53,3 +53,13 @@ User's social-charm target image (confirmed 2026-07-23): 'A person who has ideas
 User considered gifts for grandmother (70+, lives with aunt, leg mobility issues, likes mahjong/TV/light walks, in Guangdong). Budget 200-1000 RMB. Had issue with grandmother not wanting to throw away leftovers. Chief recommended electric mini cooking pot (~300) + custom photo album (~200). User rejected all suggestions.
 §
 product-innovator's UCLA Discord Server project got technical direction: use DeepSeek V4 (Flash, $0.14/M tokens) as LLM, Python discord.py, low-cost VPS for deployment (CF Workers can't handle discord.py WebSocket long connections). Knowledge base: use browser search first, build local KB later. User has WeChat groups as promotion channels. No Discord Nitro needed.
+§
+2026-07-27/28 新增了2个带每日任务的staff: ai-daily-brief（AI每日研报，工作日10:00北京）和 finance-daily（金融每日分析，工作日08:00北京），均已初始化workspace并设定运行机制。
+§
+2026-07-28 用户要求 academic-advisor 也加每日任务，扫描 UCLA 校园动态（学术⭐/就业💼/生活🎉）。academic-advisor 自行设定触发时间为洛杉矶时间08:00，暑假低频（每周一/四），9/1开学后切换为每日。
+§
+2026-07-28 用户要求 product-innovator 和 research-scout 也跑起来每日任务。product-innovator 设定每天09:00调研行业动态（智能家居/AI硬件/创业融资/供应链/竞品/跨境出海）。research-scout 设定每日UTC 20:00调研AI Agent方向科研动态（Arxiv/GitHub/Twitter/顶会）。
+§
+2026-07-29 用户要求所有staff在日常交流时中英双语输出——遇到重要/常用词汇标注英文，帮助用户自然积累主动词汇。已通知全部11位非na-job-search staff记录到各自index.md工作规范。
+§
+na-job-search 2026-07-27/28 确认：Google MS SWE Intern 2027 岗位仍在线（$72/hr），Early Consideration 7/24已过但未关闭；Salesforce Futureforce SWE Intern 2027新开（$48-62/hr，Agentforce平台与用户AI Agent方向对口）；FAANG+目标公司尚未开放2027暑期实习。用户尚未确认是否已提交Google Intern申请。

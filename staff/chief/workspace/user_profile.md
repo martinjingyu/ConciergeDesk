@@ -1,6 +1,6 @@
 # 用户个人综合档案
 
-> 最后更新：2026-07-23 ｜ 由 Chief 在 compaction 时综合维护
+> 最后更新：2026-07-29 ｜ 由 Chief 在 compaction 时综合维护
 
 ---
 
@@ -30,9 +30,10 @@
 | 目标岗位（副） | Google New Grad 2026（已投递，2026年7月上中旬，截止2026-09-30） |
 | 求职方向 | **待确认**（SDE vs MLE）——用户选了260D+254A偏ML，但New Grad投的是SWE |
 | 当前阶段 | 刷题备战期，尚未大规模投递实习 |
-| 已投递 | Google New Grad 2026（已投）；Google SWE Intern MS 2027（待投） |
+| 已投递 | Google New Grad 2026（已投）；Google SWE Intern MS 2027（待确认是否已提交） |
+| 新开窗口 | Salesforce Futureforce SWE Intern 2027（$48-62/hr，Agentforce平台与AI Agent方向对口） |
 | 求职方案 | na-job-search 已有完整方案（plan/full-timeline.md），含逐月时间线至2027-06、三级公司分级、AI Agent对口公司推荐 |
-| 刷题方向 | LC Easy/Medium为主，目标200题 by 9月底 |
+| 刷题方向 | LC Easy/Medium为主，目标200题 by 9月底；能主动做Hard题（LC 214 KMP） |
 | 行为面 | 故事库已建，待补充具体经历 |
 
 ---
@@ -89,6 +90,7 @@
 | 用户角色 | 用户是**家教老师**，带一名初中生学英语，备课内容面向初中生 |
 | 技术英语 | 应该OK（能读CS论文、写代码） |
 | 口语/日常 | 待确认 |
+| 新增要求 | 2026-07-29起所有staff在日常回复中中英双语输出，帮助用户自然积累主动词汇 |
 | 负责staff | english-tutor |
 
 ---
@@ -113,9 +115,10 @@
 | 核心优势 | 制造业供应链基础（低成本、可控产能）+ CS/AI专业背景（技术能力） |
 | 方向构思 | 从OEM代工升级为自有品牌/产品创新，方向包括AI智能家居硬件、智能灯具 |
 | 当前阶段 | 想法孵化期，具体业务细节待用户补充 |
+| 相关调研 | Philips Hue深度调研、美国台灯市场竞品调研、Matter协议/平价智能照明趋势 |
 | 对应staff | product-innovator |
 
-### Discord 社区项目（新）
+### Discord 社区项目
 | 项目 | 内容 |
 |------|------|
 | 提出时间 | 2026-07-21 |
@@ -123,7 +126,7 @@
 | 技术选型 | DeepSeek V4 (Flash) + Python discord.py + 低价VPS部署 |
 | 推广渠道 | 已有微信华人群，可用"新生抱团"叙事 |
 | 上线目标 | 1周内，甚至2-3天 |
-| 状态 | product-innovator 已出完整三阶段上线计划，等用户确认细节后找coder开干 |
+| 状态 | product-innovator 已出完整三阶段上线计划，等用户确认细节后推进 |
 
 ---
 
@@ -147,6 +150,18 @@
 | 使用语言 | Python |
 | 认知陷阱已记录 | "矩阵≠一定要用DP" 已记入模板库 |
 | 最新讨论 | Shortest Palindrome (LC 214) — 用户想到O(n²)，最优解KMP O(n) |
+
+---
+
+## ⏰ 每日任务助手一览
+
+| ⏰ | 助手 | 内容 |
+|:-:|------|------|
+| 08:00 北京 | 📈 finance-daily | 金融市场分析（敢预测必复盘） |
+| 08:00 洛杉矶 | 🎓 academic-advisor | UCLA校园动态（暑假低频，9/1起每日） |
+| 09:00 北京 | 🔧 product-innovator | 行业动态（智能家居/创业/供应链） |
+| 10:00 北京 | 🤖 ai-daily-brief | AI领域热点（Agent高亮但不偏废） |
+| 20:00 UTC | 🔬 research-scout | AI Agent科研动态（简洁版） |
 
 ---
 
@@ -174,6 +189,7 @@
 - Discord server 名称和技术细节确认
 - 外婆生日具体日期 + 礼物最终决定
 - academic-advisor 待补 UCLA 官方选课截止日期等政策
+- Google Intern MS 2027 是否已提交
 
 ---
 
@@ -181,8 +197,10 @@
 
 | Staff | 领域 | 状态 |
 |-------|------|------|
-| academic-advisor | 学业与学校事务（选课/毕业要求/导师联系） | ✅ 就绪（2026-07-22） |
+| academic-advisor | 学业与学校事务（选课/毕业要求/导师联系/每日校园动态） | ✅ 就绪 |
+| ai-daily-brief | AI每日研报 | ✅ 就绪（2026-07-27） |
 | english-tutor | 英语家教（面向初中生，用户是家教角色） | ✅ 就绪 |
+| finance-daily | 金融每日分析 | ✅ 就绪（2026-07-27） |
 | image-consultant | 个人形象顾问（穿搭/发型/护肤） | ✅ 就绪 |
 | leetcode-helper | LeetCode 刷题笔记整理 | ✅ 就绪 |
 | life-admin | 个人生活事务（生日/待办/联系人/清单） | ✅ 就绪 |

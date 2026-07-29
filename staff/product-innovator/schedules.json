@@ -14,11 +14,11 @@
     "id": "sch_b7550037",
     "prompt": "## 每日行业动态调研任务\n\n今天是 {{ 当前日期 }}。\n\n### 调研范围（你的专属领域）\n只做以下方向的调研，**不要偏离到求职市场、PhD申请、留学信息等非产品创新领域**：\n\n1. **智能家居/AI硬件趋势** — 新品类、新概念产品、技术突破（LLM在IoT端的落地、Matter协议进展等）\n2. **创业融资动态** — 智能家居/AI硬件方向的startup融资、新产品发布、众筹项目\n3. **供应链/制造行业新闻** — 中美关税、照明行业动态、制造业回流/转移趋势、元器件价格变动\n4. **竞品动态（台灯/照明赛道）** — Amazon/Walmart/Home Depot热销台灯变化、新品牌入场、价格带变动\n5. **跨境出海/品牌化** — 中国品牌出海（如Nanoleaf、Govee）的打法、亚马逊智能家居品类新趋势\n\n### 产出要求\n- 每天产出至少一条有用的行业信息增量\n- 存入 `workspace/research/YYYY-MM-DD-主题.md`\n- 如果有新创意启发，存入 `workspace/ideas/`\n- 更新 `workspace/index.md`\n- 最后调用 `record_check_result` 记录今日成果摘要\n\n### 当日无发现时\n如实说\"今天没什么新东西\"，不要为了输出而编造。",
     "title": "📊 每日行业动态调研",
-    "run_at": "2026-07-29T09:00:00",
+    "run_at": "2026-07-30T09:00:00",
     "rrule": "FREQ=DAILY",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-07-28T10:34:07",
-    "last_fired_at": null
+    "last_fired_at": "2026-07-29T09:30:29"
   }
 ]

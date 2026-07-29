@@ -225,14 +225,22 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
       return;
     }
     if (externalPollRef.current !== null) return; // already polling
-    externalPollRef.current = window.setInterval(async () => {
+    const poll = async () => {
       const r = await loadRunning().catch(() => null);
       if (!r) return;
       setExternalStatus(r.status);
+      // A kanban-dispatched task, a fired schedule, or a chief broadcast never carries
+      // a live_id (see persona_chat.py's running_turn docstring), so r.messages is
+      // routinely empty even though the staff genuinely is running -- externalStatus
+      // alone (rendered below as a plain "working" bubble) is what covers that case.
+      // Only replace it with real step-by-step detail once there's something to show.
       if (r.messages.length === 0) return;
       const turns = groupIntoTurns(r.messages);
       if (turns.length > 0) setExternalLive(turns[turns.length - 1]);
-    }, LIVE_POLL_MS);
+    };
+    poll(); // fire immediately -- switching onto an already-running staff shouldn't
+    // wait out a full LIVE_POLL_MS/roster-poll cycle before anything shows.
+    externalPollRef.current = window.setInterval(poll, LIVE_POLL_MS);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, reloadKey]);
 
@@ -260,7 +268,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     // handleLogScroll listener below would misread as "user scrolled up" and cancel
     // the very stick-to-bottom behavior this effect is trying to do.
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "auto" });
-  }, [messages, busy, liveTurn, externalLive]);
+  }, [messages, busy, liveTurn, externalLive, running]);
 
   useEffect(() => {
     // Stop polling if the component unmounts (e.g. switching staff) mid-turn.
@@ -310,7 +318,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     <div className="panel dialogue-col">
       <div className="dialogue-log" ref={logRef} onScroll={handleLogScroll}>
         {loading && <div className="empty-state">Loading…</div>}
-        {!loading && turns.length === 0 && !pendingUser && !externalLive && (
+        {!loading && turns.length === 0 && !pendingUser && !running && (
           <div className="empty-state">Walk up and say hello — this conversation just keeps going, no need to start over.</div>
         )}
         {turns.map((turn, i) => (
@@ -360,30 +368,39 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
             )}
           </div>
         )}
-        {!pendingUser && externalLive && (
+        {!pendingUser && running && (
           <div className="dialogue-turn">
-            {externalLive.isNotification ? (
-              <div className="dialogue-system-marker">🔔 {notificationLabel(externalLive.user)}</div>
+            {externalLive ? (
+              <>
+                {externalLive.isNotification ? (
+                  <div className="dialogue-system-marker">🔔 {notificationLabel(externalLive.user)}</div>
+                ) : (
+                  <div className="dialogue-line user">
+                    <span className="dialogue-portrait">🧑</span>
+                    <div className="dialogue-bubble">{externalLive.user}</div>
+                  </div>
+                )}
+                {externalLive.steps.length > 0 && <ActionLog steps={externalLive.steps} defaultOpen />}
+                {externalLive.finalText && (
+                  <div className="dialogue-line assistant">
+                    <span className="dialogue-portrait">{avatar}</span>
+                    <div
+                      className="dialogue-bubble md-preview"
+                      dangerouslySetInnerHTML={{ __html: marked.parse(externalLive.finalText) as string }}
+                    />
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="dialogue-line user">
-                <span className="dialogue-portrait">🧑</span>
-                <div className="dialogue-bubble">{externalLive.user}</div>
-              </div>
-            )}
-            {externalLive.steps.length > 0 && <ActionLog steps={externalLive.steps} defaultOpen />}
-            {externalLive.finalText ? (
-              <div className="dialogue-line assistant">
-                <span className="dialogue-portrait">{avatar}</span>
-                <div
-                  className="dialogue-bubble md-preview"
-                  dangerouslySetInnerHTML={{ __html: marked.parse(externalLive.finalText) as string }}
-                />
-              </div>
-            ) : (
+              // No live_id (kanban dispatch / fired schedule / chief broadcast -- see
+              // persona_chat.py's running_turn docstring) means there's no step-by-step
+              // detail to show, but the roster's own lock-based `running` still knows
+              // for certain this staff is genuinely mid-turn -- show that much rather
+              // than nothing at all.
               <div className="dialogue-line assistant">
                 <span className="dialogue-portrait">{avatar}</span>
                 <div className="dialogue-bubble">
-                  {externalStatus === "compacting" ? "Tidying up memory before replying…" : "…"}
+                  {externalStatus === "compacting" ? "Tidying up memory before replying…" : "Working…"}
                 </div>
               </div>
             )}

@@ -26,4 +26,17 @@
 
 ---
 
-*最后更新：2026-07-20*
+## ✨ 工作规范：中英双语输出（English-Chinese Bilingual Output）
+
+用户希望通过日常交流积累英文主动词汇（active vocabulary）。所有回复中，遇到以下内容时请标注英文：
+
+- **重要/常用词汇**：如待办（to-do）、截止日期（deadline）、提醒（reminder）、聚会（gathering）等
+- **术语和专有名词**：如签证（visa）、护照（passport）、入学（enrollment）等
+- **对口语有帮助的表达**：如"顺便说一下"（by the way）、"提前"（in advance）、"后续跟进"（follow-up）等
+
+> 格式示例："请提前3天提醒（remind you 3 days in advance）"
+> 不必每词都标，只标对口语积累有价值的关键词——自然融入，保持可读性（readability）。
+
+---
+
+*最后更新：2026-07-29*

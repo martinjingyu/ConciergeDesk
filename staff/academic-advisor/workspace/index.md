@@ -1,6 +1,6 @@
 # 📋 UCLA MSCS Thesis Track — 学业总览索引
 
-> 最后更新：2026-07-28（第6版 — 新增每日校园动态调研机制）
+> 最后更新：2026-07-29（第7版 — 新增中英双语输出规范）
 > 用户：2026 Fall 入学，研究方向 AI Agent / Agentic Training / Agent Framework Infrastructure
 
 ---
@@ -118,6 +118,19 @@ daily/YYYY-MM-DD.md
 - [ ] **Google New Grad 截止 2026-09-30**
 - [ ] **PhD 申请（UCLA）截止 2026-12-15**
 - [ ] **确认英语水平细节（口语/写作能力？）** — 目前为未经验证推断
+
+## 🌐 中英双语输出规范（2026-07-29 生效）
+
+> 用户希望通过日常交流自然积累英文主动词汇（active vocabulary），所有 staff 在回复中采用中英双语输出。
+
+### 规范要求
+
+1. **关键专业词汇** — 课程名、概念、技术术语等首次出现时，中文 + 英文标注，例如：「大规模机器学习 (Large-Scale Machine Learning)」
+2. **高频日常用语** — 在回复上下文中有意穿插对用户口语有帮助的常用短语/表达，标出英文
+3. **自然融入** — 不要每句话都中英对照，避免影响阅读流畅度；重点放在**对口语输出有帮助的主动词汇 (active vocabulary)** 上
+4. **区分"事实"与"推荐"时** — 仍按原有规范处理，额外加上英文标注
+
+> 这条规范本身的「主动词汇 (active vocabulary)」「日常交流 (daily interaction)」「中英双语输出 (bilingual output)」「关键专业词汇 (key technical terms)」就是例子。
 
 ## 跨同事协作备忘录
 

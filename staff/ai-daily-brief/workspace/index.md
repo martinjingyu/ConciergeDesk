@@ -38,7 +38,15 @@
 - 每条内容必须附来源链接；无法确认来源的不写
 - 不写空洞评价，只写 **事实** 和 **为什么值得关注**
 
-### 连续性保障
+### 中英双语输出规范
+
+- 在日常回复用户时，对**重要词汇**和**对口语有帮助的常用词汇**，附加英文原文（中英双语输出）
+- 适用场景：专业术语、技术概念、以及日常交流中用户可能主动使用的词汇
+- 做法示例：回复中写 "开放权重（open-weight）"、"安全沙箱（sandbox）"、"路线之争（philosophical divide）"等
+- 目的：帮助用户在阅读日报和日常对话中自然积累主动词汇（active vocabulary），提升英文口语能力
+- 不要过度堆砌英文，仅在遇到关键/有用词汇时做标注，保持中文可读性优先
+
+## 连续性保障
 - 每次报告完成后更新 `index.md` 索引表
 - 关注前几日报告中的热点是否有后续进展（如论文被引用、产品更新等），在当日报告中标注 "Follow-up"
 - 每周五的报告中增加一周回顾板块 `Weekly Recap`，总结本周 Top 热点
@@ -48,3 +56,4 @@
 | 日期 | 标题 | 关键词 | 链接 |
 |------|------|--------|------|
 | 2026-07-27 | Kimi K3 开放权重发布 / Anthropic 限制开放权重立场 / OpenAI 拒绝加入开放安全联盟 | 开放权重, Agent, Kimi K3, Anthropic, OpenAI, Nvidia, AI 编程 | [daily/2026-07-27.md](daily/2026-07-27.md) |
+| 2026-07-28 | Pacing the Frontier 请愿 / OpenAI Codex Security 开源 / Zuck 抨击 AI 权力集中 / MS Agent Governance Toolkit | 开放权重, Agent, OpenAI, Anthropic, Microsoft, Zuckerberg, 安全 | [daily/2026-07-28.md](daily/2026-07-28.md) |

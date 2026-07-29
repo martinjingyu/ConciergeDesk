@@ -5,4 +5,4 @@
 | 公司 | 职位 | 申请日期 | 截止/开放窗口 | 当前状态 | 下一步 | 详情链接 |
 |---|---|---|---|---|---|---|
 | Google | Software Engineer, Early Career (New Grad 2026) | 2026-07上中旬 | 2026-09-30 | 已投递 | 等待进展，关注邮件 | — |
-| Google | SWE Intern, MS, Summer 2027 | — | 2026-07-24 截止 (Early Consideration) | 待申请 | **7月24日前投递！紧急！** | [JD详情](applications/google-swe-intern-ms-summer-2027.md) |
+| Google | SWE Intern, MS, Summer 2027 | 2026-07月下旬 | 2026-07-24 Early Consideration截止，岗位约7/29关闭 | 已投递 | 有3次内推机会可用（过期8月底），等待进展 | [JD详情](applications/google-swe-intern-ms-summer-2027.md) |

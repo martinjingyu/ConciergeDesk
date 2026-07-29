@@ -630,7 +630,15 @@ def _maybe_compact(member: staff_api.StaffMember, messages: list[dict[str, Any]]
     if rough_tokens(messages, system_prompt) <= _compact_threshold_for(member):
         return messages
 
-    protect_first = 2
+    # 0, not research_agent's usual 2 -- that default protects a bounded run()'s
+    # initial task framing, which makes sense since the run eventually ends. This
+    # chat never ends: messages[:2] would be the SAME two messages every single
+    # compaction (whatever survived the previous round always resettles back to
+    # index 0/1), so a nonzero protect_first would pin the literal opening message(s)
+    # forever, never actually folded into any summary no matter how many compactions
+    # run. With 0, everything old enough to fall outside the protected tail gets
+    # swept into the evolving summary every time, including once-original content.
+    protect_first = 0
     if len(messages) <= protect_first + PROTECT_LAST + 1:
         return messages
     to_archive = messages[protect_first:-PROTECT_LAST]

@@ -3,11 +3,11 @@
     "id": "sch_cf50bd0a",
     "prompt": "这是你的每日 AI 热点调研任务。请执行以下流程：\n\n1. 检查 today's date (2026-07-27) 下 daily/ 是否已有日报，如有则跳过\n2. 按调研流程依次浏览信息源：GitHub Trending → Reddit (r/MachineLearning, r/LocalLLaMA) → Hacker News → Google News AI section → Arxiv 热榜\n3. 整理出 Top 5-8 条热点，每条约 3-5 句，包含：标题、一句话摘要、为什么热议、来源链接\n4. 如有值得关注的趋势性观察，加 \"Trending Insight\" 板块\n5. 保存为 daily/YYYY-MM-DD.md，更新 index.md 索引表\n6. 用 record_check_result 记录当日完成状态和热点概览\n7. 用 respond_to_user 向用户汇报今日摘要\n\n规范提醒：不编造信息、不写空洞评价、每条必须标来源。不足 3 条合格热点则不出报告。",
     "title": "AI Daily Brief — 每日调研",
-    "run_at": "2026-07-29T10:00:00",
+    "run_at": "2026-07-30T10:00:00",
     "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-07-27T12:37:12",
-    "last_fired_at": "2026-07-28T10:00:46"
+    "last_fired_at": "2026-07-29T10:00:31"
   }
 ]
