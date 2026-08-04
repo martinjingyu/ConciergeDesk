@@ -61,7 +61,9 @@
 | 智能照明市场趋势-平价方案Matter协议 `（smart lighting trends - Matter protocol budget solutions）` | research | 2026-07-27 |
 | AI Agent台灯MVP概念设计 `（AI Agent desk lamp MVP concept）` | concepts | 2026-07-24 |
 | Apple/OpenAI智能家居布局与涂鸦AI平台 `（Apple/OpenAI smart home moves & Tuya AI platform）` | research | 2026-07-29 |
+| 智能家居7月新品动态-桌面与户外照明 `（July smart home launches - desk & outdoor lighting）` | research | 2026-08-03 |
+| Philips Hue固件变砖事件与Matter认证动态 `（Philips Hue firmware bricking & Matter 1.5 certification）` | research | 2026-08-04 |
 
 ---
 
-*索引最后更新：2026-07-29*
+*索引最后更新：2026-08-04*

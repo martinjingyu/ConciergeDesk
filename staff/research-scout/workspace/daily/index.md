@@ -17,4 +17,5 @@
 | 日期 | 摘要 |
 |---|---|
 | 2026-07-28 | 启动日简报：LangChain Agent 工程报告、Prosus Agent 自主性报告、arXiv cs.MA 最新论文、Agent 商业影响调研数据 |
-| 2026-07-29 | GitHub Agent 基础设施项目爆发（codebase-memory-mcp 等）、LangChain openwiki 新项目、AI 求职 Agent 走红、arXiv 多智能体论文活跃 | |
+| 2026-07-29 | GitHub Agent 基础设施项目爆发（codebase-memory-mcp 等）、LangChain openwiki 新项目、AI 求职 Agent 走红、arXiv 多智能体论文活跃 |
+| 2026-08-03 | arXiv "Can Agents Generalize to the Open World?" 等、AAAI 2026 收录 33 篇 LLM Agent 论文、TEN-Agent 语音 Agent 走红、Agent 工程落地趋势、AgentHPOBench（LLM-Agent 作序列式超参优化器）、Frontis-MA1 递归自改进 |

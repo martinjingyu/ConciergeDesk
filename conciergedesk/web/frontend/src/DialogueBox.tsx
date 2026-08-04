@@ -301,7 +301,14 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
       await send(text, liveId);
       await refresh(); // re-fetch so this turn's real tool-call steps are available, not just the final text
     } catch (e) {
-      setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: `(error: ${String(e)})` }]);
+      // persona_chat.send_message() now saves whatever actually completed (plus a
+      // failure note) before re-raising, even when the turn itself errored out -- so
+      // the real, persisted record (not just this local guess) is one refresh() away.
+      // Only fall back to a synthetic local message if that refresh itself fails too
+      // (e.g. the server is genuinely unreachable), so the user still sees SOMETHING.
+      await refresh().catch(() => {
+        setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: `(error: ${String(e)})` }]);
+      });
     } finally {
       if (pollRef.current !== null) window.clearInterval(pollRef.current);
       pollRef.current = null;
