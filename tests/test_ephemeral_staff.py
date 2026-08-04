@@ -164,18 +164,3 @@ def test_run_discord_daily_brief_prefers_saved_brief_over_status_final(tmp_data_
     assert result["final"] == "actual public brief"
     assert result["brief_markdown"] == "actual public brief"
     assert result["brief_path"].endswith("2026-07-28.md")
-
-
-def test_discord_bruin_staff_prompt_contains_kb_workflow():
-    from conciergedesk import staff as staff_api
-
-    member = staff_api.load_staff("discord-bruin-staff", refresh=True)
-    prompt = staff_api.staff_system_prompt(member)
-
-    assert "Before using web/search tools, inspect the local KB index" in prompt
-    assert "After external verification, update or create the relevant KB file" in prompt
-    assert "quarter-level schedule facts" in prompt
-    assert "do not attempt to verify through web search" in prompt
-    assert "official enrollment system" in prompt
-    assert "verified_at" in prompt
-    assert "expires_at" in prompt

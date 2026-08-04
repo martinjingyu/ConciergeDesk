@@ -11,13 +11,14 @@ export function avatarFor(name: string): string {
 interface Props {
   staff: StaffSummary[];
   chiefLastProactiveAt: string | null;
+  chiefRunning: boolean;
   selected: string | null; // null => chief
   onSelect: (name: string | null) => void;
   onNewStaff: () => void;
   onBrowserSetup: () => void;
 }
 
-export default function VillageMap({ staff, chiefLastProactiveAt, selected, onSelect, onNewStaff, onBrowserSetup }: Props) {
+export default function VillageMap({ staff, chiefLastProactiveAt, chiefRunning, selected, onSelect, onNewStaff, onBrowserSetup }: Props) {
   return (
     <div className="village-map">
       <span className="village-title">🏡 ConciergeDesk</span>
@@ -25,6 +26,7 @@ export default function VillageMap({ staff, chiefLastProactiveAt, selected, onSe
       <button className={`tile-btn chief ${selected === null ? "active" : ""}`} onClick={() => onSelect(null)}>
         <span className="tile-icon">🏛️</span>
         <span className="tile-label">Town Hall</span>
+        {chiefRunning && <span className="tile-running" title="Currently running" />}
         {hasProactiveBadge("chief", chiefLastProactiveAt) && <span className="tile-badge" />}
       </button>
 
@@ -37,6 +39,7 @@ export default function VillageMap({ staff, chiefLastProactiveAt, selected, onSe
         >
           <span className="tile-icon">{avatarFor(r.name)}</span>
           <span className="tile-label">{r.name}</span>
+          {r.running && <span className="tile-running" title="Currently running" />}
           {hasProactiveBadge(r.name, r.last_proactive_at) && <span className="tile-badge" />}
         </button>
       ))}

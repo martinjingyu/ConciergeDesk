@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 
 def test_send_message_happy_path_calls_respond_to_user(tmp_data_root, fake_llm):
     from conciergedesk import persona_chat, staff as staff_api
@@ -63,6 +65,36 @@ def test_send_message_live_cache_cleaned_up_even_on_error(tmp_data_root, fake_ll
         pass
 
     assert not live_path.exists()
+
+
+def test_send_message_preserves_partial_progress_on_failure(tmp_data_root, fake_llm):
+    """A turn that fails partway through used to lose everything -- the user's
+    message AND whatever tool calls already completed -- silently reverting to
+    whatever was persisted before the turn started. It should instead keep the
+    user's message and the real completed steps, plus a note explaining the failure,
+    and still raise (callers/UI still need to know the turn didn't finish cleanly)."""
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("flaky", "Writes a file, then the LLM call after it fails")
+    # First LLM call: the model writes a file (a real, observable side effect).
+    fake_llm.push_tool_call("write_file", {"path": "progress.md", "content": "got this far"})
+    # Second LLM call (what to do after seeing the tool result): nothing scripted ->
+    # fake_llm.chat() raises AssertionError, simulating a real mid-turn failure.
+
+    with pytest.raises(Exception):
+        persona_chat.send_message("flaky", "do the thing")
+
+    member = staff_api.load_staff("flaky")
+    assert (member.workspace_path / "progress.md").read_text(encoding="utf-8") == "got this far"
+
+    history = persona_chat.load_working_history("flaky")
+    assert history[0]["role"] == "user"
+    assert history[0]["content"].endswith("]\ndo the thing")
+    tool_calls = [m for m in history if m.get("role") == "assistant" and m.get("tool_calls")]
+    assert any(tc["function"]["name"] == "write_file" for m in tool_calls for tc in m["tool_calls"])
+    assert any(m.get("role") == "tool" for m in history)
+    # The failure is visible in the persisted history, not just raised and forgotten.
+    assert "didn't finish" in history[-1]["content"]
 
 
 def test_send_message_multi_tool_call_turn(tmp_data_root, fake_llm):

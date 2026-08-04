@@ -2,6 +2,13 @@ export interface StaffSummary {
   name: string;
   description: string;
   last_proactive_at: string | null;
+  running: boolean;
+}
+
+export interface RunningTurn {
+  running: boolean;
+  status: string;
+  messages: ChatMessage[];
 }
 
 export interface Schedule {
@@ -94,6 +101,8 @@ export const api = {
     req<{ status: string; messages: ChatMessage[] }>(
       `/api/staff/${encodeURIComponent(name)}/chat/live/${encodeURIComponent(liveId)}`
     ),
+  staffChatRunning: (name: string) =>
+    req<RunningTurn>(`/api/staff/${encodeURIComponent(name)}/chat/running`),
   chiefChatHistory: () => req<{ staff: string; messages: ChatMessage[] }>("/api/chief/chat/history"),
   sendChiefChat: (message: string, liveId?: string) =>
     req<{ staff: string; final: string }>("/api/chief/chat", {
@@ -102,6 +111,7 @@ export const api = {
     }),
   chiefChatLive: (liveId: string) =>
     req<{ status: string; messages: ChatMessage[] }>(`/api/chief/chat/live/${encodeURIComponent(liveId)}`),
+  chiefChatRunning: () => req<RunningTurn>("/api/chief/chat/running"),
   kanbanBoards: () => req<Array<Record<string, unknown>>>("/api/kanban"),
   kanbanBoardDetail: (name: string) =>
     req<{ tasks: Array<Record<string, unknown>> }>(`/api/kanban/${encodeURIComponent(name)}`),

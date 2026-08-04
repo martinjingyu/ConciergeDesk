@@ -10,6 +10,12 @@ interface Props {
   send: (message: string, liveId: string) => Promise<{ final: string }>;
   loadLive: (liveId: string) => Promise<{ status: string; messages: ChatMessage[] }>;
   reloadKey: string;
+  // Staff-scoped "is this agent mid-loop right now" signal, sourced from the roster
+  // poll (GET /api/staff) rather than this tab's own live_id -- lets a turn started
+  // elsewhere (another tab, a kanban dispatch, a fired schedule) still show progress
+  // here once you select that staff.
+  running: boolean;
+  loadRunning: () => Promise<{ status: string; messages: ChatMessage[] }>;
 }
 
 interface ActionStep {
@@ -139,7 +145,7 @@ function ActionLog({ steps, defaultOpen }: { steps: ActionStep[]; defaultOpen?: 
 const LIVE_POLL_MS = 700;
 const IDLE_POLL_MS = 8000;
 
-export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, loadLive, reloadKey }: Props) {
+export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, loadLive, reloadKey, running, loadRunning }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -147,8 +153,11 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
   const [pendingUser, setPendingUser] = useState<string | null>(null);
   const [liveTurn, setLiveTurn] = useState<Turn | null>(null);
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
+  const [externalLive, setExternalLive] = useState<Turn | null>(null);
+  const [externalStatus, setExternalStatus] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<number | null>(null);
+  const externalPollRef = useRef<number | null>(null);
   const busyRef = useRef(busy);
   busyRef.current = busy;
   // "Stick to bottom" like a normal chat UI: auto-scroll on new content only while the
@@ -183,13 +192,57 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
       window.clearInterval(pollRef.current);
       pollRef.current = null;
     }
+    if (externalPollRef.current !== null) {
+      window.clearInterval(externalPollRef.current);
+      externalPollRef.current = null;
+    }
     setBusy(false);
     setPendingUser(null);
     setLiveTurn(null);
     setLiveStatus(null);
+    setExternalLive(null);
+    setExternalStatus(null);
     refresh().finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
+
+  useEffect(() => {
+    // A turn that's running but wasn't started by this tab (another tab, a kanban
+    // dispatch, a fired schedule) -- surface its progress the same way onSend()'s
+    // own poll does, sourced from the roster-driven `running` prop instead of a
+    // tab-local live_id. Skipped while this tab is already tracking its own turn
+    // (busyRef) so the two overlays never fight over the same UI.
+    if (!running || busyRef.current) {
+      if (externalPollRef.current !== null) {
+        window.clearInterval(externalPollRef.current);
+        externalPollRef.current = null;
+      }
+      if (externalLive !== null || externalStatus !== null) {
+        setExternalLive(null);
+        setExternalStatus(null);
+        refresh(); // pick up the now-finished turn through normal history
+      }
+      return;
+    }
+    if (externalPollRef.current !== null) return; // already polling
+    const poll = async () => {
+      const r = await loadRunning().catch(() => null);
+      if (!r) return;
+      setExternalStatus(r.status);
+      // A kanban-dispatched task, a fired schedule, or a chief broadcast never carries
+      // a live_id (see persona_chat.py's running_turn docstring), so r.messages is
+      // routinely empty even though the staff genuinely is running -- externalStatus
+      // alone (rendered below as a plain "working" bubble) is what covers that case.
+      // Only replace it with real step-by-step detail once there's something to show.
+      if (r.messages.length === 0) return;
+      const turns = groupIntoTurns(r.messages);
+      if (turns.length > 0) setExternalLive(turns[turns.length - 1]);
+    };
+    poll(); // fire immediately -- switching onto an already-running staff shouldn't
+    // wait out a full LIVE_POLL_MS/roster-poll cycle before anything shows.
+    externalPollRef.current = window.setInterval(poll, LIVE_POLL_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, reloadKey]);
 
   useEffect(() => {
     // Idle polling: a kanban board finishing can trigger a real turn on this staff
@@ -215,12 +268,13 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     // handleLogScroll listener below would misread as "user scrolled up" and cancel
     // the very stick-to-bottom behavior this effect is trying to do.
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "auto" });
-  }, [messages, busy, liveTurn]);
+  }, [messages, busy, liveTurn, externalLive, running]);
 
   useEffect(() => {
     // Stop polling if the component unmounts (e.g. switching staff) mid-turn.
     return () => {
       if (pollRef.current !== null) window.clearInterval(pollRef.current);
+      if (externalPollRef.current !== null) window.clearInterval(externalPollRef.current);
     };
   }, []);
 
@@ -247,7 +301,14 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
       await send(text, liveId);
       await refresh(); // re-fetch so this turn's real tool-call steps are available, not just the final text
     } catch (e) {
-      setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: `(error: ${String(e)})` }]);
+      // persona_chat.send_message() now saves whatever actually completed (plus a
+      // failure note) before re-raising, even when the turn itself errored out -- so
+      // the real, persisted record (not just this local guess) is one refresh() away.
+      // Only fall back to a synthetic local message if that refresh itself fails too
+      // (e.g. the server is genuinely unreachable), so the user still sees SOMETHING.
+      await refresh().catch(() => {
+        setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: `(error: ${String(e)})` }]);
+      });
     } finally {
       if (pollRef.current !== null) window.clearInterval(pollRef.current);
       pollRef.current = null;
@@ -264,7 +325,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     <div className="panel dialogue-col">
       <div className="dialogue-log" ref={logRef} onScroll={handleLogScroll}>
         {loading && <div className="empty-state">Loading…</div>}
-        {!loading && turns.length === 0 && !pendingUser && (
+        {!loading && turns.length === 0 && !pendingUser && !running && (
           <div className="empty-state">Walk up and say hello — this conversation just keeps going, no need to start over.</div>
         )}
         {turns.map((turn, i) => (
@@ -309,6 +370,44 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
                 <span className="dialogue-portrait">{avatar}</span>
                 <div className="dialogue-bubble">
                   {liveStatus === "compacting" ? "Tidying up memory before replying…" : "…"}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        {!pendingUser && running && (
+          <div className="dialogue-turn">
+            {externalLive ? (
+              <>
+                {externalLive.isNotification ? (
+                  <div className="dialogue-system-marker">🔔 {notificationLabel(externalLive.user)}</div>
+                ) : (
+                  <div className="dialogue-line user">
+                    <span className="dialogue-portrait">🧑</span>
+                    <div className="dialogue-bubble">{externalLive.user}</div>
+                  </div>
+                )}
+                {externalLive.steps.length > 0 && <ActionLog steps={externalLive.steps} defaultOpen />}
+                {externalLive.finalText && (
+                  <div className="dialogue-line assistant">
+                    <span className="dialogue-portrait">{avatar}</span>
+                    <div
+                      className="dialogue-bubble md-preview"
+                      dangerouslySetInnerHTML={{ __html: marked.parse(externalLive.finalText) as string }}
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              // No live_id (kanban dispatch / fired schedule / chief broadcast -- see
+              // persona_chat.py's running_turn docstring) means there's no step-by-step
+              // detail to show, but the roster's own lock-based `running` still knows
+              // for certain this staff is genuinely mid-turn -- show that much rather
+              // than nothing at all.
+              <div className="dialogue-line assistant">
+                <span className="dialogue-portrait">{avatar}</span>
+                <div className="dialogue-bubble">
+                  {externalStatus === "compacting" ? "Tidying up memory before replying…" : "Working…"}
                 </div>
               </div>
             )}

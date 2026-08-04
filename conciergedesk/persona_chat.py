@@ -25,6 +25,8 @@ from __future__ import annotations
 import concurrent.futures
 import json
 import sys
+import time
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -32,7 +34,7 @@ from typing import Any
 from . import staff as staff_api
 from .agent import GeneralAgent
 from .context import compact_messages, parse_json_content, rough_tokens
-from .filelock import FileLock
+from .filelock import LOCK_TIMEOUT_SECONDS, FileLock
 from .llm import LLMClient
 from .paths import SESSIONS_DIR, staff_root
 from .tools import load_builtin_tools, registry as global_registry
@@ -204,6 +206,41 @@ def _chat_lock(staff_name: str) -> FileLock:
     send_message() for the same staff member from different processes, and without
     this they'd race to read-modify-write the same working_history.json."""
     return FileLock(_lock_path(staff_name))
+
+
+def is_running(staff_name: str) -> bool:
+    """Whether this staff member is mid-turn right now, regardless of what triggered
+    it (direct chat, a kanban-dispatched task, a fired schedule) -- all of them hold
+    _chat_lock() for the turn's full duration. A lock file older than
+    LOCK_TIMEOUT_SECONDS is what FileLock itself treats as an abandoned/crashed
+    holder (see filelock.py), so mirror that here rather than reporting a stale lock
+    as still running forever."""
+    path = _lock_path(staff_name)
+    try:
+        return time.time() - path.stat().st_mtime <= LOCK_TIMEOUT_SECONDS
+    except OSError:
+        return False
+
+
+def running_turn(staff_name: str) -> dict[str, Any] | None:
+    """Best-effort live progress for staff_name's in-flight turn, found without
+    knowing its live_id -- see LIVE_CHAT_DIR's docstring. Only populated when the
+    turn came through send_message(live_id=...) (the web chat routes); a
+    kanban/schedule-triggered turn holds the chat lock but never gets here, so
+    is_running() is still the only universal signal. At most one match is expected
+    at a time since _chat_lock() serializes turns per staff."""
+    if not LIVE_CHAT_DIR.exists():
+        return None
+    for path in LIVE_CHAT_DIR.glob("*.json"):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            # Mid-write or already cleaned up by send_message()'s finally block --
+            # same race _persona_chat_live already tolerates.
+            continue
+        if payload.get("staff") == staff_name:
+            return payload
+    return None
 
 
 def load_working_history(staff_name: str) -> list[dict[str, Any]]:
@@ -428,8 +465,6 @@ def _spawn_chief_broadcast(staff_ref: str, prompt: str) -> None:
     send_message() synchronously here. This runs inside _apply_memory_update, itself
     inside one of _maybe_compact's concurrent threads -- blocking that thread on
     another staff member's full LLM turn would stall the caller's own turn."""
-    import uuid
-
     from .subprocess_worker import spawn_payload
 
     root = SESSIONS_DIR / "chief_messages" / staff_ref
@@ -594,7 +629,15 @@ def _maybe_compact(member: staff_api.StaffMember, messages: list[dict[str, Any]]
     if rough_tokens(messages, system_prompt) <= _compact_threshold_for(member):
         return messages
 
-    protect_first = 2
+    # 0, not research_agent's usual 2 -- that default protects a bounded run()'s
+    # initial task framing, which makes sense since the run eventually ends. This
+    # chat never ends: messages[:2] would be the SAME two messages every single
+    # compaction (whatever survived the previous round always resettles back to
+    # index 0/1), so a nonzero protect_first would pin the literal opening message(s)
+    # forever, never actually folded into any summary no matter how many compactions
+    # run. With 0, everything old enough to fall outside the protected tail gets
+    # swept into the evolving summary every time, including once-original content.
+    protect_first = 0
     if len(messages) <= protect_first + PROTECT_LAST + 1:
         return messages
     to_archive = messages[protect_first:-PROTECT_LAST]
@@ -736,14 +779,40 @@ def _stamp_with_current_time(text: str) -> str:
     return f"[Current time: {datetime.now().isoformat(timespec='seconds')}]\n{text}"
 
 
+def _recover_partial_messages(
+    live_path: Path, working_history: list[dict[str, Any]], stamped_text: str
+) -> list[dict[str, Any]]:
+    """Best-effort reconstruction of what actually happened before a turn blew up --
+    GeneralAgent._write_live_cache() rewrites the FULL current messages array (not a
+    diff) on essentially every iteration and every tool result, including once right
+    at the start (just after the user's message is appended, before any LLM call), so
+    reading it back here recovers the real steps that completed, not just a guess.
+    Falls back to just the user's own message if the cache is missing/corrupt (e.g.
+    the process died before ever writing it) -- still better than losing it outright."""
+    if live_path.exists():
+        try:
+            payload = json.loads(live_path.read_text(encoding="utf-8"))
+            messages = payload.get("messages")
+            if isinstance(messages, list) and messages:
+                return messages
+        except (OSError, json.JSONDecodeError):
+            pass
+    return working_history + [{"role": "user", "content": stamped_text}]
+
+
 def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> str:
     member = staff_api.load_staff(staff_name)
     with _chat_lock(staff_name):
         working_history = load_working_history(staff_name)
         registry = _build_staff_registry(member)
 
-        live_path = live_chat_path(live_id) if live_id else None
-        if live_path is not None:
+        # Always have a live_cache_path, even for callers that never asked to poll
+        # progress (no live_id -- kanban dispatch, a fired schedule, chief broadcasts)
+        # -- it doubles as this turn's recovery source if it fails partway through
+        # (see the except block below), not just the tab-polling UX.
+        own_live_id = live_id or uuid.uuid4().hex
+        live_path = live_chat_path(own_live_id)
+        if live_id is not None:
             # Compaction (below) makes two real LLM calls before the turn even starts
             # once a staff's history crosses this threshold -- can easily take several
             # seconds, during which GeneralAgent's own live-cache write (below) hasn't
@@ -765,6 +834,7 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
         # turn's actual system prompt instead of using the pre-compaction snapshot.
         member = staff_api.load_staff(staff_name, refresh=True)
 
+        stamped_text = _stamp_with_current_time(text)
         try:
             agent = GeneralAgent(
                 model=member.model,
@@ -784,15 +854,32 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
                     "archive_path": str(_archive_path(staff_name)),
                 },
             )
-            result = agent.run(_stamp_with_current_time(text), history=working_history, system_prompt=staff_api.staff_system_prompt(member))
+            result = agent.run(stamped_text, history=working_history, system_prompt=staff_api.staff_system_prompt(member))
             save_working_history(staff_name, result["messages"])
             return result.get("final") or ""
+        except Exception as exc:
+            # Previously: an error here (a bad LLM response, a network blip, a tool
+            # crash) meant NOTHING got saved -- the user's message and every step the
+            # agent completed before failing just vanished, silently reverting to
+            # whatever was persisted before this turn started. Recover instead: keep
+            # everything that actually happened, append a plain note explaining the
+            # failure, and save it -- so the user's prompt stays visible and they can
+            # just continue the conversation instead of re-typing it into the void.
+            recovered = _recover_partial_messages(live_path, working_history, stamped_text)
+            recovered.append({
+                "role": "assistant",
+                "content": (
+                    f"(This turn didn't finish -- {type(exc).__name__}: {exc}. "
+                    "Everything completed above is saved; you can continue the conversation.)"
+                ),
+            })
+            save_working_history(staff_name, recovered)
+            raise
         finally:
             # Scratch progress file, not part of the conversation record -- see
             # live_chat_path()'s docstring. Delete once the turn is done (success or
             # error) so .live_chat/ doesn't grow unbounded over a long-running server.
-            if live_path is not None:
-                live_path.unlink(missing_ok=True)
+            live_path.unlink(missing_ok=True)
 
 
 def _last_proactive_path(staff_name: str) -> Path:
