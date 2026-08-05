@@ -1,6 +1,6 @@
 # 🎯 北美求职整体方案与时间线
 
-> **用户**：22 岁 CS 硕士，2026年9月底入读 UCLA MSCS（2年制，预计2028毕业）
+> **靖禺**：22 岁 CS 硕士，2026年9月底入读 UCLA MSCS（2年制，预计2028毕业）
 > **方向**：AI Agent / Agentic Training / Agent Framework Infrastructure
 > **目标**：**2027年暑期 SWE Intern** → 争取 Return Offer → 2028年毕业入职
 > **同步准备**：博士申请（方向评估中）
@@ -231,4 +231,4 @@ Anthropic, OpenAI, Perplexity, Notion, Figma, Cursor, Replit, Modal, Vercel, Lan
 | 申请追踪表 | `applications/index.md` |
 | OA 练习进度 | `prep/oa-progress.md` |
 | 行为面故事库 | `prep/behavioral-stories.md` |
-| 用户个人档案 | `profile.md` |
+| 靖禺个人档案 | `profile.md` |

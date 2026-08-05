@@ -724,3 +724,48 @@ body {
   cursor: pointer;
   color: var(--ink);
 }
+
+/* ── Export-to-PDF: browser print, not a generated file -- see DialogueBox's
+   handleExportPdf(). The button itself and this print-only heading both live in
+   normal (screen) flow but are hidden/shown in exactly opposite media queries. ── */
+.dialogue-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px 0;
+}
+.export-pdf-btn {
+  background: transparent;
+  border: 1.5px solid var(--wood);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: var(--ink);
+}
+.print-only-heading { display: none; }
+
+@media print {
+  /* Only the conversation itself should print -- village map, character sheet,
+     the input box, and every button are all screen-only chrome. */
+  .village-map, .sheet-col, .dialogue-box, .dialogue-toolbar { display: none !important; }
+
+  html, body, #root, .app-shell, .stage, .dialogue-col, .dialogue-log {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .app-shell { padding: 0; }
+  .panel { border: none; box-shadow: none; background: none; }
+
+  .print-only-heading {
+    display: block;
+    margin-bottom: 16px;
+  }
+  .print-only-heading .title { font-size: 1.3rem; font-weight: 700; }
+  .print-only-heading .subtitle { font-size: 0.85rem; color: #555; margin-top: 2px; }
+
+  .dialogue-turn { page-break-inside: avoid; }
+  .action-log { display: none; } /* tool-call detail is noise on paper, not the conversation itself */
+}

@@ -18,11 +18,11 @@ LLM-based Agent 是当前 AI 领域最活跃的研究方向之一。核心思路
 | Multi-agent | "AutoGen"、"ChatDev" | Microsoft Research, PKU |
 | Agent 评估 | "AgentBench"、"WebArena" | Ohio State, CMU |
 
-## 与用户背景的契合点
+## 与靖禺背景的契合点
 - 方向新且开放，竞争格局未定，适合早期进入
-- 与用户另外两个方向（Agentic Training、Agent Framework）形成完整链路
+- 与靖禺另外两个方向（Agentic Training、Agent Framework）形成完整链路
 - UCLA 有相关方向的活跃研究（如 Richard Socher、Yizhou Sun 及邻近方向的教授）
-- **待进一步评估**：需要用户补充本硕专业和技能栈
+- **待进一步评估**：需要靖禺补充本硕专业和技能栈
 
 ## 进入门槛
 - 需要 LLM/NLP 基础（transformer、prompt engineering、RLHF）

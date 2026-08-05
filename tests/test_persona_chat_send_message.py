@@ -52,6 +52,39 @@ def test_send_message_writes_and_cleans_up_live_cache(tmp_data_root, fake_llm):
     assert not live_path.exists()
 
 
+def test_running_turn_ignores_stale_orphaned_live_cache(tmp_data_root, monkeypatch):
+    """A process killed mid-turn (not a normal error -- the whole process dying)
+    never reaches send_message()'s finally block, so its live_chat file is orphaned
+    on disk forever, permanently claiming "running": true. running_turn() must not
+    resurface that as if it were today's live progress."""
+    import json as json_mod
+    import time as time_mod
+
+    from conciergedesk import persona_chat
+
+    stale_path = persona_chat.live_chat_path("orphaned-from-a-crash")
+    stale_path.parent.mkdir(parents=True, exist_ok=True)
+    stale_path.write_text(
+        json_mod.dumps({"staff": "chief", "status": "running", "messages": [{"role": "user", "content": "old"}]}),
+        encoding="utf-8",
+    )
+    old_time = time_mod.time() - persona_chat.LOCK_TIMEOUT_SECONDS - 60
+    import os
+    os.utime(stale_path, (old_time, old_time))
+
+    assert persona_chat.running_turn("chief") is None
+
+    # A fresh one (well within the timeout) is still found normally.
+    fresh_path = persona_chat.live_chat_path("genuinely-in-progress")
+    fresh_path.write_text(
+        json_mod.dumps({"staff": "chief", "status": "running", "messages": [{"role": "user", "content": "new"}]}),
+        encoding="utf-8",
+    )
+    found = persona_chat.running_turn("chief")
+    assert found is not None
+    assert found["messages"][0]["content"] == "new"
+
+
 def test_send_message_live_cache_cleaned_up_even_on_error(tmp_data_root, fake_llm):
     from conciergedesk import persona_chat, staff as staff_api
 

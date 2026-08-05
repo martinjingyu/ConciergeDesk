@@ -1,11 +1,11 @@
 # 📋 UCLA MSCS Thesis Track — 学业总览索引
 
-> 最后更新：2026-07-29（第7版 — 新增中英双语输出规范）
-> 用户：2026 Fall 入学，研究方向 AI Agent / Agentic Training / Agent Framework Infrastructure
+> 最后更新：2026-08-05（第8版 — 更新称呼规范：统一称"靖禺"）
+> 靖禺：2026 Fall 入学，研究方向 AI Agent / Agentic Training / Agent Framework Infrastructure
 
 ---
 
-## 用户信息速览
+## 受助人信息速览 (Profile of the person I serve)
 
 | 项目 | 内容 |
 |------|------|
@@ -14,8 +14,8 @@
 | 毕业要求 | 9 门课（7 正式 letter grade + 最多 2 Thesis），至少 5 门 Graduate(200+)，GPA >= 3.0 |
 | 研究方向 | AI Agent / Agentic Training / Agent Framework Infrastructure |
 | 年龄/国籍 | 22 岁，中国籍，目前在中国 |
-| 家庭背景 | 父母经营台灯制造业（出口美国），用户有制造业供应链基础 + CS/AI 双重背景 |
-| 英语水平 | ⚠️ 待用户确认（未经验证推断） |
+| 家庭背景 | 父母经营台灯制造业（出口美国），靖禺有制造业供应链基础 + CS/AI 双重背景 |
+| 英语水平 | ⚠️ 待靖禺确认（未经验证推断） |
 | 数学基础 | 高数/离散/概率论学过但已遗忘，没学过统计和凸优化 |
 | 擅长技能 | Python 基础好 |
 | 已联系教授 | Kai-Wei Chang（UCLA CS 副教授，NLP/ML/AI Agent），尚未回复 |
@@ -30,18 +30,18 @@
 | 🥇 | **北美求职** — Google New Grad 2026 已投 | 2026-09-30 截止；2027 Summer Intern 待申请 | na-job-search |
 | 🥈 | **学业** — 选课、GPA、Thesis | 2026 Fall 开学（预计 9/21） | academic-advisor（我） |
 | 🥉 | **PhD 申请** — UCLA CS PhD | 2026-12-15 截止；优先级低于找工作 | research-scout |
-| 4️⃣ | **Discord 华人社区项目** | 三阶段上线计划已出，等用户确认细节推进 | product-innovator |
-| 5️⃣ | **社交魅力训练** | 长期；用户已确定目标形象"自然有影响力的人" | social-charm |
+| 4️⃣ | **Discord 华人社区项目** | 三阶段上线计划已出，等靖禺确认细节推进 | product-innovator |
+| 5️⃣ | **社交魅力训练** | 长期；靖禺已确定目标形象"自然有影响力的人" | social-charm |
 | 6️⃣ | **家族创业孵化** | 想法阶段，暂无紧迫推进 | product-innovator |
 
 ## 文件索引
 
 | 文件名 | 用途 | 状态 | 信息来源 |
 |--------|------|------|---------|
-| degree-requirements.md | 学位要求清单 | ✅ | UCLA Grad Division 官网 + 用户确认 |
-| academic-calendar.md | 学术日历与重要日期 | ✅ 框架已建，日期待核实 | 待用户提供 / 查 UCLA 官方 |
-| courses/2026-fall.md | 2026 Fall 选课记录 | ✅ 已更新 | 用户提供 + Bruinwalk 查证 |
-| professors.md | 导师/教授联系记录 | ✅ 已更新 | 用户提供 + UCLA Samueli 官网查证 |
+| degree-requirements.md | 学位要求清单 | ✅ | UCLA Grad Division 官网 + 靖禺确认 |
+| academic-calendar.md | 学术日历与重要日期 | ✅ 框架已建，日期待核实 | 待靖禺提供 / 查 UCLA 官方 |
+| courses/2026-fall.md | 2026 Fall 选课记录 | ✅ 已更新 | 靖禺提供 + Bruinwalk 查证 |
+| professors.md | 导师/教授联系记录 | ✅ 已更新 | 靖禺提供 + UCLA Samueli 官网查证 |
 | resources.md | 校内资源与活动推荐 | ✅ 框架已建 | 待补充 |
 | daily/ | 📰 每日校园动态简报 | ✅ 2026-07-28 已发首期 | 参见下方运行机制 |
 | index.md | 本文件——总览索引 | ✅ 已更新 | — |
@@ -90,7 +90,7 @@ daily/YYYY-MM-DD.md
 - 一句话推荐理由
 - 来源链接
 
-**筛选原则**：仅推送与用户（CS 研究生、AI Agent 方向、求职导向）相关的活动。无值得推送内容则跳过，不凑数。
+**筛选原则**：仅推送与靖禺（CS 研究生、AI Agent 方向、求职导向）相关的活动。无值得推送内容则跳过，不凑数。
 
 ### 📋 季度节奏
 
@@ -121,16 +121,29 @@ daily/YYYY-MM-DD.md
 
 ## 🌐 中英双语输出规范（2026-07-29 生效）
 
-> 用户希望通过日常交流自然积累英文主动词汇（active vocabulary），所有 staff 在回复中采用中英双语输出。
+> 靖禺希望通过日常交流自然积累英文主动词汇（active vocabulary），所有 staff 在回复中采用中英双语输出。
 
 ### 规范要求
 
 1. **关键专业词汇** — 课程名、概念、技术术语等首次出现时，中文 + 英文标注，例如：「大规模机器学习 (Large-Scale Machine Learning)」
-2. **高频日常用语** — 在回复上下文中有意穿插对用户口语有帮助的常用短语/表达，标出英文
+2. **高频日常用语** — 在回复上下文中有意穿插对靖禺口语有帮助的常用短语/表达，标出英文
 3. **自然融入** — 不要每句话都中英对照，避免影响阅读流畅度；重点放在**对口语输出有帮助的主动词汇 (active vocabulary)** 上
 4. **区分"事实"与"推荐"时** — 仍按原有规范处理，额外加上英文标注
 
 > 这条规范本身的「主动词汇 (active vocabulary)」「日常交流 (daily interaction)」「中英双语输出 (bilingual output)」「关键专业词汇 (key technical terms)」就是例子。
+
+## ☕️ 称呼规范（2026-08-05 生效）
+
+### 背景
+
+靖禺觉得所有 staff 称他为"用户"太僵硬、很别扭。他希望被用更自然、更亲切的方式称呼。
+
+### 规范要求
+
+1. **不要再称"用户"** — 在回复和文件中一律改称 **靖禺**，或用更自然的 **您** / 直接省略主语
+2. **用名字 / 自然称呼** — 例如：「靖禺，你第三门课考虑得怎么样了？」而不是「用户，你的第三门课……」
+3. **统一执行** — 本 workspace 内所有文件（index、daily、courses 等）沿用此规则；回复靖禺时同样如此
+4. **正式场景可保留"您"** — 涉及正式/严肃话题时用「您」同样得体，关键是不再用冷冰冰的"用户"
 
 ## 跨同事协作备忘录
 
@@ -139,5 +152,5 @@ daily/YYYY-MM-DD.md
 | na-job-search | 北美求职方案 | 求职方向影响选课推荐 + 每日动态中的就业活动可共享 |
 | product-innovator | Discord 社区 + 创业项目 | 对学业影响较小，创业优先级最低 |
 | social-charm | 社交魅力训练 | 时间管理上需要预留精力 |
-| research-scout | 科研方向调研 | 三方向调研文件已记录，但目前用户找工作优先 |
+| research-scout | 科研方向调研 | 三方向调研文件已记录，但目前靖禺找工作优先 |
 | chief | 全局统筹 | 信息已对齐 |

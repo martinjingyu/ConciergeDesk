@@ -18,10 +18,10 @@ Agentic Training 关注如何训练 LLM 使其在 Agent 场景中更有效，包
 | Tool-use 微调 | "Toolformer" 的训练方法扩展 | Meta AI |
 | Agent 对齐 | 在 tool-use / agent 场景下的 RLHF 适配 | 多个团队 |
 
-## 与用户兴趣的契合点
+## 与靖禺兴趣的契合点
 - 与 AI Agent 方向天然互补：研究 Agent 应用 → 发现问题 → 用 Agentic Training 改进 → 验证后反馈到应用
 - 是一个较细分的子方向，能形成差异化，避免和研究社区过度重合
-- **待评估**：需要了解用户 RL 和 NLP 背景
+- **待评估**：需要了解靖禺 RL 和 NLP 背景
 
 ## 进入门槛
 - 需要 RL（强化学习）基础，了解 PPO、DPO 等训练算法

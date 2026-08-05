@@ -1,7 +1,7 @@
 # 自身科研进度
 
 ## 当前状态概述（2026-07-17 更新）
-用户当前处于 **求职 + 申博并行** 状态：
+靖禺当前处于 **求职 + 申博并行** 状态：
 
 - **学历背景**：将入读 **UCLA**（九月底入学），22岁
 - **研究方向（已确认）**：聚焦 AI 领域，三个具体方向：
@@ -25,11 +25,11 @@
 
 ## 当前在做的研究/项目
 - 已确定 AI Agent 方向，但尚未开始具体项目
-- **候选研究方向（用户自述，2026-08-03）**：超长固定上下文压缩进权重（context distillation for ultra-long fixed contexts）——把占一半以上甚至超 context window 的固定系统前缀（tool 定义、knowledge、回答模式）变进模型权重，释放 context window。匹配度已评估为**高**（用户有 training+research 经验，资源/算力非瓶颈，工程/学术双取向均可）。已完成首轮文献扫描，空白点在"超窗口规模"（详见 directions/context-distillation-long-prefix.md）。
-- **候选方向2（用户自述，2026-08-03）**：无限上下文窗口（把现有模型，如 8B，改造成 input unlimited token）。调研后见 directions/unlimited-context-window.md——与方向1是同一痛点（长上下文）的正反面；发现 MIT RLM（不重训、10M+ tokens）等成熟路线，需用户澄清目标是"改模型本体"还是"推理范式外挂"。
+- **候选研究方向（靖禺自述，2026-08-03）**：超长固定上下文压缩进权重（context distillation for ultra-long fixed contexts）——把占一半以上甚至超 context window 的固定系统前缀（tool 定义、knowledge、回答模式）变进模型权重，释放 context window。匹配度已评估为**高**（靖禺有 training+research 经验，资源/算力非瓶颈，工程/学术双取向均可）。已完成首轮文献扫描，空白点在"超窗口规模"（详见 directions/context-distillation-long-prefix.md）。
+- **候选方向2（靖禺自述，2026-08-03）**：无限上下文窗口（把现有模型，如 8B，改造成 input unlimited token）。调研后见 directions/unlimited-context-window.md——与方向1是同一痛点（长上下文）的正反面；发现 MIT RLM（不重训、10M+ tokens）等成熟路线，需靖禺澄清目标是"改模型本体"还是"推理范式外挂"。
 - UCLA 入学后有望通过选课、加入实验室推进研究
 
-## 用户已披露的技能/背景（2026-08-03 更新）
+## 靖禺已披露的技能/背景（2026-08-03 更新）
 - 有 **training 经验**（微调/训练方向熟）
 - 有 **research 经验**
 - 工程能力和学术取向都行，"哪个合适做哪个"
@@ -50,6 +50,6 @@
 5. 长期目标：推进读博申请（需进一步了解预期入学时间）
 
 ## 需要进一步了解的信息
-- 🔴 用户的本硕专业
+- 🔴 靖禺的本硕专业
 - 🔴 读博的预期入学时间（2027 Fall？还是灵活安排？）
 - 🔴 训练经验的具体形态（做过哪种微调？RLHF？规模多大？）——用于评估动手可行性

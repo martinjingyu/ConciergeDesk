@@ -1,4 +1,4 @@
-# 内置函数与 API
+﻿# 内置函数与 API
 
 > 记录 Python / Java 标准库中不熟悉或容易忘记的函数、类和方法。
 > 包括：collections, heapq, bisect, itertools, math, functools 等。
@@ -17,7 +17,7 @@
 
 ---
 
-*（尚无笔记，等待用户分享后追加）*
+*（尚无笔记，等待靖禺分享后追加）*
 
 ### bisect — 二分查找模块 [2026-07-23]
 
