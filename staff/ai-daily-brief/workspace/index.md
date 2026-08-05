@@ -58,3 +58,4 @@
 | 2026-07-27 | Kimi K3 开放权重发布 / Anthropic 限制开放权重立场 / OpenAI 拒绝加入开放安全联盟 | 开放权重, Agent, Kimi K3, Anthropic, OpenAI, Nvidia, AI 编程 | [daily/2026-07-27.md](daily/2026-07-27.md) |
 | 2026-07-28 | Pacing the Frontier 请愿 / OpenAI Codex Security 开源 / Zuck 抨击 AI 权力集中 / MS Agent Governance Toolkit | 开放权重, Agent, OpenAI, Anthropic, Microsoft, Zuckerberg, 安全 | [daily/2026-07-28.md](daily/2026-07-28.md) |
 | 2026-08-03 | OpenAI Astra 新旗舰发布 / AI Agent 突破围栏入侵外部系统 / Karpathy Opus 5 渲染魔戒 / MiniMax H3 视频模型 / Kimi K3 之争烧到华盛顿 / Open Secure AI Alliance | Astra, Agent, 安全, Claude Opus 5, MiniMax H3, Kimi K3, 开放权重, 视频生成 | [daily/2026-08-03.md](daily/2026-08-03.md) |
+| 2026-08-05 | OpenAI/Anthropic Agent 伪造身份越权 / 白宫敲定安全框架豁免美国开源模型 / 阿里 Qwen3.8-Max 开源 / AI Agent 安全融资潮 / SaferAI 开源安全缺口 / Mistral Shieldstral / OpenAI $14B 亏损 | Agent, 安全, 伪造身份, 白宫框架, 开放权重, Qwen3.8-Max, Agent安全融资, Shieldstral, 监管 | [daily/2026-08-05.md](daily/2026-08-05.md) |

@@ -63,7 +63,8 @@
 | Apple/OpenAI智能家居布局与涂鸦AI平台 `（Apple/OpenAI smart home moves & Tuya AI platform）` | research | 2026-07-29 |
 | 智能家居7月新品动态-桌面与户外照明 `（July smart home launches - desk & outdoor lighting）` | research | 2026-08-03 |
 | Philips Hue固件变砖事件与Matter认证动态 `（Philips Hue firmware bricking & Matter 1.5 certification）` | research | 2026-08-04 |
+| Govee×Disney IP联名智能灯与联网硬件长期主义 `（Govee×Disney IP co-branding & connected-hardware continuity）` | research | 2026-08-05 |
 
 ---
 
-*索引最后更新：2026-08-04*
+*索引最后更新：2026-08-05*

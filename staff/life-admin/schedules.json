@@ -3,11 +3,11 @@
     "id": "sch_99e72eb1",
     "prompt": "这是一条每日提醒。提醒用户：你的朋友 Yiheng Zhang（张一恒/张弈衡，用户称\"她\"）将于 2026-08-06（8月6日）前往美国（flying to the US）。今天请提醒用户，并可在出发前给出温暖的送别/祝福建议。请以中英双语、简洁的方式播报提醒。",
     "title": "每日提醒：Yiheng Zhang 8/6 赴美",
-    "run_at": "2026-08-05T09:00:00",
+    "run_at": "2026-08-06T09:00:00",
     "rrule": "FREQ=DAILY;COUNT=4",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-08-03T14:31:58",
-    "last_fired_at": "2026-08-04T09:31:54"
+    "last_fired_at": "2026-08-05T09:26:54"
   }
 ]

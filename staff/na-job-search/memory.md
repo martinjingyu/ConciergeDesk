@@ -27,3 +27,13 @@ Chief 2026-07-27 通知：用户近期讨论了 LeetCode 214 (Shortest Palindrom
 2026-07-27/28 用户询问了 Salesforce Futureforce SWE Intern 2027 详情，查看了岗位薪资($48-62/hr, 中位数$51)、地点(SF为主)、所需技能(Java/C++/Python/SQL/OOD)。Salesforce 的 Agentforce 平台与用户 AI Agent 方向对口。用户纠正了我关于实习CPT的顾虑——2027暑假实习时用户已在UCLA读了大半年，CPT没问题。岗位未添加到index.md，用户未给出明确决定。
 §
 2026-07-28 每日岗位检查结果：speedyapply GitHub 上 Google MS SWE Intern 2027 从5d变为6d（岗位仍在但没新变动），FAANG+目标公司无新开放窗口。无0-1d全新岗位。用户仍未确认是否已提交Google Intern申请。
+§
+用户英文口语是弱项：会说英文不自信、易卡壳、想不到词。2026-07-29与Chief协调后，所有staff已在工作规范（index.md）中加入『回复时标注关键英文词汇（中英双语）』以顺手帮用户积累主动词汇。用户当前零口语练习经验（无shadowing/录音/输出练习），已为其制定每日30分钟口语提升计划（影子跟读+结构化输出+词汇记忆），第一步是每天早8点shadowing练习。
+§
+用户CPT/OPT咨询结论：用户是美本（非陆本）转UCLA读研，非Day1 CPT场景。完整读完2个学期（2026-09入学-2027-03读完Fall+Winter）后才可申请CPT用于2027暑期实习；需先拿到offer letter才能申请，UCLA处理约5-10工作日。若美本CPT用过需确认占用额度。Day 1 CPT仅适用于需入学即全职工的人群，与用户正常读研/实习路线无关。2027暑期实习时用户已在UCLA就读，CPT无身份障碍。
+§
+用户已把Tesla列为兴趣公司。2026-07-29调研结论：Tesla Summer 2027实习预计2026年9-12月开放申请窗口；Tesla目前只有Fall 2026岗位（如Embedded Systems SWE AI Platforms、Compiler Engineer AI Inference、SWE AI Data Infrastructure）。录取率1-3%，滚动招聘需开放后第一周内申请。AI Engineering Intern方向与用户AI Agent背景高度对口。调研存档在prep/interviews/tesla-research-2026-07-29.md。
+§
+2026-08-03和2026-08-04每日岗位检查：speedyapply/2027-SWE-College-Jobs的FAANG+表格中，用户全部目标公司（Google/Amazon/Meta/Microsoft/Apple/Databricks/Stripe/NVIDIA/Uber/Scale AI）均未开放2027 Summer SWE实习。Amazon posting 10412530实为Fall 2026；Apple类posting为PhD实习；NVIDIA仅Fall 2026；Google不在列表（Summer 2027已关闭）。目标公司2027暑期实习预计9-12月开放，持续每日盯。applications/index.md无状态变化（Google New Grad+Google SWE Intern均已投递等待中）。每日检查存档于scheduled-checks/2026-08-03.md和2026-08-04.md。
+§
+用户目前没有：Tesla是否加入每日岗位检查清单的明确决定；Google 3次内推机会（8月底过期）如何使用/能否投递后补加的策略尚未定；LeetCode当前题量；AI Agent相关项目经历详情；美本CPT具体使用年数。这些是待用户补充的开放问题。
