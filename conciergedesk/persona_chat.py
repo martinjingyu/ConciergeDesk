@@ -224,15 +224,25 @@ def is_running(staff_name: str) -> bool:
 
 def running_turn(staff_name: str) -> dict[str, Any] | None:
     """Best-effort live progress for staff_name's in-flight turn, found without
-    knowing its live_id -- see LIVE_CHAT_DIR's docstring. Only populated when the
-    turn came through send_message(live_id=...) (the web chat routes); a
-    kanban/schedule-triggered turn holds the chat lock but never gets here, so
-    is_running() is still the only universal signal. At most one match is expected
-    at a time since _chat_lock() serializes turns per staff."""
+    knowing its live_id -- see LIVE_CHAT_DIR's docstring. send_message() now creates
+    a live_cache_path for every turn (not just tab-polled ones -- see its own
+    docstring on _recover_partial_messages), so this is populated regardless of what
+    triggered the turn.
+
+    The file is only ever deleted in send_message()'s finally block -- if the whole
+    process is killed mid-turn (not just the turn erroring normally), that cleanup
+    never runs and the file is orphaned on disk forever, permanently "running" and
+    frozen at whatever content was current the moment it died. Skipping anything
+    older than LOCK_TIMEOUT_SECONDS (same threshold is_running() already uses for the
+    exact same "abandoned, not actually still running" reasoning) is what keeps a
+    months-old crash from resurfacing as if it were live progress today."""
     if not LIVE_CHAT_DIR.exists():
         return None
+    now = time.time()
     for path in LIVE_CHAT_DIR.glob("*.json"):
         try:
+            if now - path.stat().st_mtime > LOCK_TIMEOUT_SECONDS:
+                continue
             payload = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             # Mid-write or already cleaned up by send_message()'s finally block --

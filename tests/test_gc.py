@@ -47,6 +47,24 @@ def test_background_notify_removed_only_when_old_enough(tmp_data_root):
     assert fresh_pending.exists()
 
 
+def test_live_chat_orphan_removed_only_when_old_enough(tmp_data_root):
+    live_chat = tmp_data_root / "sessions" / ".live_chat"
+    live_chat.mkdir(parents=True)
+    orphaned = live_chat / "dead-process-id.json"
+    orphaned.write_text('{"staff": "chief", "status": "running", "messages": []}')
+    _age(orphaned, seconds_ago=3600)  # a process killed mid-turn an hour ago
+
+    fresh = live_chat / "current-turn-id.json"
+    fresh.write_text('{"staff": "chief", "status": "running", "messages": []}')
+    _age(fresh, seconds_ago=5)
+
+    results = gc.run_gc_sweep()
+
+    assert results["live_chat"] == 1
+    assert not orphaned.exists()
+    assert fresh.exists()
+
+
 def test_tool_cache_removed_only_when_old_enough(tmp_data_root):
     tool_cache = tmp_data_root / "sessions" / ".tool_cache"
     old_session = tool_cache / "session_old"

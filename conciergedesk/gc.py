@@ -1,12 +1,13 @@
 """Periodic sweep that reclaims stale scratch data this project accumulates but never
 cleans up on its own: background-job logs (tools/background.py), tool-result spillover
-(agent.py's .tool_cache), and orphaned AgentBrowser scratch profiles
-(browser_profile.py). Started once, as a daemon thread, from web/server.py's run() --
-see start_gc_thread() -- mirroring scheduler.py's poll-loop pattern, just on a much
-longer interval since none of this needs minute-level freshness.
+(agent.py's .tool_cache), orphaned AgentBrowser scratch profiles (browser_profile.py),
+and orphaned persona_chat live-progress files (persona_chat.py's LIVE_CHAT_DIR).
+Started once, as a daemon thread, from web/server.py's run() -- see
+start_gc_thread() -- mirroring scheduler.py's poll-loop pattern, just on a much longer
+interval since none of this needs minute-level freshness.
 
-Each of the three sweeps uses a DIFFERENT safety check, because "is this actually safe
-to delete" means something different for each:
+Each sweep uses a DIFFERENT safety check, because "is this actually safe to delete"
+means something different for each:
 - Background logs: no cross-process way to know if the job is still running (see
   tools/background.py's own docstring on this), so this leans on file age alone --
   generous enough (24h) that a still-running job's log would almost certainly have a
@@ -19,6 +20,15 @@ to delete" means something different for each:
   so this is the one case with a real liveness check (same pid_alive() tools/
   background.py already exposes) -- delete on sight once the pid is confirmed dead,
   no age threshold needed at all.
+- Live-chat progress files: only ever deleted by send_message()'s own finally block,
+  so a process killed mid-turn (not just a turn erroring normally) leaves one
+  orphaned forever, frozen at whatever content was current when it died -- and
+  because it's the ONLY thing distinguishing "the current turn" from garbage
+  (persona_chat.running_turn() has no other freshness signal), a stale one can
+  resurface as if it were live progress on some later, unrelated turn. Same
+  LOCK_TIMEOUT_SECONDS threshold running_turn() itself now uses to ignore these on
+  the read side -- this just makes the ignored ones actually go away instead of
+  sitting there forever for every future read to filter past.
 """
 from __future__ import annotations
 
@@ -29,6 +39,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from .filelock import LOCK_TIMEOUT_SECONDS
 from .paths import PROJECT_ROOT, SESSIONS_DIR
 
 POLL_INTERVAL_SECONDS = 6 * 60 * 60  # 6 hours -- see module docstring, no need for finer granularity
@@ -36,6 +47,7 @@ POLL_INTERVAL_SECONDS = 6 * 60 * 60  # 6 hours -- see module docstring, no need 
 BACKGROUND_LOG_MAX_AGE = timedelta(hours=24)
 BACKGROUND_NOTIFY_MAX_AGE = timedelta(days=7)
 TOOL_CACHE_MAX_AGE = timedelta(days=7)
+LIVE_CHAT_MAX_AGE = timedelta(seconds=LOCK_TIMEOUT_SECONDS)
 
 _IGNORED_DIR_NAMES = {".git", "node_modules", "__pycache__", ".agentbrowser"}
 
@@ -134,8 +146,26 @@ def _cleanup_browser_profiles() -> int:
     return removed
 
 
+def _cleanup_live_chat() -> int:
+    """persona_chat.py's LIVE_CHAT_DIR -- see module docstring. Straight age check,
+    same threshold running_turn() already uses to ignore these on the read side."""
+    from .persona_chat import LIVE_CHAT_DIR
+
+    if not LIVE_CHAT_DIR.exists():
+        return 0
+    removed = 0
+    for path in LIVE_CHAT_DIR.glob("*.json"):
+        if _older_than(path, LIVE_CHAT_MAX_AGE):
+            try:
+                path.unlink()
+                removed += 1
+            except OSError:
+                pass
+    return removed
+
+
 def run_gc_sweep() -> dict[str, int]:
-    """Runs all four cleanups, each isolated -- one failing must never block the
+    """Runs all five cleanups, each isolated -- one failing must never block the
     others (same reasoning as scheduler._poll_once's per-staff isolation)."""
     results: dict[str, int] = {}
     for name, fn in (
@@ -143,6 +173,7 @@ def run_gc_sweep() -> dict[str, int]:
         ("background_notify", _cleanup_background_notify),
         ("tool_cache", _cleanup_tool_cache),
         ("browser_profiles", _cleanup_browser_profiles),
+        ("live_chat", _cleanup_live_chat),
     ):
         try:
             results[name] = fn()

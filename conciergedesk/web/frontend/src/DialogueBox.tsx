@@ -321,9 +321,27 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
 
   const turns = groupIntoTurns(messages);
 
+  function handleExportPdf() {
+    // No PDF library, no generated file -- print-only CSS (see index.css's
+    // @media print block) hides everything except the conversation itself when
+    // this fires, and the browser's own print dialog is what actually produces the
+    // PDF ("Save as PDF" as the destination). Zero new dependencies, and it
+    // inherits real text/markdown rendering for free since it's the same DOM.
+    window.print();
+  }
+
   return (
     <div className="panel dialogue-col">
+      <div className="dialogue-toolbar">
+        <button className="export-pdf-btn" onClick={handleExportPdf} title="Opens your browser's print dialog -- choose 'Save as PDF' as the destination">
+          📄 Export PDF
+        </button>
+      </div>
       <div className="dialogue-log" ref={logRef} onScroll={handleLogScroll}>
+        <div className="print-only-heading">
+          <div className="title">{avatar} {title}{subtitle ? ` — ${subtitle}` : ""}</div>
+          <div className="subtitle">Exported {new Date().toLocaleString()}</div>
+        </div>
         {loading && <div className="empty-state">Loading…</div>}
         {!loading && turns.length === 0 && !pendingUser && !running && (
           <div className="empty-state">Walk up and say hello — this conversation just keeps going, no need to start over.</div>
