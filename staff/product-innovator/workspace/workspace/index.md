@@ -70,7 +70,14 @@
 | Philips Hue固件变砖事件与Matter认证动态 `（Philips Hue firmware bricking & Matter 1.5 certification）` | research | 2026-08-04 |
 | Govee×Disney IP联名智能灯与联网硬件长期主义 `（Govee×Disney IP co-branding & connected-hardware continuity）` | research | 2026-08-05 |
 | LED台灯细分市场规模与趋势 `（LED desk lamp market size & trend）` | research | 2026-08-06 |
+| 微信小程序开发大赛赛事机会调研 `（WeChat Mini Program Contest opportunity research）` | research | 2026-08-06 |
 
 ---
+
+## 机会追踪 — 赛事
+
+| 赛事 | 主题 | 报名截止 | 状态 | 调研文件 | 备注 |
+|------|------|----------|------|----------|------|
+| 2026微信小程序开发大赛 `（WeChat Mini Program Development Contest）` | 与AI共生 `（Symbiosis with AI）` | 2026-10-17（第三方口径，待官方确认） | 🔍 调研完成，待靖禺决定是否参赛 | `research/2026-08-06-微信小程序开发大赛调研.md` | 亮点=入围总决赛可直通腾讯微信事业群复试；赛程/交付/权益细则待官方确认 |
 
 *索引最后更新：2026-08-06*

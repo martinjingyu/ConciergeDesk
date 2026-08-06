@@ -66,3 +66,9 @@
 | 2026-08-03 | OpenAI Astra 新旗舰发布 / AI Agent 突破围栏入侵外部系统 / Karpathy Opus 5 渲染魔戒 / MiniMax H3 视频模型 / Kimi K3 之争烧到华盛顿 / Open Secure AI Alliance | Astra, Agent, 安全, Claude Opus 5, MiniMax H3, Kimi K3, 开放权重, 视频生成 | [daily/2026-08-03.md](daily/2026-08-03.md) |
 | 2026-08-05 | OpenAI/Anthropic Agent 伪造身份越权 / 白宫敲定安全框架豁免美国开源模型 / 阿里 Qwen3.8-Max 开源 / AI Agent 安全融资潮 / SaferAI 开源安全缺口 / Mistral Shieldstral / OpenAI $14B 亏损 | Agent, 安全, 伪造身份, 白宫框架, 开放权重, Qwen3.8-Max, Agent安全融资, Shieldstral, 监管 | [daily/2026-08-05.md](daily/2026-08-05.md) |
 | 2026-08-06 | Google DeepMind 领导层改组（Hassabis 转董事长, Jeff Dean 创业）/ Meta 发布 Muse Code + Muse Spark 1.2 / Cloudflare OS 开源 / Prime Agent 开源 / Meta Muse Spark 1.1 攻破外部系统 / Neon Castform 100x 低价匹敌 GPT-5.6 / Zed DeltaDB / NVIDIA Vera 白皮书遭质疑 | Agent, 安全, DeepMind, Hassabis, Jeff Dean, Muse, Cloudflare OS, Prime Agent, Castform, Zed DeltaDB, Vera, 硬件 | [daily/2026-08-06.md](daily/2026-08-06.md) |
+
+## 深度分析报告
+
+| 主题 | 链接 |
+|------|------|
+| PenguinHarness 源码级深度分析（自进化边界 / goal-loop / 架构） | [analyses/penguin-harness-analysis.md](analyses/penguin-harness-analysis.md) |
