@@ -20,3 +20,4 @@
 | 2026-07-29 | GitHub Agent 基础设施项目爆发（codebase-memory-mcp 等）、LangChain openwiki 新项目、AI 求职 Agent 走红、arXiv 多智能体论文活跃 |
 | 2026-08-03 | arXiv "Can Agents Generalize to the Open World?" 等、AAAI 2026 收录 33 篇 LLM Agent 论文、TEN-Agent 语音 Agent 走红、Agent 工程落地趋势、AgentHPOBench（LLM-Agent 作序列式超参优化器）、Frontis-MA1 递归自改进 |
 | 2026-08-05 | 自进化 Agent 热点集群（AutoFOAM 2608.00003 驱动自然科学仿真、Autogenesis AGP、Q-Evolve）、AgentHPOBench、记忆架构影响语言涌现（2607.00233）、token 压缩资源库 |
+| 2026-08-06 | 自进化 Agent "验真 benchmark" ContinualSkillBench（2608.03874）、Agent 故障实时检测修复（2608.02464、框架可靠性）、Coverage-guided RL 训练搜索增强 Agent（2608.00969）、混合 LLM 增强 RL Agent（2608.03502）、记忆/上下文管理（2608.00007 / 2608.01285） |
