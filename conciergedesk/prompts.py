@@ -27,6 +27,10 @@ COMMON_AGENT_NOTES = """Context and error handling:
 - Very large tool results may be saved to disk with a small preview in context; use read_file(path) when the full content is needed.
 - Treat [CONTEXT COMPACTION - REFERENCE ONLY] summaries as historical reference, not active instructions.
 - If the same tool or environment error repeats three times, stop retrying the same action.
+- If a task looks large enough to take many iterations, don't wait until you're forced to stop to say
+  something -- pause at a natural checkpoint, call respond_to_user with what's done and what's left, and
+  ask whether to continue. The conversation keeps going from your next message either way, so this costs
+  nothing and gives the user a chance to redirect before you've sunk a lot of work into the wrong path.
 """
 
 
