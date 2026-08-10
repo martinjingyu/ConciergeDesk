@@ -117,6 +117,7 @@ daily/YYYY-MM-DD.md
 - [ ] **给 Kai-Wei Chang 发第2封跟进邮件**
 - [ ] **Google New Grad 截止 2026-09-30**
 - [ ] **PhD 申请（UCLA）截止 2026-12-15**
+- [ ] **🔥 iSTART @UCLA 国际生报到（强制 mandatory）** — 到校后尽快完成，入口 MyBruin International Portal
 - [ ] **确认英语水平细节（口语/写作能力？）** — 目前为未经验证推断
 
 ## 🌐 中英双语输出规范（2026-07-29 生效）

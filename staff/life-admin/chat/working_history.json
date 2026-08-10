@@ -968,5 +968,69 @@
     "tool_call_id": "call_00_SMnDYRGAn1ftrCVLDbOn3980",
     "name": "respond_to_user",
     "content": "{\"success\": true, \"message\": \"Final response captured\"}"
+  },
+  {
+    "role": "user",
+    "content": "[scheduled task] 每日提醒：Yiheng Zhang 8/6 赴美\n\nYou set this reminder/check-in for yourself earlier:\n这是一条每日提醒。提醒用户：你的朋友 Yiheng Zhang（张一恒/张弈衡，用户称\"她\"）将于 2026-08-06（8月6日）前往美国（flying to the US）。今天请提醒用户，并可在出发前给出温暖的送别/祝福建议。请以中英双语、简洁的方式播报提醒。\n\nThis is a fresh turn triggered by that schedule firing, not a message from the user. Review current state with your normal tools, then call respond_to_user with whatever is actually worth telling the user -- or a brief note that there's nothing new, if that's genuinely the case. Do not invent content just to fill this turn."
+  },
+  {
+    "role": "assistant",
+    "content": "Let me check my schedule list — I set this with COUNT=4, so it should have already fired 4 times. Given the message received is a fresh firing, let me verify the schedule state.",
+    "tool_calls": [
+      {
+        "id": "call_00_Mg3VEbvAGKHWmAUkfz3G3283",
+        "type": "function",
+        "function": {
+          "name": "schedule_list",
+          "arguments": "{}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_Mg3VEbvAGKHWmAUkfz3G3283",
+    "name": "schedule_list",
+    "content": "{\"success\": true, \"schedules\": [{\"id\": \"sch_99e72eb1\", \"prompt\": \"这是一条每日提醒。提醒用户：你的朋友 Yiheng Zhang（张一恒/张弈衡，用户称\\\"她\\\"）将于 2026-08-06（8月6日）前往美国（flying to the US）。今天请提醒用户，并可在出发前给出温暖的送别/祝福建议。请以中英双语、简洁的方式播报提醒。\", \"title\": \"每日提醒：Yiheng Zhang 8/6 赴美\", \"run_at\": \"2026-08-08T09:00:00\", \"rrule\": \"FREQ=DAILY;COUNT=4\", \"attach_check_results\": null, \"active\": true, \"created_at\": \"2026-08-03T14:31:58\", \"last_fired_at\": \"2026-08-07T09:21:45\"}], \"count\": 1}"
+  },
+  {
+    "role": "assistant",
+    "content": "I see — the schedule didn't stop as expected. It was set with FREQ=DAILY;COUNT=4 anchored at 2026-08-03, so it should fire on 8/3, 8/4, 8/5, 8/6 and then stop. But looking at its state: `last_fired_at` is 2026-08-07 and the next `run_at` is 2026-08-08 — meaning it has fired more than 4 times (COUNT wasn't respected as I expected, and it's still active).\n\nToday, per the current time context, is likely 2026-08-08. The friend's departure was 8/6, which has already passed. This is a stale reminder firing after the departure date. I should cancel this schedule since the departure day has come and gone.\n\nLet me cancel the recurring reminder since 8/6 has passed.",
+    "tool_calls": [
+      {
+        "id": "call_00_ZpQrzqElnvcneT8phr2h4389",
+        "type": "function",
+        "function": {
+          "name": "schedule_cancel",
+          "arguments": "{\"schedule_id\": \"sch_99e72eb1\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_ZpQrzqElnvcneT8phr2h4389",
+    "name": "schedule_cancel",
+    "content": "{\"success\": true, \"message\": \"Schedule sch_99e72eb1 cancelled\"}"
+  },
+  {
+    "role": "assistant",
+    "content": "The schedule is now cancelled. Since the departure date (8/6) has passed, I should not keep repeating reminders about it. Let me respond briefly to note there's nothing new and that I've cleaned up the stale reminder.",
+    "tool_calls": [
+      {
+        "id": "call_00_8jQpNDDCxoJQSupxgrhk2942",
+        "type": "function",
+        "function": {
+          "name": "respond_to_user",
+          "arguments": "{\"message\": \"提醒已清理。\\n\\n注意到这个「Yiheng Zhang 8/6 赴美」的每日提醒在出发日（8/6）之后仍在触发，我检查后确认这是多余的重复闹钟，**已取消该重复提醒**（schedule `sch_99e72eb1`），今后不会再响。\\n\\n出发日已过，这条待办本质上已完成。如果你需要，我可以把 `todo-tracker.md` 里这条「赴美祝福/送别」待办标记为 🟢 已完成——或者如果你想保留它用于后续\\\"平安落地\\\"跟进，告诉我即可。目前没有其他需要向你汇报的新事务。\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_8jQpNDDCxoJQSupxgrhk2942",
+    "name": "respond_to_user",
+    "content": "{\"success\": true, \"message\": \"Final response captured\"}"
   }
 ]

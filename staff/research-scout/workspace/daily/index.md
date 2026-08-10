@@ -21,3 +21,5 @@
 | 2026-08-03 | arXiv "Can Agents Generalize to the Open World?" 等、AAAI 2026 收录 33 篇 LLM Agent 论文、TEN-Agent 语音 Agent 走红、Agent 工程落地趋势、AgentHPOBench（LLM-Agent 作序列式超参优化器）、Frontis-MA1 递归自改进 |
 | 2026-08-05 | 自进化 Agent 热点集群（AutoFOAM 2608.00003 驱动自然科学仿真、Autogenesis AGP、Q-Evolve）、AgentHPOBench、记忆架构影响语言涌现（2607.00233）、token 压缩资源库 |
 | 2026-08-06 | 自进化 Agent "验真 benchmark" ContinualSkillBench（2608.03874）、Agent 故障实时检测修复（2608.02464、框架可靠性）、Coverage-guided RL 训练搜索增强 Agent（2608.00969）、混合 LLM 增强 RL Agent（2608.03502）、记忆/上下文管理（2608.00007 / 2608.01285） |
+| 2026-08-07 | 自进化 Agent "冷静评估"加码：AgentStream（2608.00155，中科院+微软）流式场景评测—收益受模型能力门控、非单调、无单一大法；Agent 记忆伪造推理攻击与防御（2607.05029）；EXIF 面向自进化 agent 的训练方法（OpenReview） |
+| 2026-08-10 | 赛道变挤信号：OPD/Context-Distillation 生态爆发（thinkwee/AwesomeOPD ~813★ + chrisliu298/china10s 多个 awesome list、GitHub topic 28+ 仓库含清华 thunlp/OPD、OpenClaw-RL 5.6k★）；TTCD 测试时 Context Distillation（2608.01672，Princeton Jason D. Lee 组，长上下文记忆分配路线）；GitHub Trending 自主编码 Agent+记忆系统持续霸榜 |

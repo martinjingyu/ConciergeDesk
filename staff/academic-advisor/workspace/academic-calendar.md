@@ -11,6 +11,7 @@
 | 事项 | 日期 | 确认状态 |
 |------|-------------|----------|
 | **Graduate Student Orientation（GSRC 校级）** | **2026-09-17** | ✅ 已确认（GSRC 官网 Save the Date，欢迎性质/非强制） |
+| **iSTART @UCLA（国际生报到）** | 到校后尽快（具体时限待确认） | ✅ 已确认强制（Dashew Center 官网标注 mandatory） |
 | 开学（Instruction begins） | **约 2026-09-21** | 🔍 待确认 |
 | 选课窗口开放 | **约 8月中旬** | 🔍 待确认 |
 | 加课截止（Add deadline） | **约 开学后第2周五** | 🔍 待确认 |
@@ -54,4 +55,4 @@
 2. [ ] 确认 Fall 2026 选课/加课/退课截止日期（直接影响第3门课的选择时间）
 3. [ ] 确认 Thesis Committee 申报截止日期
 4. [ ] **确认 MSCS 系/Samueli 工程学院是否有部门级 orientation 及其是否强制**（校级 9/17 orientation 已确认欢迎性质非强制）
-5. [ ] 确认 Dashew Center 国际生报到/check-in 是否有必须完成的环节
+5. [ ] 确认 Dashew Center 国际生报到/check-in 是否有必须完成的环节 — **✅ 已确认：iSTART @UCLA 为强制国际生报到（2026-08-10 确认）**，具体时限待靖禺登录 Portal 确认

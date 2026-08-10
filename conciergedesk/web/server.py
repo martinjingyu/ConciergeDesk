@@ -790,6 +790,17 @@ async def shutdown_server(request: Request) -> dict:
     if client_host not in {"127.0.0.1", "::1", "localhost"}:
         raise HTTPException(status_code=403, detail="Shutdown is only allowed from localhost")
 
+    # os._exit(0) below is a hard kill -- no exception, no traceback, no cleanup, and
+    # uvicorn.run() is started with log_level="warning" so its own access log never
+    # shows this request either. Without this print, a shutdown call here is
+    # completely untraceable after the fact -- the process just vanishes. print()
+    # (not the suppressed uvicorn logger) so it always shows regardless of log_level.
+    print(
+        f"[shutdown] /api/shutdown called by {client_host}, "
+        f"user-agent={request.headers.get('user-agent', '?')!r} -- exiting in 0.25s",
+        flush=True,
+    )
+
     def _shutdown() -> None:
         import os
         time.sleep(0.25)

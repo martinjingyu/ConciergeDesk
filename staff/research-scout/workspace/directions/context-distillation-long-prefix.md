@@ -54,6 +54,19 @@
 - 与 **Agentic Training** 有关联：压缩=一种训练/适配手段
 - 若做成，直接缓解"Agent 系统上下文占用大量 context 预算"的规模化问题
 
+## 赛道竞争态势更新（2026-08-10）
+- **OPD/Context-Distillation 子领域生态爆发**：出现多个 curated awesome list（thinkwee/AwesomeOPD ~813★ 按 feedback signal 分类、chrisliu298/awesome-on-policy-distillation、china10s/awesome-opd），GitHub `on-policy-distillation` topic 已聚 28+ 仓库（含清华 thunlp/OPD ~889★、OpenClaw-RL ~5.6k★）。**说明"蒸馏进权重"子领域在高速膨胀，赛道在变挤。**
+- **新邻近工作 TTCD（2608.01672, 2026-08-03, Princeton Jason D. Lee 组）**：Test-Time Context Distillation——用长窗口 teacher 监督短窗口 student 的 fast weights（IP-TTCD 复用现有 MLP 参数），解决"长上下文记忆分配"问题，从头训练超过 DeltaNet/Gated DeltaNet/TTT。**同源不同目标**：TTCD 攻长对话/长文档记忆，未碰"结构化 tool 定义蒸馏 + Agent 场景"。仍印证靖禺差异化点（超窗口规模 + 结构化 tool 保留 + Agent 场景）目前未被触碰。
+  - **具体做法（精读 2026-08-10）**：基于 TTT（test-time training）框架——把序列相关的"fast weights"当隐藏状态，推理时在线更新。核心创新是把蒸馏从"离线两阶段"变成"在线测试时自监督目标"：
+    - 同一套共享冻结 backbone 跑两个滑动窗口 view：teacher（长窗口 wT）和 student（短窗口 wS<wT）。teacher 能看到 student 看不到的更早 token，所以 teacher 的 MLP 输出"多出来"的信息 = 远端历史对当前预测的贡献。
+    - **蒸馏损失**（hidden-state / MLP 输出层）：L_CD = ½‖y_student^S − stopgrad(y_teacher^T)‖²，teacher 的 y^T 用 stopgrader（不反向）。teacher 和 student 的隐藏状态差提供密集的自监督信号，指导模型"记忆对未来 token 预测至关重要的上下文"。
+    - **IP-TTCD**（In-Place 变体）：直接用模型已有的 SwiGLU MLP 的 down-projection 矩阵 W_down 当 fast weight。损失取负梯度就得到 chunk 级更新 W_down^(i) = W_down^(i-1) − η|C_i|[Y^S−stopgrad(Y^T)][Z^S]ᵀ——更新方向=teacher-student 残差（决定**写什么**），write key=student 自己的 MLP 激活（决定**何时可被检索**）。
+    - **并行化**：用 off-policy 近似（所有激活都用基础 W_down⁰ 算，更新因果累加）+ 轻量短因果卷积局部混合 + causal parallel scan，跑超长序列。
+    - **理论**（Proposition 1）：证明蒸馏更新把"早先 query 的 teacher-student 残差"存进 fast weights，后续对齐的相关 query 能读出——即上下文离窗后仍可复用。
+    - **实验**：从头训练超 DeltaNet/Gated DeltaNet/IP-TTT（760M 时 NIAH/RULER 长上下文吞吐翻倍以上，MAD 综合 82.1）；对现成预训练模型 SmolLM2-360M/1.7B、LLaMA-3.1-8B 做 continual pre-training 也能增加长上下文能力。代码 https://github.com/dangxingyu/ttcd。
+  - **与靖禺方向的本质区别**：TTCD 蒸馏的是"token 序列里远端历史的信息量/计算"（在线、随 token 演化、动态 recurrent state），目标是"让短窗口模型在不看全部历史时仍能想起远端事实"——仍属 **推理端/记忆分配** 范畴，跑的是每个序列在线更新的 fast weight；**不是**把"固定、超长、已知的 tool 定义 + 领域知识"离线蒸馏进**慢权重**（permanent weights）以释放 context window。前者的对象是流式进来的文本历史，后者的对象是静态系统知识。所以 TTCD 不占靖禺的"结构化静态 tool 集 + Agent 场景 + 超窗口离线蒸馏"差异化缝，但其"选择性写长期重要信息、可检索复用"的框架可作为靖禺方法设计的参考。
+- **行动含义**：把 AwesomeOPD 加入定期复查名单（尤其 Agent/具身 + 超长 context 两个分类），随时反查有无人切进"超窗口规模"的缝。窗口在缩，差异化要尽早锁定落地。
+
 ## 进入门槛 / 前置要求
 - 需要能跑 LLM 微调（LoRA/DPO 等）——依赖 GPU 算力
 - 需要 PyTorch + HuggingFace transformers 等工程基础

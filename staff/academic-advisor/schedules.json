@@ -3,12 +3,12 @@
     "id": "sch_7831f102",
     "prompt": "这是你设定的每日校园动态调研任务。\n\n请按以下流程执行：\n1. 访问 UCLA 校园动态信息源（CS系events、Samueli events、UCLA Calendar、Dashew Center、Career Center等），收集最新活动\n2. 筛选出对用户（CS研究生/AI Agent方向/求职导向）有价值的活动\n3. 按 ⭐学术 / 💼就业 / 🎉生活 三大类别整理\n4. 写入 workspace/daily/YYYY-MM-DD.md（今天日期）\n5. 如果没有值得推送的内容，简要说明原因即可，不要凑数\n\n当前为暑假低频阶段（周一/周四运行）。9/1 之后你需要自行切换为每日运行。\n\n完成后用 record_check_result 记录本次检查结果摘要。",
     "title": "📰 每日校园动态调研（暑假低频版）",
-    "run_at": "2026-08-10T08:00:00",
+    "run_at": "2026-08-13T08:00:00",
     "rrule": "FREQ=WEEKLY;BYDAY=MO,TH;UNTIL=20260901",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-07-28T10:23:36",
-    "last_fired_at": "2026-08-06T09:26:05"
+    "last_fired_at": "2026-08-10T09:28:01"
   },
   {
     "id": "sch_ad79dd7d",
