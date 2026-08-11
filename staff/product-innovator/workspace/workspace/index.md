@@ -73,7 +73,7 @@
 | LED台灯细分市场规模与趋势 `（LED desk lamp market size & trend）` | research | 2026-08-06 |
 | 微信小程序开发大赛赛事机会调研 `（WeChat Mini Program Contest opportunity research）` | research | 2026-08-06 |
 | 新一轮美国301关税卷土重来对照明出口影响 `（New US Section 301 tariffs & impact on lighting exports）` | research | 2026-08-07 |
-| 松下2026全屋智能发布会与智能模块国产化 `（Panasonic 2026 whole-home smart launch & smart-module localization）` | research | 2026-08-10 |
+| 松下2026全屋智能发布会与智能模块国产化 `（Panasonic 2026 whole-home smart launch & smart-module localization + TikTok viral sunset lamp）` | research | 2026-08-10 |
 | 美国独立技术服务公司-F1合规路径 `（own US technical services company - F1 compliance path）` | concepts | 2026-08-10 |
 | Cindy灯具独立站品牌出海 `（Cindy chandelier DTC brand idea）` | ideas | 2026-08-10 |
 | 2026-08-10 补充：朋友身份差异/地域性原则/CPT-OPT时间规则/自产自销独立站（并入concepts文件第六章） | concepts(追加) | 2026-08-10 |

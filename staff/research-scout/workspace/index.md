@@ -61,3 +61,4 @@ workspace/
 - [研究方向扫描](directions/index.md)
 - [机会追踪](opportunities/index.md)
 - [每日简报归档](daily/index.md)
+- [调研报告](research/index.md) —— 临时专题调研（如 GitHub 项目评估）

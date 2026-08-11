@@ -121,6 +121,58 @@ def test_staff_seed_skill_delete_removes_from_target(tmp_data_root):
     assert staff_api.private_skill_entries(staff_api.load_staff("seed-delete-target", refresh=True)) == []
 
 
+def test_skill_publish_shared_is_visible_to_every_staff_immediately(tmp_data_root):
+    """The whole point: unlike staff_seed_skill (one target staff's private folder),
+    a published shared skill shows up for a staff member who existed before the
+    publish AND one created after -- no seeding step, because skill_list/skill_view
+    (via staff.iter_shared_skills()) always reads the shared library live."""
+    from conciergedesk import staff as staff_api
+    from conciergedesk.tools.staff import _skill_list, _skill_publish_shared
+
+    staff_api.create_staff("existing-staff", "Was already here")
+
+    result = _skill_publish_shared(
+        {"name": "coordination-norm", "description": "How staff hand off work", "body": "1. Do X\n2. Do Y"}, {}
+    )
+    parsed = json.loads(result)
+    assert parsed["success"] is True
+
+    staff_api.create_staff("future-staff", "Created after the publish")
+
+    for name in ("existing-staff", "future-staff"):
+        listing = json.loads(_skill_list({}, {}))
+        shared_names = [s["name"] for s in listing["skills"] if s["scope"] == "shared"]
+        assert "coordination-norm" in shared_names, name
+
+
+def test_skill_publish_shared_delete_removes_it(tmp_data_root):
+    from conciergedesk.tools.staff import _skill_list, _skill_publish_shared
+
+    _skill_publish_shared({"name": "temp-shared", "description": "d", "body": "b"}, {})
+    listing = json.loads(_skill_list({}, {}))
+    assert "temp-shared" in [s["name"] for s in listing["skills"]]
+
+    result = _skill_publish_shared({"action": "delete", "name": "temp-shared"}, {})
+    assert json.loads(result)["success"] is True
+
+    listing = json.loads(_skill_list({}, {}))
+    assert "temp-shared" not in [s["name"] for s in listing["skills"]]
+
+
+def test_skill_publish_shared_delete_missing_fails_cleanly(tmp_data_root):
+    from conciergedesk.tools.staff import _skill_publish_shared
+
+    result = _skill_publish_shared({"action": "delete", "name": "nonexistent"}, {})
+    assert json.loads(result)["success"] is False
+
+
+def test_skill_publish_shared_validates_fields(tmp_data_root):
+    from conciergedesk.tools.staff import _skill_publish_shared
+
+    result = _skill_publish_shared({"name": "Not Valid Name!"}, {})
+    assert json.loads(result)["success"] is False
+
+
 def test_sync_chief_tools_is_a_noop_when_already_caught_up(tmp_data_root, monkeypatch):
     from conciergedesk import persona_chat, staff as staff_api
 
