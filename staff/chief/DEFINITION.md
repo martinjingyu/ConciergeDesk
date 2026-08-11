@@ -60,5 +60,6 @@ tools:
 - staff_seed_skill
 - memory_forget
 - talk_to_user
+- skill_publish_shared
 ---
 
