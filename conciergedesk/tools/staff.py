@@ -24,7 +24,9 @@ from .registry import json_result, registry
 
 _SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
-CHIEF_ONLY_TOOLS = {"staff_peek_memory", "staff_peek_files", "staff_seed_skill", "talk_to_user"}
+CHIEF_ONLY_TOOLS = {
+    "staff_peek_memory", "staff_peek_files", "staff_seed_skill", "skill_publish_shared", "talk_to_user",
+}
 """Registered globally (register_staff_tools() runs for every staff member so
 staff_list/memory/skill are available to all), but not something every staff member
 should get -- persona_chat._build_staff_registry() excludes this set from any staff
@@ -256,7 +258,10 @@ def _skill_view(args: dict, runtime: dict) -> str:
     return json_result(success=False, error=f"Skill not found (checked your private skills and the shared library): {name}")
 
 
-def _write_private_skill(root: Path, name: str, description: str, body: str) -> Path:
+def _write_skill_file(root: Path, name: str, description: str, body: str) -> Path:
+    """Same SKILL.md format regardless of which directory root is -- a staff member's
+    own private skills folder, another staff's (staff_seed_skill), or the shared
+    library everyone reads automatically (skill_publish_shared)."""
     frontmatter_text = yaml.safe_dump({"name": name, "description": description}, allow_unicode=True, sort_keys=False).strip()
     content = f"---\n{frontmatter_text}\n---\n{body}\n"
     skill_dir = root / name
@@ -265,7 +270,7 @@ def _write_private_skill(root: Path, name: str, description: str, body: str) -> 
     return skill_dir / "SKILL.md"
 
 
-def _delete_private_skill(root: Path, name: str) -> bool:
+def _delete_skill_file(root: Path, name: str) -> bool:
     skill_dir = root / name
     if not skill_dir.is_dir():
         return False
@@ -296,7 +301,7 @@ def _skill_manage(args: dict, runtime: dict) -> str:
         name = str(args.get("name") or "")
         if not name:
             return json_result(success=False, error="name is required")
-        if not _delete_private_skill(root, name):
+        if not _delete_skill_file(root, name):
             return json_result(success=False, error=f"No private skill named '{name}'")
         return json_result(success=True, message=f"Private skill '{name}' deleted")
     if action != "save":
@@ -305,7 +310,7 @@ def _skill_manage(args: dict, runtime: dict) -> str:
     if isinstance(validated, str):
         return json_result(success=False, error=validated)
     name, description, body = validated
-    path = _write_private_skill(root, name, description, body)
+    path = _write_skill_file(root, name, description, body)
     return json_result(success=True, message=f"Private skill '{name}' saved", path=str(path))
 
 
@@ -328,7 +333,7 @@ def _staff_seed_skill(args: dict, runtime: dict) -> str:
         name = str(args.get("name") or "")
         if not name:
             return json_result(success=False, error="name is required")
-        if not _delete_private_skill(target.skills_path, name):
+        if not _delete_skill_file(target.skills_path, name):
             return json_result(success=False, error=f"No private skill named '{name}' on {staff_name}")
         return json_result(success=True, message=f"Deleted private skill '{name}' from {staff_name}")
     if action != "save":
@@ -337,8 +342,36 @@ def _staff_seed_skill(args: dict, runtime: dict) -> str:
     if isinstance(validated, str):
         return json_result(success=False, error=validated)
     name, description, body = validated
-    path = _write_private_skill(target.skills_path, name, description, body)
+    path = _write_skill_file(target.skills_path, name, description, body)
     return json_result(success=True, message=f"Seeded private skill '{name}' into {staff_name}", path=str(path))
+
+
+def _skill_publish_shared(args: dict, runtime: dict) -> str:
+    """Chief-only (see CHIEF_ONLY_TOOLS): writes into SKILLS_DIR, the shared library
+    every staff member's system prompt already lists automatically (staff_system_
+    prompt()'s "Shared skill library" section, staff.iter_shared_skills()) -- unlike
+    staff_seed_skill (targets one specific staff's own private folder), this makes the
+    skill visible to every CURRENT staff member immediately and every FUTURE one too,
+    with no per-staff seeding step. Reuses the exact same private-skill file format
+    (SKILL.md with name/description frontmatter) -- iter_shared_skills() and this
+    module's own skill_manage don't need to know or care which directory a given skill
+    actually lives in."""
+    action = str(args.get("action") or "save")
+    if action == "delete":
+        name = str(args.get("name") or "")
+        if not name:
+            return json_result(success=False, error="name is required")
+        if not _delete_skill_file(staff_api.SKILLS_DIR, name):
+            return json_result(success=False, error=f"No shared skill named '{name}'")
+        return json_result(success=True, message=f"Deleted shared skill '{name}'")
+    if action != "save":
+        return json_result(success=False, error="action must be 'save' or 'delete'")
+    validated = _validate_skill_fields(args)
+    if isinstance(validated, str):
+        return json_result(success=False, error=validated)
+    name, description, body = validated
+    path = _write_skill_file(staff_api.SKILLS_DIR, name, description, body)
+    return json_result(success=True, message=f"Published shared skill '{name}' -- visible to every staff member now", path=str(path))
 
 
 _PEEK_MAX_CHARS = 20_000
@@ -556,11 +589,11 @@ def register_staff_tools() -> None:
             "description": (
                 "List skills available to you (name + description + scope). Two scopes: "
                 "\"private\" -- yours only, no other staff member can see these -- and \"shared\" "
-                "-- a pre-built library everyone can read but nobody can write to. Check this "
-                "before writing a new private skill, so you don't duplicate something already in "
-                "the shared library. Chief and every staff member use this same tool -- what you "
-                "see is scoped to your own private skills plus the shared library, never another "
-                "staff member's private ones."
+                "-- a library every staff member reads automatically (only chief can publish to "
+                "it, via skill_publish_shared). Check this before writing a new private skill, so "
+                "you don't duplicate something already in the shared library. Chief and every "
+                "staff member use this same tool -- what you see is scoped to your own private "
+                "skills plus the shared library, never another staff member's private ones."
             ),
             "parameters": {"type": "object", "properties": {}},
         },
@@ -584,7 +617,8 @@ def register_staff_tools() -> None:
             "description": (
                 "Save, update, or delete one of your own private, reusable skills -- procedural "
                 "memory for a task class you handle repeatedly, visible and editable by you only "
-                "(you cannot write to the shared library). Use this when you notice a pattern "
+                "(only chief can publish to the shared library, via skill_publish_shared). Use "
+                "this when you notice a pattern "
                 "worth keeping for next time: a checklist, a format you settled on, a mistake to "
                 "avoid. Check skill_list first -- if something close already exists in the shared "
                 "library, there's no need to duplicate it privately. `name` must be lowercase/"
@@ -635,6 +669,34 @@ def register_staff_tools() -> None:
             },
         },
         _staff_seed_skill,
+    )
+    registry.register(
+        "skill_publish_shared",
+        {
+            "description": (
+                "Save (or delete) a skill in the SHARED library -- unlike staff_seed_skill "
+                "(targets one specific staff member's own private folder), this makes the skill "
+                "visible to every current staff member immediately, and every future one too, "
+                "automatically (see skill_list/skill_view -- they always include the shared "
+                "library, no seeding step required). Use this for something genuinely reusable "
+                "across domains (a coordination convention, a naming norm, a cross-cutting "
+                "methodology), not something specific to one staff member's own work -- that "
+                "belongs in staff_seed_skill or the staff member's own skill_manage instead. "
+                "Same fields as skill_manage/staff_seed_skill; set action='delete' (only `name` "
+                "needed then) to remove one."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["save", "delete"], "description": "Defaults to 'save'."},
+                    "name": {"type": "string"},
+                    "description": {"type": "string"},
+                    "body": {"type": "string"},
+                },
+                "required": ["name"],
+            },
+        },
+        _skill_publish_shared,
     )
     registry.register(
         "staff_peek_memory",
