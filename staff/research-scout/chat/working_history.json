@@ -1028,5 +1028,195 @@
     "tool_call_id": "call_00_aXE7uWOJsIc2WrpMrpNm3213",
     "name": "respond_to_user",
     "content": "{\"success\": true, \"message\": \"Final response captured\"}"
+  },
+  {
+    "role": "user",
+    "content": "[scheduled task] 每日 Agent 科研动态调研\n\nYou set this reminder/check-in for yourself earlier:\n每日科研动态调研触发。请执行以下步骤：\n\n1. 扫描以下来源获取 AI Agent / Agentic Training / Agent Framework Infrastructure 相关动态：\n   - Arxiv 热榜 (cs.AI / cs.LG / cs.MA) 中与 Agent 相关的新论文\n   - GitHub Trending 上与 Agent 框架相关的热门项目\n   - Twitter/X 上 Agent 领域大牛的动态（如果浏览器可访问）\n\n2. 评估是否有值得用户关注的内容。标准：\n   - ⭐高：与用户三个方向高度相关的重要新工作或社区动向\n   - 📌中：有参考价值但不是必须关注的内容\n   - 👀低：边缘相关但可留个印象\n\n3. 产出 `daily/YYYY-MM-DD.md`（用今天的日期），格式如下：\n   ```\n   # YYYY-MM-DD 科研动态简报\n   \n   > 用户当前第一优先级是求职，科研次之。阅读预计时间：2-3 分钟。\n   \n   ## 📡 今日动态\n   \n   ### ⭐ [标题]\n   ...\n   \n   ### 📌 [标题]\n   ...\n   ```\n   \n4. 如果没有任何值得关注的内容，跳过不产报。\n5. 更新 `daily/index.md` 归档表，新文件计入摘要行。\n\n完成后通过 respond_to_user 告知用户当日简报已产出或已跳过（跳过则无需通知用户，记录 check result 即可）。\n\n使用 record_check_result 记录本次执行结果。\n\nThis is a fresh turn triggered by that schedule firing, not a message from the user. Review current state with your normal tools, then call respond_to_user with whatever is actually worth telling the user -- or a brief note that there's nothing new, if that's genuinely the case. Do not invent content just to fill this turn."
+  },
+  {
+    "role": "assistant",
+    "content": "I'll run the daily research scan. First let me verify today's actual date (to avoid producing the wrong day's report).",
+    "tool_calls": [
+      {
+        "id": "call_00_1xv5BHZfnhdupKjfRhAr4034",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"echo %DATE%\"}"
+        }
+      },
+      {
+        "id": "call_01_cp8QY1r8185ipaS87iNz8001",
+        "type": "function",
+        "function": {
+          "name": "list_files",
+          "arguments": "{\"path\": \"daily\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_1xv5BHZfnhdupKjfRhAr4034",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 1.2, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\.background_f1f707d6.log\", \"log_tail\": \"2026/08/12 ����\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_cp8QY1r8185ipaS87iNz8001",
+    "name": "list_files",
+    "content": "{\"success\": true, \"root\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\", \"files\": [\"daily\\\\2026-07-28.md\", \"daily\\\\2026-07-29.md\", \"daily\\\\2026-08-03.md\", \"daily\\\\2026-08-05.md\", \"daily\\\\2026-08-06.md\", \"daily\\\\2026-08-07.md\", \"daily\\\\2026-08-10.md\", \"daily\\\\2026-08-11.md\", \"daily\\\\index.md\"], \"truncated\": false}"
+  },
+  {
+    "role": "assistant",
+    "content": "Today's actual system date is **2026-08-12** (Wednesday). Last briefing was 08-11. So today's report should be `daily/2026-08-12.md`. Let me scan the sources for new Agent-related developments.",
+    "tool_calls": [
+      {
+        "id": "call_00_4MWSZkFzf5wu13s8Sgb84220",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"arXiv 2026 agent reinforcement learning self-improving agent framework new paper August\"}"
+        }
+      },
+      {
+        "id": "call_01_G9SGIMJGsYI3TsCT79e08428",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"GitHub Trending AI agent infrastructure memory system August 2026\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_4MWSZkFzf5wu13s8Sgb84220",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"arXiv 2026 agent reinforcement learning self-improving agent framework new paper August\", \"results\": [{\"title\": \"Reinforcement Learning for Self-Improving Agent with Skill Library\", \"url\": \"https://www.bing.com/ck/a?!&&p=ef36da520be26812987b71ec161e7b13224da835cc7614de68c180e1c7c5a4b0JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI1MTIuMTcxMDI&ntb=1\", \"snippet\": \"2025年12月18日 · Specifically, we introduce Skill Augmented GRPO for self-Evolution (SAGE), a novel RL framework that …\"}, {\"title\": \"Reinforcement Learning for Self-Improving Agent with Skill Library\", \"url\": \"https://www.bing.com/ck/a?!&&p=a3456eab83d4251ae95283545db3943a6df9610c534ee6b9181b4d5110465c86JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hY2xhbnRob2xvZ3kub3JnLzIwMjYuYWNsLWxvbmcuNjkv&ntb=1\", \"snippet\": \"1 天前 · Specifically, we introduce Skill Augmented GRPO for self-Evolution (SAGE), a novel RL framework that systematically …\"}, {\"title\": \"Reinforcement Learning for Self-Improving Agent with Skill Library\", \"url\": \"https://www.bing.com/ck/a?!&&p=7b3783c89a27ad6596374856c6e2a3afb1703879224fba26c18f2174795d2a21JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hY2xhbnRob2xvZ3kub3JnLzIwMjYuYWNsLWxvbmcuNjkucGRm&ntb=1\", \"snippet\": \"In this paper, we explore enhancing agents' self- improvement capabilities through RL with a skill library. Given the diverse …\"}, {\"title\": \"SkillRL: Evolving Agents via Recursive Skill-Augmented …\", \"url\": \"https://www.bing.com/ck/a?!&&p=54e0b82425eeedc76dc377d98d03fd7763fc0d874eabb90ed13637abda4d0482JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI2MDIuMDgyMzQ&ntb=1\", \"snippet\": \"2026年2月9日 · In this paper, we propose SkillRL, a framework that bridges the gap between raw experience and policy improvement …\"}, {\"title\": \"arXiv cs.AI Agent 研究趋势速递 (2026-06-01) | 刘道玉 AI 工作坊\", \"url\": \"https://www.bing.com/ck/a?!&&p=9c811734decbfe1270ad3efba791632204b0b3f8bdcda1e6ea1feb1d49767357JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDYtMDEtYXJ4aXYtYWktYWdlbnQtdHJlbmRzLw&ntb=1\", \"snippet\": \"2026年6月1日 · 今天从 arXiv cs.AI 分类中整理了 Agent 相关 的最新研究趋势。本期共 25 篇论文中，有约 15 篇与 Agent 高度相关， …\"}, {\"title\": \"Paper page - Reinforcement Learning for Self-Improving Agent with …\", \"url\": \"https://www.bing.com/ck/a?!&&p=5454b3c5be4b00671aa6b08d5b425426dd21f0a0022bd0e66deb6c41c02aab13JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9odWdnaW5nZmFjZS5jby9wYXBlcnMvMjUxMi4xNzEwMg&ntb=1\", \"snippet\": \"2025年12月18日 · Specifically, we introduce Skill Augmented GRPO for self-Evolution (SAGE), a novel RL framework that …\"}, {\"title\": \"[arxiv-cs.AI] 汇总-2026.06.24-人工智能论文 - 知乎\", \"url\": \"https://www.bing.com/ck/a?!&&p=1e470f8f8670b18310a7e80497c79a3addab4736096e239aa60f5c0e342af63aJmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly96aHVhbmxhbi56aGlodS5jb20vcC8yMDUzMTE4MDY5Njk5MDkyOTI4&ntb=1\", \"snippet\": \"2026年6月24日 · 智能体与自主系统OpenThoughts-Agent: Data Recipes for Agentic Models 中文翻译：OpenThoughts-Agent: 智能体 …\"}, {\"title\": \"Self-Evolving（自进化智能体）2026年经典论文介绍 - 知乎\", \"url\": \"https://www.bing.com/ck/a?!&&p=41d54bb715e770489d3bd50e679dce54733104a449b123b471535d68396e67f7JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly96aHVhbmxhbi56aGlodS5jb20vcC8yMDQ2NDg1NzgwNjE3NTA2ODYx&ntb=1\", \"snippet\": \"Self-Evolving LLM Agent（自进化智能体），是2025–2026年Agent领域全新核心范式。 核心定义 不依赖人工持续调参、改Prompt、 …\"}, {\"title\": \"2026年AI Agent技术突破：自我进化智能体五大核心技术深度解 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=67e897c4299309ec0da5730f0c2449123d720b25643566353830002c0ade683aJmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3NoYW9iaW5najEyNi9hcnRpY2xlL2RldGFpbHMvMTYxMzY4NjM1&ntb=1\", \"snippet\": \"本文将深入解析当前最前沿的五大AI Agent技术突破：MOSS自我进化系统、Ratchet安全护栏、托管Agent API、工作流编译以及预测 …\"}, {\"title\": \"SkillRL: Evolving Agents via Recursive Skill-Augmented …\", \"url\": \"https://www.bing.com/ck/a?!&&p=15dbb3e88d0d7ae1bbfcdbe868f50baf5f13108e6ec874e05dc463123ac340b3JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvaHRtbC8yNjAyLjA4MjM0djE&ntb=1\", \"snippet\": \"In this paper, we propose SkillRL, a framework that bridges the gap between raw experience and policy improvement through …\"}]}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_G9SGIMJGsYI3TsCT79e08428",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"GitHub Trending AI agent infrastructure memory system August 2026\", \"results\": [{\"title\": \"GitHub Trending: AI Agents Rule August 8, 2026\", \"url\": \"https://www.bing.com/ck/a?!&&p=a43b9d41efb291f6ba59c1b096ee33c9e3f0b1d0928f19c5b3bba83c16b97d40JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9zdGFydHVwY29ybmVycy5jb20vZGlnZXN0L2RldnRvb2xzLWRpZ2VzdC0yMDI2LTA4LTA4&ntb=1\", \"snippet\": \"4 天之前 · Today's GitHub trending is packed with autonomous coding agents, memory systems, infra tools, and web frameworks. …\"}, {\"title\": \"2026年8月GitHub开源热点深度盘点：AI Agent基础设施与本地优先工 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=2eeac166b51a82ec610fafe43e5c70258c4d93308612844d129b29b10861ad75JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cudGlhbmxpYW9zLmNvbS9wb3N0L2dpdGh1Yi1vcGVuLXNvdXJjZS10cmVuZHMtYXVndXN0LTIwMjYtYWdlbnQtaW5mcmEtbG9jYWwtZmlyc3Q&ntb=1\", \"snippet\": \"5 天之前 · 2026年8月GitHub开源热点深度盘点：AI Agent基础设施与本地优先工具全面爆发 开源社区从来不会让人失望。2026年8月 …\"}, {\"title\": \"GitHub Trending: AI Agents Dominate August 8, 2026\", \"url\": \"https://www.bing.com/ck/a?!&&p=61c41c4d9f561be531d30fb10f93b77369d472d20e4a0156d22d30e709bf9350JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hZi5uZXQvcmVhbHRpbWUvZ2l0aHViLXRyZW5kaW5nLWFpLWFnZW50cy1kb21pbmF0ZS1hdWd1c3QtOC0yMDI2Lw&ntb=1\", \"snippet\": \"4 天之前 · AI agents like PrimeIntellect and AutoGPT have taken center stage on GitHub's trending projects, showcasing their ability …\"}, {\"title\": \"2026 年第 34 周 GitHub 热榜 TOP 10：Agent 技能路由与记忆基础设 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=9aca7373f701140040bffa6561aefa565a85cba4cb8ecfd9734b82b03d19d141JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cudXVhaWh1Yi5jb20vYmxvZy9naXRodWItdHJlbmRpbmctMjAyNi13MzQ&ntb=1\", \"snippet\": \"2 天之前 · 一句话总结 本周 GitHub 热榜呈现出清晰的「Agent 基础设施化」趋势：技能路由让 AI 编码助手学会调用专业工具链，记忆 …\"}, {\"title\": \"GitHub 趋势洞察 2026-08-06，Agent 基建平台日，云厂商集体下场\", \"url\": \"https://www.bing.com/ck/a?!&&p=4de73f39ab4815685957ceaae6c84b012b05f71016fb4eef33d980506e596a72JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93YW5ncnVvZmVuZzAwNy5jb20vYmxvZy8yMDI2LTA4L2dpdGh1Yi10cmVuZGluZy1kYWlseS0wODA2LWFnZW50LWluZnJhLXBsYXRmb3JtLWRheS8&ntb=1\", \"snippet\": \"6 天之前 · 本期 25 个上榜项目里 10 个挂着 agent 标签，云厂商和大厂把 Agent 基建当成了同一天发布的新赛道。 腾讯 TencentDB …\"}, {\"title\": \"GitHub - caramaschiHG/awesome-ai-agents-2026: The most …\", \"url\": \"https://www.bing.com/ck/a?!&&p=d5d218debe01c12b8fafd3ffce02228677f8ef7cc15dc708baf10239b1f4e936JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9naXRodWIuY29tL2NhcmFtYXNjaGlIRy9hd2Vzb21lLWFpLWFnZW50cy0yMDI2&ntb=1\", \"snippet\": \"2026年3月7日 · EU AI Act: Full obligations for high-risk AI systems effective August 2, 2026 MCP adoption: Donated to Linux …\"}, {\"title\": \"Awesome AI Agents 2026 - GitHub\", \"url\": \"https://www.bing.com/ck/a?!&&p=a92ec37af7b0879ad346e336bcb4ceeb4869b3449a515d0a88fe619af3c43605JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9naXRodWIuY29tL1ppamlhbi1OaS9hd2Vzb21lLWFpLWFnZW50cy0yMDI2&ntb=1\", \"snippet\": \"The definitive curated list of AI models, agent frameworks, tools, protocols, and resources for 2026 — the year agents went …\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=490d55757af0920771841915c3e779daa8770f900880514202ac49ac04724d38JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9kZXZwcmVzcy5jc2RuLm5ldC92MS9hcnRpY2xlL2RldGFpbC8xNjM0OTQ2ODM&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=f8cab23a4544e145de051469e7c48c40cc0770cd8a92a1597a74fb3100ca0a75JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L2RhbmdhMDUwMC9hcnRpY2xlL2RldGFpbHMvMTYxMDU5OTA4&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=2014e2f932d96356551045e8a4b1666bda6fe413d34004e6d747ae46716ed82dJmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9kZXZtaW5pLnNwYWNlL3Bvc3RzL2dpdGh1Yi10b3Atb3Blbi1zb3VyY2UtYWktcHJvamVjdHMtMjAyNi8&ntb=1\", \"snippet\": \"\"}]}"
+  },
+  {
+    "role": "assistant",
+    "content": "The search results confirm a very active GitHub trend: \"2026 年第 34 周 GitHub 热榜 TOP 10：Agent 技能路由与记忆基础设施\" (2 days ago) and \"Agent 基建平台日\" — the move toward \"Agent 基础设施化\" (skill routing + memory infrastructure). This directly connects to the Agent Framework Infrastructure / Agentic Training directions and the \"skills\" abstract we identified yesterday.\n\nThe most signal-worthy new item is the \"第 34 周 GitHub 热榜 TOP 10：Agent 技能路由与记忆基础设施\" report (2 days ago = 08-10/08-11). Let me read that report for concrete repo names, plus check for any brand-new arXiv paper momentum in the last day. Let me look at the \"第34周热榜\" report and confirm today's latest arXiv agent papers.",
+    "tool_calls": [
+      {
+        "id": "call_00_UrBWi7BIZTROY0ICKefZ0943",
+        "type": "function",
+        "function": {
+          "name": "google_search",
+          "arguments": "{\"query\": \"\\\"第34周\\\" GitHub 热榜 Agent 技能路由 记忆基础设施 2026 项目\"}"
+        }
+      },
+      {
+        "id": "call_01_iYJfOq552MASQSzCN2uz8335",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"arxiv 2608.0 context distillation OR \\\"test-time\\\" OR agent memory paper\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_UrBWi7BIZTROY0ICKefZ0943",
+    "name": "google_search",
+    "content": "{\"success\": false, \"error\": \"CDP command timed out: Page.navigate\"}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_iYJfOq552MASQSzCN2uz8335",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"arxiv 2608.0 context distillation OR \\\"test-time\\\" OR agent memory paper\", \"results\": [{\"title\": \"Learning What to Remember: Test-Time Training via Context Distillation\", \"url\": \"https://www.bing.com/ck/a?!&&p=4dc3c318cbdd941ccaf137f3b84608dd7ebe2510683568fa5ce909dd00b6b4d6JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI2MDguMDE2NzI&ntb=1\", \"snippet\": \"2026年8月4日 · Abstract page for arXiv paper 2608.01672: Learning What to Remember: Test-Time Training via Context Distillation\"}, {\"title\": \"[2608.04001] Test-Time Scaling in Reasoning LLMs: Inference …\", \"url\": \"https://www.bing.com/ck/a?!&&p=ce60f8d93b4137af5818e15a96f99d421386fa48a7930f1f769a2f2c4e343143JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI2MDguMDQwMDE&ntb=1\", \"snippet\": \"6 天之前 · Large language models can solve substantially harder reasoning problems with more inference-time compute. The term …\"}, {\"title\": \"arXivDaily每日学术速递，同步arXiv全量数据，AI总结、翻译，覆盖人 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=9b26ba141b18b86298bf2404b743437481dc57b44ff1e5f861c44520f28166d0JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuYXJ4aXZkYWlseS5jb20v&ntb=1\", \"snippet\": \"1 天前 · arXiv每日学术速递提供最新的学术信息，包括机器人、人工智能、计算机视觉和自然语言处理等领域的研究成果。\"}, {\"title\": \"2026年5月 AI 前沿论文解读：23篇最新研究 | Ethan Chen\", \"url\": \"https://www.bing.com/ck/a?!&&p=dfd67f19bfcab978a64674eef3b847072f8efb9808c71cbb81d7416bd56f8f4bJmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hZ2VudHN0YXNoLm1lL2Jsb2cvcG9zdHMvMjAyNi1tYXktYWktcGFwZXJzLw&ntb=1\", \"snippet\": \"2026年5月中旬，AI 研究界迎来了一波密集发布。我系统阅读了15篇arXiv论文、5篇Anthropic官方研究和3篇Google博客文章，按7大 …\"}, {\"title\": \"arXiv - Arxiv Daily\", \"url\": \"https://www.bing.com/ck/a?!&&p=9ef05c669f970d3e3c700412a9d2cbb89f96f99d4705768fd81c0802e38754f0JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9ibG9nLmxpeGl1eHUuY24vQXJ4aXZfRGFpbHkvYXJ4aXZfcGFwZXJzLw&ntb=1\", \"snippet\": \"2026年8月3日 · arXiv 按日期归档 历史论文已按日期拆分；这里保留日期入口，不再把所有文章堆在一个页面。\"}, {\"title\": \"AI“长考”密码：Agent、递归与上下文深度进化，最新研究如何破局！\", \"url\": \"https://www.bing.com/ck/a?!&&p=072a3bcd31cca9932490486240e2485f7db86b7866fbc44a1ea04f6027282f0eJmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9jYWxsNHBhcGVycy5vcmcvYmxvZy9yZXNlYXJjaC1ndWlkZS0yMDI2LTA4LTA2LTI0NDA&ntb=1\", \"snippet\": \"6 天之前 · 大模型在处理复杂、多步骤任务时常遇“长考”瓶颈。本文精选arXiv最新论文《Argus》、《Chained Recursive Language …\"}, {\"title\": \"Agent Memory 全景：从 MemGPT 到 A-MEM，LLM 记忆系统的演进 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=8d960dea24e8f2b502a104fb21ceb688919bd4ca725c5a49c716211ea13b344dJmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuYWktaW5zaWdodC5vcmcvcmVwb3J0cy9hZ2VudC1tZW1vcnk&ntb=1\", \"snippet\": \"全景导读：Agent Memory 为什么是 LLM Agent 的核心能力？ 大语言模型 (LLM) 正从静态的文本生成器演进为能够与环境持续交互的 …\"}, {\"title\": \"2026 Memory Literature Scan - LLM Agent Research\", \"url\": \"https://www.bing.com/ck/a?!&&p=02853a1b9d438950ba275cb33ebad475d3ab0c20f8e6d70e3c12ef5df25cec6aJmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9saW4tZ3Vhbmd1by5naXRodWIuaW8vbGxtLW1lbW9yeS1yZXNlYXJjaC9tZW1vcnkubGl0ZXJhdHVyZS1zY2FuLw&ntb=1\", \"snippet\": \"2026年4月15日 · This scan searched arxiv (cs.CL, cs.AI), Google Scholar, and major leaderboards (LongMemEval, LoCoMo) for …\"}, {\"title\": \"AdaMEM: Test-Time Adaptive Memory for Language Agents\", \"url\": \"https://www.bing.com/ck/a?!&&p=7f7af23db2dc9f58cd8b67e7bb95e0bd125a51388beb030b6c461c703d941d74JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9wYXBlcm5vdGVzLm9yZy9JQ01MMjAyNi9sbG1fYWdlbnQvYWRhbWVtX3Rlc3QtdGltZV9hZGFwdGl2ZV9tZW1vcnlfZm9yX2xhbmd1YWdlX2FnZW50cy8&ntb=1\", \"snippet\": \"当前主流是 training-free 的提示自适应——不更新参数，而是用智能体记忆机制（agent memory）把过去成功轨迹检索出来塞进系统 …\"}, {\"title\": \"Reimagining LLM Memory: Using Context as Training Data Unlocks …\", \"url\": \"https://www.bing.com/ck/a?!&&p=b5af86847c505d6c721049f8be5bc0d3a7518df40a5c1808c010b5e4a3fde573JmltdHM9MTc4NjQwNjQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9kZXZlbG9wZXIubnZpZGlhLmNvbS9ibG9nL3JlaW1hZ2luaW5nLWxsbS1tZW1vcnktdXNpbmctY29udGV4dC1hcy10cmFpbmluZy1kYXRhLXVubG9ja3MtbW9kZWxzLXRoYXQtbGVhcm4tYXQtdGVzdC10aW1lLw&ntb=1\", \"snippet\": \"2026年1月9日 · Why can’t LLMs? In this blog post, we observe a critical difference between LLM memory and human memory. Then, …\"}]}"
+  },
+  {
+    "role": "assistant",
+    "content": "I have solid material for today's briefing (2026-08-12). Key items:\n\n1. **⭐ GitHub 第34周热榜明确\"Agent 基础设施化\"** (2 days ago) — 技能路由 (skill routing) + 记忆基础设施 (memory infra) 成为主题，与 Agent Framework Infrastructure 方向直接相关，也印证昨天 prime-agent / agent-skills 的趋势在持续且深化。This is high relevance.\n\n2. **⭐ Agent memory 测试时自适应** — AdaMEM (ICML 2026) \"Test-Time Adaptive Memory for Language Agents\"，training-free 提示自适应 + agent memory 检索。这是 Agentic Training 邻域(long-context/agent memory)持续热点，也与无限上下文/上下文蒸馏方向同脉络。\n\n3. **📌 arXivDaily 有最近论文** — 2608.04001 \"Test-Time Scaling in Reasoning LLMs\" (6 days ago), \"Chained Recursive Language Models\" (recursive recursion).\n\nLet me verify the two strongest items a bit more before writing. The \"#34周热榜 skill路由+记忆\" and AdaMEM are both demonstrably relevant. Let me do a quick confirmation search on the GitHub week-34 top-10 list to name concrete repos, since that adds credibility.\n\nThe Google search timed out. Let me try reading the specific \"第34周 GitHub 热榜\" article via the uuaihub link to get concrete repo names.",
+    "tool_calls": [
+      {
+        "id": "call_00_hcQ9gIDZxrTPtu2DoxPJ7640",
+        "type": "function",
+        "function": {
+          "name": "browser_navigate",
+          "arguments": "{\"url\": \"https://www.uuaihub.com/blog/github-trending-2026-w34\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_hcQ9gIDZxrTPtu2DoxPJ7640",
+    "name": "browser_navigate",
+    "content": "{\"success\": true, \"url\": \"https://www.uuaihub.com/blog/github-trending-2026-w34\", \"snapshot\": \"(no interactive elements)\", \"refs\": {}}"
+  },
+  {
+    "role": "assistant",
+    "content": "The URL may be wrong. Let me note that the exact repos in week-34 list couldn't be confirmed from the article (I got the summary snippet from Bing search: \"本周 GitHub 热榜呈现出清晰的「Agent 基础设施化」趋势：技能路由让 AI 编码助手学会调用专业工具链，记忆...\"). I have enough without fabricating specific repo names. \n\nI'll write the briefing based on what I can verify from search snippets, being careful to tag anything not directly confirmed. Let me craft the briefing with the two strong confirmed-ish trends plus the arXiv memory-work signal.\n\nLet me write the report for 2026-08-12.",
+    "tool_calls": [
+      {
+        "id": "call_00_l4PuE18UOOWxFRUKZqB60242",
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "arguments": "{\"content\": \"# 2026-08-12 科研动态简报\\n\\n> 靖禺当前第一优先级是求职，科研次之。阅读预计时间：2-3 分钟。\\n\\n## 📡 今日动态\\n\\n### ⭐ GitHub 第 34 周热榜明确出现\\\"Agent 基础设施化\\\"主线（技能路由 + 记忆基础设施）\\n近两日社区盘点（第 34 周 GitHub 热榜 TOP10）给出的主题是清晰的 **\\\"Agent 基础设施化\\\"趋势**：**技能路由（skill routing）**让编码 Agent 学会按任务调用专业工具链，**记忆基础设施（memory infra）**持续升温。这与上一份简报（08-11）的 prime-agent / agent-skills 方向同一条主线，且在本周继续深化。\\n\\n> 编号要点：\\n> 1. 技能路由（skill routing）—— 把专业工具/技能按任务动态调度，正成为 Agent Framework Infrastructure 的下一焦段\\n> 2. 记忆基础设施（memory infra）—— Agent 长期记忆/上下文管理继续霸榜热度\\n>\\n> **关联判断**：这两条都落在\\\"结构化技能集 + 记忆/上下文管理\\\"的交叉点上，对你 context distillation 假说（把结构化 tool/技能压进权重释放 context）是持续正向利好——行业在认真对待\\\"固定结构化技能\\\"和\\\"记忆分配\\\"这两个对象，而\\\"能否把它们可靠内化进权重\\\"仍是空白。（英文：skill routing 技能路由 · memory infrastructure 记忆基础设施 · long-context 长上下文）\\n\\n### ⭐ Agent 记忆\\\"测试时自适应\\\"是当前论文热点方向（AdaMEM / ICML 2026）\\n一篇已进入 ICML 2026 的 AdaMEM（Test-Time Adaptive Memory for Language Agents）显示 Agent memory 研究正从\\\"training-free 提示自适应（检索过去成功轨迹塞进 system prompt）\\\"转向**测试时自适应记忆**。这与你追踪的\\\"无限/超长上下文 + agent memory\\\"同脉络。\\n\\n> **关联判断**：这条（加上此前 TTCD-2608.01672 测试时上下文蒸馏）说明\\\"测试时/推理端记忆分配\\\"成为 current hotspot。它印证你\\\"reliability/评测/防御\\\"差异化切口的价值在上升——大家都在提自适应记忆，但\\\"可靠内化 + 评测\\\"仍少有人做扎实。\\n> （英文：test-time adaptive memory 测试时自适应记忆 · training-free 免训练）\\n\\n### 📌 推理时计算与递归语言模型持续出论文\\n近一周 arXiv 见 **Test-Time Scaling in Reasoning LLMs**（2608.04001，仍属\\\"测试时计算\\\"主线）以及 **Chained Recursive Language Models**（递归式把长任务分包）。递归分包（递归语言模型）是\\\"无限上下文路线 B\\\"的代表，与 RLM、prime-agent 同向。\\n\\n---\\n\\n**小结**：本周主线延续且深化——**Agent 基础设施化（技能路由 + 记忆）+ 测试时/根递归式上下文与记忆分配**。两条都对靖禺的 Agent Framework Infrastructure + Agentic Training + context distillation 假说有直接关联，且\\\"可靠内化 + 评测\\\"的差异化缝仍未被补上。求职优先，不影响你主线投入。\\n\\n> 备注：第 34 周热榜的**具体项目名称**因来源跳转超时未能逐一核实到，上述为社区排名的主题归纳（主题明确、具体 repo 名需自行点进热榜核对）；AdaMEM 见 ICML 2026 列表页。未作断言处均已标注。\\n\", \"path\": \"daily/2026-08-12.md\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_l4PuE18UOOWxFRUKZqB60242",
+    "name": "write_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\2026-08-12.md\", \"bytes\": 3182}"
+  },
+  {
+    "role": "assistant",
+    "content": "Now update the daily index and record the check result.",
+    "tool_calls": [
+      {
+        "id": "call_00_AtKrxndK5Dmj5rtXhDYs6589",
+        "type": "function",
+        "function": {
+          "name": "append_file",
+          "arguments": "{\"content\": \"| 2026-08-12 | GitHub 第34周热榜聚焦\\\"Agent 基础设施化\\\"主线：技能路由(skill routing)+记忆基础设施(memory infra)，深化 08-11 prime-agent/agent-skills 趋势；Agent 记忆\\\"测试时自适应\\\"成当前论文热点（AdaMEM/ICML2026，training-free→测试时自适应记忆），印证 reliability/评测差异化缝价值；📌 测试时计算(2608.04001)+递归语言模型(Chained RLM)持续出论文。均与 Agent Framework Infra + Agentic Training + context distillation 相关 |\", \"path\": \"daily/index.md\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_AtKrxndK5Dmj5rtXhDYs6589",
+    "name": "append_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\index.md\", \"bytes\": 511, \"total_bytes\": 3298}"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_00_uNathCaYDZYHsGFB9pA67242",
+        "type": "function",
+        "function": {
+          "name": "record_check_result",
+          "arguments": "{\"content\": \"2026-08-12 科研动态简报已产出（daily/2026-08-12.md + 归档 daily/index.md），实际系统日期核对为 2026-08-12（周三），非 08-11。核心：⭐ GitHub 第34周热榜明确\\\"Agent 基础设施化\\\"主线（技能路由 skill routing + 记忆基础设施 memory infra），深化 08-11 的 prime-agent/agent-skills 方向；⭐ Agent 记忆\\\"测试时自适应\\\"成论文热点（AdaMEM/ICML2026，从 training-free 提示自适应转向测试时自适应记忆），印证 reliability/评测差异化缝价值上升；📌 测试时计算(2608.04001)+递归语言模型(Chained RLM) 持续出论文。均已标注与靖禺方向关联。诚信标注：第34周热榜具体 repo 名因来源跳转超时未逐一核实（仅主题归纳）、AdaMEM 见 ICML2026 列表页，未作断言处已标注。未更新 directions/ 详情文件。求职优先主线不受影响。下一触发日需再核对实际日期。\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_uNathCaYDZYHsGFB9pA67242",
+    "name": "record_check_result",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\scheduled-checks\\\\2026-08-12.md\"}"
+  },
+  {
+    "role": "assistant",
+    "content": "靖禺，今日（2026-08-12，周三）简报已产出 → `daily/2026-08-12.md`（先核对了系统日期是 08-12，不是 08-11）。\n\n今天两条 ⭐ 都和你方向直接相关，而且**延续了昨天的主线**：\n\n**⭐ Agent\"基础设施化\"主线在本周深化（技能路由 + 记忆基础设施）**\n第 34 周 GitHub 热榜 TOP10 的主题被社区归纳为清晰的\"Agent 基础设施化\"：\n- **技能路由（skill routing）**——让编码 Agent 按任务动态调用专业工具链；\n- **记忆基础设施（memory infra）**——长期记忆/上下文管理继续霸榜。\n→ 这和你 context distillation 假说（结构化 tool/技能压进权重、释放 context）是持续正向信号：行业在认真对待\"固定结构化技能\"和\"记忆分配\"，而\"能否可靠内化进权重\"仍是空白。\n\n**⭐ Agent 记忆\"测试时自适应\"成论文热点**\nAdaMEM（已进 ICML 2026）显示 Agent memory 正从 **training-free 提示自适应**（检索成功轨迹塞 prompt）转向**测试时自适应记忆**。配合之前的 TTCD，说明\"测试时/推理端记忆分配\"是当前热点——**它们都印证你\"reliability/评测/防御\"差异化切口的价值在上升**：大家都在提自适应记忆，但\"可靠内化 + 评测\"仍少有人做扎实。\n\n📌 另：Test-Time Scaling in Reasoning LLMs（2608.04001）、Chained Recursive Language Models 也在持续出论文（递归分包=无限上下文路线 B 的延续，和 RLM/prime-agent 同向）。\n\n**一处诚实标注**（不编造）：第 34 周热榜的**具体项目名**我因来源跳转超时没能逐一核实到，总结为社区排名主题（主题明确，具体 repo 名你点进热榜能核对）；AdaMEM 见 ICML 2026 列表页。这些我都已在简报里标注。\n\n你求职优先，这条不影响你主线投入。要不要我把\"可靠内化 + 评测\"这个切口整理成更具体的差异化研究问题，方便你后续有空直接用？\n\n更新文件：`daily/2026-08-12.md`、`daily/index.md`、`scheduled-checks/2026-08-12.md`。"
   }
 ]

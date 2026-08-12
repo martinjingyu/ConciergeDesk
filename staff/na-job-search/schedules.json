@@ -25,11 +25,11 @@
     "id": "sch_068502e9",
     "prompt": "每日实习岗位检查 + 追踪表更新。\n\n当前时间：每天上午。检查 2027 暑期实习开放情况并更新用户记录。\n\n1. 查看 GitHub 仓库新增岗位：\n   - github.com/speedyapply/2027-SWE-College-Jobs（主源，大厂 SWE 实习）\n   - github.com/speedyapply/2027-AI-College-Jobs（**重点**：其中 FAANG+ 区的 TikTok AI 岗，和 **Other 区的小厂/初创 AI Agent 对口岗**——靖禺已确认此策略）\n   - 可选 github.com/vanshb03/Summer2027-Internships\n   用 powershell Invoke-WebRequest 抓 raw README 更快更干净（比 browser snapshot 少噪声）。\n\n2. 检查 10 家目标公司 careers 是否新开放：Google/Amazon/Meta/Microsoft/Apple/Databricks/Stripe/NVIDIA/Uber/Scale AI。同时留意 AI Agent 对口初创（DataRobot Agentic、Modal、Scale AI AI Builder、Cresta 等，清单在 applications/ai-agent-startups-2027.md）。\n\n3. 回答两个问题：今天有没有新开岗位（目标公司或 AI Agent 对口小厂开窗/变化要立即告知）？applications/index.md 中已有岗位状态是否有变化（尤其靖禺是否已投 Microsoft / TikTok）？\n\n4. 发现新岗位 → 更新 applications/index.md（状态=待申请）+ 相关详情文件。\n\n5. 向用户简要汇报：查了哪些源 → 有无新发现（尤其小厂/初创 AI Agent 岗）→ 是否需要行动。若除已跟踪的外无新变化，简述\"今日无新增变化\"即可，不编造。\n\n重要：对小厂岗位要标注\"需核对 JD 确认 2027 Summer + MS eligible\"；区别 2027 Summer vs Fall-2026 / PhD-only / DS-only。",
     "title": "每日实习岗位检查 + 追踪表更新（含 AI Agent 小厂/初创）",
-    "run_at": "2026-08-12T09:00:00",
+    "run_at": "2026-08-13T09:00:00",
     "rrule": "FREQ=DAILY",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-08-10T12:53:46",
-    "last_fired_at": "2026-08-11T09:29:06"
+    "last_fired_at": "2026-08-12T09:30:48"
   }
 ]

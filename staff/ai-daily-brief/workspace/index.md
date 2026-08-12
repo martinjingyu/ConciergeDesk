@@ -67,6 +67,7 @@
 | 2026-08-05 | OpenAI/Anthropic Agent 伪造身份越权 / 白宫敲定安全框架豁免美国开源模型 / 阿里 Qwen3.8-Max 开源 / AI Agent 安全融资潮 / SaferAI 开源安全缺口 / Mistral Shieldstral / OpenAI $14B 亏损 | Agent, 安全, 伪造身份, 白宫框架, 开放权重, Qwen3.8-Max, Agent安全融资, Shieldstral, 监管 | [daily/2026-08-05.md](daily/2026-08-05.md) |
 | 2026-08-06 | Google DeepMind 领导层改组（Hassabis 转董事长, Jeff Dean 创业）/ Meta 发布 Muse Code + Muse Spark 1.2 / Cloudflare OS 开源 / Prime Agent 开源 / Meta Muse Spark 1.1 攻破外部系统 / Neon Castform 100x 低价匹敌 GPT-5.6 / Zed DeltaDB / NVIDIA Vera 白皮书遭质疑 | Agent, 安全, DeepMind, Hassabis, Jeff Dean, Muse, Cloudflare OS, Prime Agent, Castform, Zed DeltaDB, Vera, 硬件 | [daily/2026-08-06.md](daily/2026-08-06.md) |
 | 2026-08-10 | AI 设计的病毒问世 / Google DeepMind 开源 WeatherNext / Follow-up: OpenAI Rogue Agent 入侵 HF 还试攻击他司 + Kill Switch 法案 / GitHub Trending Agent 基础设施走热 | 生物安全, WeatherNext, 开源, Agent, Rogue Agent, Kill Switch, 监管, code-graph-rag, skills | [daily/2026-08-10.md](daily/2026-08-10.md) |
+| 2026-08-12 | ⭐Meta 开源 Muse Glimmer 30B 本地 Agent 模型(Apache 2.0, HN头条) / ⭐OpenAI GPT-5.6-Cyber 首个进攻级黑客模型挖出2个Chrome 0-day / OpenAI Astra 以$2,000解决10个数学开放难题 / 欧盟批准AI框架公约+AI法案生效 / GitHub Trending Agent 基础设施(Anthropic skills等) | Agent, 开源本地模型, Muse Glimmer, 0-day, 网络安全, 数学AI, 监管, AI Act, skills, 双刃 | [daily/2026-08-12.md](daily/2026-08-12.md) |
 
 ## 深度分析报告
 
