@@ -39,8 +39,8 @@
     "run_at": "2026-08-13T08:30:00",
     "rrule": null,
     "attach_check_results": null,
-    "active": true,
+    "active": false,
     "created_at": "2026-08-12T09:35:10",
-    "last_fired_at": null
+    "last_fired_at": "2026-08-13T09:30:04"
   }
 ]

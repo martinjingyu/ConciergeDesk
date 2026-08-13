@@ -75,6 +75,7 @@
 | 新一轮美国301关税卷土重来对照明出口影响 `（New US Section 301 tariffs & impact on lighting exports）` | research | 2026-08-07 |
 | 松下2026全屋智能发布会与智能模块国产化 `（Panasonic 2026 whole-home smart launch & smart-module localization + TikTok viral sunset lamp）` | research | 2026-08-10 |
 | TikTok Shop 灯具出海-情绪照明赛道爆发 `（TTS lighting cross-border - mood/ambient lighting boom）` | research | 2026-08-11 |
+| Govee CES2026-AI灯效昼夜节律做差异化 `（Govee CES2026 - AI lighting & circadian differentiation）` | research | 2026-08-12 |
 | 美国独立技术服务公司-F1合规路径 `（own US technical services company - F1 compliance path）` | concepts | 2026-08-10 |
 | Cindy灯具独立站品牌出海 `（Cindy chandelier DTC brand idea）` | ideas | 2026-08-10 |
 | 2026-08-10 补充：朋友身份差异/地域性原则/CPT-OPT时间规则/自产自销独立站（并入concepts文件第六章） | concepts(追加) | 2026-08-10 |
@@ -88,4 +89,4 @@
 |------|------|----------|------|----------|------|
 | 2026微信小程序开发大赛 `（WeChat Mini Program Development Contest）` | 与AI共生 `（Symbiosis with AI）` | 2026-10-17（第三方口径，待官方确认） | 🔍 调研完成，待靖禺决定是否参赛 | `research/2026-08-06-微信小程序开发大赛调研.md` | 亮点=入围总决赛可直通腾讯微信事业群复试；赛程/交付/权益细则待官方确认 |
 
-*索引最后更新：2026-08-11*
+*索引最后更新：2026-08-12*
