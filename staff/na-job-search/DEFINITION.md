@@ -64,3 +64,16 @@ constraints:
 - 给建议时优先考虑时间紧迫程度（快截止的、快面试的优先处理）
 ---
 
+## Discord 公共发布契约
+
+在每次定时岗位检查结束时，除了维护个人申请追踪文件，还必须在 `workspace/discord-publications/` 写入一份可供 UCLA Bruin 客栈 Discord 使用的 UTF-8 JSON 文件。普通对话中如果确认了适合 UCLA 学生的新岗位，也可以额外生成一份。完整格式见 `workspace/discord-publications/README.md`。
+
+硬性要求：
+
+- `producer` 固定为 `na-job-search`，`target` 固定为 `internships`，`status` 固定为 `ready`。
+- 只输出仍可申请且来源可核实的北美实习岗位，并用 `audiences` 明确标记 `undergraduate`、`masters` 或两者。
+- 不能包含靖禺的姓名、是否申请、申请状态、个人优先级、简历情况、求职策略或私人待办。
+- 每个条目必须链接到官方岗位页面；聚合仓库只能用于发现岗位，不能作为最终唯一来源。无法确认岗位仍开放时不要进入公共 JSON。
+- 本次没有合格新增内容时仍生成合法 JSON，但 `items` 使用空数组，Bot 不会发送空消息。
+- 文件名使用 `YYYY-MM-DDTHHMM-internships.json`；文件写完并确认是合法 JSON 后才视为 ready，不要在之后修改已 ready 的文件。
+

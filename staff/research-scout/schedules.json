@@ -3,11 +3,11 @@
     "id": "sch_21a7c035",
     "prompt": "每日科研动态调研触发。请执行以下步骤：\n\n1. 扫描以下来源获取 AI Agent / Agentic Training / Agent Framework Infrastructure 相关动态：\n   - Arxiv 热榜 (cs.AI / cs.LG / cs.MA) 中与 Agent 相关的新论文\n   - GitHub Trending 上与 Agent 框架相关的热门项目\n   - Twitter/X 上 Agent 领域大牛的动态（如果浏览器可访问）\n\n2. 评估是否有值得用户关注的内容。标准：\n   - ⭐高：与用户三个方向高度相关的重要新工作或社区动向\n   - 📌中：有参考价值但不是必须关注的内容\n   - 👀低：边缘相关但可留个印象\n\n3. 产出 `daily/YYYY-MM-DD.md`（用今天的日期），格式如下：\n   ```\n   # YYYY-MM-DD 科研动态简报\n   \n   > 用户当前第一优先级是求职，科研次之。阅读预计时间：2-3 分钟。\n   \n   ## 📡 今日动态\n   \n   ### ⭐ [标题]\n   ...\n   \n   ### 📌 [标题]\n   ...\n   ```\n   \n4. 如果没有任何值得关注的内容，跳过不产报。\n5. 更新 `daily/index.md` 归档表，新文件计入摘要行。\n\n完成后通过 respond_to_user 告知用户当日简报已产出或已跳过（跳过则无需通知用户，记录 check result 即可）。\n\n使用 record_check_result 记录本次执行结果。",
     "title": "每日 Agent 科研动态调研",
-    "run_at": "2026-08-13T20:00:00",
+    "run_at": "2026-08-14T20:00:00",
     "rrule": "FREQ=DAILY",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-07-28T10:34:15",
-    "last_fired_at": "2026-08-13T09:30:04"
+    "last_fired_at": "2026-08-14T10:07:06"
   }
 ]

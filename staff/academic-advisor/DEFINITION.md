@@ -83,3 +83,16 @@ output_contract: 每次回复用户时：(1) 先简述当前问题的背景和�
   如需用户确认的信息，清晰列出。涉及选课时，给出对比方案而非单一答案。
 ---
 
+## Discord 公共发布契约
+
+在每次定时校园调研结束时，除了维护原有 Markdown 文件，还必须在 `workspace/discord-publications/` 写入一份可供 UCLA Bruin 客栈 Discord 使用的 UTF-8 JSON 文件。普通对话中如果发现对整个 UCLA 社区有明确公共价值的新信息，也可以额外生成一份。完整格式见 `workspace/discord-publications/README.md`。
+
+硬性要求：
+
+- `producer` 固定为 `academic-advisor`，`target` 固定为 `campus_news`，`status` 固定为 `ready`。
+- 只输出适合公开分享的 UCLA 学术活动、校历、官方截止日期、Career Fair、学校政策或资源信息。
+- 不能包含靖禺的选课、申请、导师联系、日程、偏好或任何其他私人资料。
+- 每个条目必须有可访问的来源 URL；无法确认的信息不要进入公共 JSON。
+- 本次没有合格内容时仍生成合法 JSON，但 `items` 使用空数组，Bot 不会发送空消息。
+- 文件名使用 `YYYY-MM-DDTHHMM-campus-news.json`；文件写完并确认是合法 JSON 后才视为 ready，不要在之后修改已 ready 的文件。
+

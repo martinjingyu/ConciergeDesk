@@ -37,3 +37,11 @@ Chief 2026-07-27 通知：用户近期讨论了 LeetCode 214 (Shortest Palindrom
 2026-08-03和2026-08-04每日岗位检查：speedyapply/2027-SWE-College-Jobs的FAANG+表格中，用户全部目标公司（Google/Amazon/Meta/Microsoft/Apple/Databricks/Stripe/NVIDIA/Uber/Scale AI）均未开放2027 Summer SWE实习。Amazon posting 10412530实为Fall 2026；Apple类posting为PhD实习；NVIDIA仅Fall 2026；Google不在列表（Summer 2027已关闭）。目标公司2027暑期实习预计9-12月开放，持续每日盯。applications/index.md无状态变化（Google New Grad+Google SWE Intern均已投递等待中）。每日检查存档于scheduled-checks/2026-08-03.md和2026-08-04.md。
 §
 用户目前没有：Tesla是否加入每日岗位检查清单的明确决定；Google 3次内推机会（8月底过期）如何使用/能否投递后补加的策略尚未定；LeetCode当前题量；AI Agent相关项目经历详情；美本CPT具体使用年数。这些是待用户补充的开放问题。
+§
+2026-08-13 靖禺确认 Microsoft SWE Intern 大学岗（CoreAI 6951950 + AI/ML&LLM 6922929 两个 P0 track）已关闭，他因拖延错过未投。applications/index.md 中 Microsoft 已改为状态=放弃，教训=rolling 岗见窗即投。同日他问 TikTok 是否开着、以及似乎 Google 有新的谷歌岗——我需要链接无法核实，我的两个 tracking 源（speedyapply SWE+AI）里 Google 2027 Summer intern 始终为 0 条。
+§
+2026-08-14 SEVP 官方 Broadcast Message 2608-01（2026-08-12 发布，ice.gov/doclib/sevis/pdf/bcm260801.pdf）标题 'Reminder of Liability for DSOs Regarding CPT Authorization'：这不是废除 CPT，是给学校 DSO 的责任提醒+加强审核。核心=CPT 必须是既定课程 integral 组成部分+与主修直接相关，不能纯为就业；SEVP 将加强审核并要求 DSO 提供佐证，违规会致机构/DSO 被追责/撤销认证。靖禺 2027 暑期 SWE Intern 走 CPT 路径本身合法（他非 Day-1 CPT 场景，UCLA MSCS），但新审查下须尽早向 UCLA ISSO+系里确认暑期实习 CPT 认定机制（是否需注册实习课/是否算学位整体必需）。已存档 plan/cpt-sevp-2026-08-14.md。建议借力 chief 协调 academic-advisor 核 UCLA 端政策。
+§
+2026-08-14 每日岗位检查：Microsoft 在 speedyapply SWE repo 已彻底归零（0 行）；Google 两源均 0（无新开）；Amazon 仍只老 AWS Data Services Fall 2026 (10412530, 113d) 非 2027 Summer；TikTok Agentic Systems MS(Seattle)+PhD(San Jose) 仍在(15d) 需催投；AI Agent 小厂全在（DataRobot 28d/Modal 14d/Nelnet 17d/Scale AI 68d/Yotta 10d/Cresta 97d）；Mistral 连续第二日不在两源已从清单移除；新发现 Cotiviti - Intern - Agentic AI Research（Remote USA, 1d）直接对口已加入 ai-agent-startups-2027.md 第一梯队待核对 JD。存档 scheduled-checks/2026-08-14.md。
+§
+申请状态截至 2026-08-14：Google New Grad 2026(已投,截止9/30)+Google SWE Intern MS 2027(已投,内推8月底过期)均为已投递；Microsoft SWE Intern 大学岗=放弃（已关闭未投）；TikTok Agentic Systems(Seattle MS)=待申请，（唯一最优先待办，仍开着15d）。

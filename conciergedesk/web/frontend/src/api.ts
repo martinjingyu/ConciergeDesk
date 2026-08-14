@@ -103,6 +103,8 @@ export const api = {
     ),
   staffChatRunning: (name: string) =>
     req<RunningTurn>(`/api/staff/${encodeURIComponent(name)}/chat/running`),
+  staffChatCancel: (name: string) =>
+    req<{ ok: boolean }>(`/api/staff/${encodeURIComponent(name)}/chat/cancel`, { method: "POST" }),
   chiefChatHistory: () => req<{ staff: string; messages: ChatMessage[] }>("/api/chief/chat/history"),
   sendChiefChat: (message: string, liveId?: string) =>
     req<{ staff: string; final: string }>("/api/chief/chat", {
@@ -112,6 +114,7 @@ export const api = {
   chiefChatLive: (liveId: string) =>
     req<{ status: string; messages: ChatMessage[] }>(`/api/chief/chat/live/${encodeURIComponent(liveId)}`),
   chiefChatRunning: () => req<RunningTurn>("/api/chief/chat/running"),
+  chiefChatCancel: () => req<{ ok: boolean }>("/api/chief/chat/cancel", { method: "POST" }),
   kanbanBoards: () => req<Array<Record<string, unknown>>>("/api/kanban"),
   kanbanBoardDetail: (name: string) =>
     req<{ tasks: Array<Record<string, unknown>> }>(`/api/kanban/${encodeURIComponent(name)}`),

@@ -130,6 +130,53 @@ def test_send_message_preserves_partial_progress_on_failure(tmp_data_root, fake_
     assert "didn't finish" in history[-1]["content"]
 
 
+def test_request_cancel_stops_turn_at_next_checkpoint(tmp_data_root, fake_llm, monkeypatch):
+    """End-to-end: persona_chat.request_cancel() sets a flag GeneralAgent's own
+    (pre-existing) cancel_check picks up as soon as a response arrives -- BEFORE
+    dispatching that response's own tool calls, even if the model already decided to
+    make one. The second scripted response (a whole extra LLM round-trip) is never
+    reached either way, confirming the turn genuinely stopped rather than merely
+    finishing what was already in flight."""
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("cancelable", "Can be cancelled mid-turn")
+    fake_llm.push_tool_call("write_file", {"path": "progress.md", "content": "step 1"})
+    fake_llm.push_tool_call("respond_to_user", {"message": "should never be reached"})
+
+    original_chat = fake_llm.chat
+    calls = {"n": 0}
+
+    def chat_then_cancel(messages, tools):
+        calls["n"] += 1
+        result = original_chat(messages, tools)
+        if calls["n"] == 1:
+            persona_chat.request_cancel("cancelable")
+        return result
+
+    monkeypatch.setattr(fake_llm, "chat", chat_then_cancel)
+
+    final = persona_chat.send_message("cancelable", "do a multi-step thing")
+
+    assert "Interrupted by user" in final
+    assert calls["n"] == 1  # the second scripted response was never consumed
+    member = staff_api.load_staff("cancelable")
+    assert not (member.workspace_path / "progress.md").exists()
+
+
+def test_request_cancel_from_a_previous_turn_does_not_affect_the_next_one(tmp_data_root, fake_llm):
+    """A cancel flag left over from a turn that already ended must not immediately
+    cancel the very next, brand-new turn -- send_message() clears it at the start."""
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("stale-cancel", "Had an old cancel flag lying around")
+    persona_chat.request_cancel("stale-cancel")
+    fake_llm.push_tool_call("respond_to_user", {"message": "went through fine"})
+
+    final = persona_chat.send_message("stale-cancel", "hello")
+
+    assert final == "went through fine"
+
+
 def test_send_message_multi_tool_call_turn(tmp_data_root, fake_llm):
     from conciergedesk import persona_chat, staff as staff_api
 

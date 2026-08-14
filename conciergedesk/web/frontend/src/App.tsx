@@ -92,6 +92,7 @@ export default function App() {
             loadLive={api.chiefChatLive}
             running={chiefSummary?.running ?? false}
             loadRunning={api.chiefChatRunning}
+            onCancel={api.chiefChatCancel}
           />
         ) : (
           <DialogueBox
@@ -104,6 +105,7 @@ export default function App() {
             loadLive={(liveId) => api.staffChatLive(selected!, liveId)}
             running={staff.find((r) => r.name === selected)?.running ?? false}
             loadRunning={() => api.staffChatRunning(selected!)}
+            onCancel={() => api.staffChatCancel(selected!)}
           />
         )}
         <CharacterSheet staffName={activeStaffName} isChief={isChief} key={activeStaffName} />

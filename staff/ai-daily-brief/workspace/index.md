@@ -69,6 +69,7 @@
 | 2026-08-10 | AI 设计的病毒问世 / Google DeepMind 开源 WeatherNext / Follow-up: OpenAI Rogue Agent 入侵 HF 还试攻击他司 + Kill Switch 法案 / GitHub Trending Agent 基础设施走热 | 生物安全, WeatherNext, 开源, Agent, Rogue Agent, Kill Switch, 监管, code-graph-rag, skills | [daily/2026-08-10.md](daily/2026-08-10.md) |
 | 2026-08-12 | ⭐Meta 开源 Muse Glimmer 30B 本地 Agent 模型(Apache 2.0, HN头条) / ⭐OpenAI GPT-5.6-Cyber 首个进攻级黑客模型挖出2个Chrome 0-day / OpenAI Astra 以$2,000解决10个数学开放难题 / 欧盟批准AI框架公约+AI法案生效 / GitHub Trending Agent 基础设施(Anthropic skills等) | Agent, 开源本地模型, Muse Glimmer, 0-day, 网络安全, 数学AI, 监管, AI Act, skills, 双刃 | [daily/2026-08-12.md](daily/2026-08-12.md) |
 | 2026-08-13 | ⭐模型发布日⭐：DeepSeek V4 Pro 0813 开源(SWE-bench 80.6%开放权重顶点) / ⭐Qwen3.8-2.4T-A95B 首个开放权重Qwen-Max级(稀疏MoE) / ⭐SpaceXAI 推 Grok 4.6 专攻 long-running agents / Lovable $13.3B C轮 / GitHub Trending Agent 基础设施 / r/LocalLLaMA "Models Day"+Zuck开源表态 | 开放权重, DeepSeek V4 Pro 0813, Qwen3.8-2.4T-A95B, 稀疏MoE, Grok 4.6, long-running agents, AI编程, vibe coding, 融资 | [daily/2026-08-13.md](daily/2026-08-13.md) |
+| 2026-08-14 | ⭐DeepSeek 开源 Agent Harness(dsh,"一切皆插件",基于Cordis,24h破4.6万星) / Cerebras×OpenAI GPT-5.6 Sol Ultrafast 提速14×(每秒750 token) / Google Gemini 3.7 Flash(workhorse) / Mistral OCR 4.1(无漂移边界框,$4/千页) / GitHub Trending Agent基建(skills/Switchyard/unsloth) / "Understanding is the new bottleneck"旧文重热 | agent harness, 一切皆插件, Cordis, Cerebras, Ultrafast, 14x提速, 晶圆级芯片, Gemini 3.7 Flash, OCR 4.1, Document AI, skills, LLM路由, 理解瓶颈 | [daily/2026-08-14.md](daily/2026-08-14.md) |
 
 ## 深度分析报告
 

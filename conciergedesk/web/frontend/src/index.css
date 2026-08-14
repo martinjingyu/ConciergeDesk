@@ -383,6 +383,19 @@ body {
 .dialogue-send:active, .primary-btn:active { filter: brightness(0.95); }
 .dialogue-send:disabled { opacity: 0.5; cursor: default; }
 
+.dialogue-cancel {
+  border-radius: 10px;
+  border: 1px solid var(--pink);
+  background: transparent;
+  color: var(--pink);
+  padding: 0 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dialogue-cancel:hover { background: var(--pink); color: var(--panel); }
+.dialogue-cancel:disabled { opacity: 0.5; cursor: default; }
+
 /* ── Character sheet ────────────────────────────────────────────────── */
 .sheet-col {
   flex: 1.4;

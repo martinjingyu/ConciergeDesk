@@ -44,3 +44,9 @@
 - TikTok Agentic Systems (Seattle)：https://lifeattiktok.com/search/7667934792727906565
 - Scale AI AI Builder：greenhouse scaleai 4703343005
 - 来源 repo：https://github.com/speedyapply/2027-AI-College-Jobs
+
+---
+## 更新记（2026-08-14）
+- **Mistral AI**：连续两日（8/13、8/14）在 speedyapply AI 仓库搜不到 → 已从本清单移除（可能撤岗/下架）。
+- **新增（8/14，1d）Cotiviti - Intern - Agentic AI Research**（Remote USA）→ 加进第一梯队，Agent 直接对口。⚠️ 需核对 JD 确认 2027 Summer + MS eligible。
+- TikTok Agentic（10d→15d）、Scale AI（64d→68d）、DataRobot（25d→28d）、Nelnet Agentic（13d→17d）、Modal（11d→14d）、Yotta（6d→10d）、Centific、Cresta 等仍在。

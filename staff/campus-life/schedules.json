@@ -1,0 +1,13 @@
+[
+  {
+    "id": "sch_campus_life_mw",
+    "prompt": "这是周一、周三 UCLA 校园生活订阅调研。\n\n1. 扫描 UCLA 全校活动日历、BruinLife、UCLA Recreation、体育赛事、ASUCLA 活动、演出、集市、学生社团以及校内吃喝玩乐信息源。\n2. 只保留时间、地点和来源能够核实，并且适合 UCLA 华人社区公开分享的内容；宁缺毋滥。\n3. 维护 workspace/digest/YYYY-MM-DD.md 和 index.md。\n4. 严格按照 DEFINITION.md 的 Discord 公共发布契约生成 workspace/discord-publications/ JSON；没有合格新增时写空 items，不要凑数。\n5. 完成后用 record_check_result 记录摘要。",
+    "title": "周一、周三校园吃喝玩乐调研 + Discord 公共输出",
+    "run_at": "2026-08-17T08:30:00",
+    "rrule": "FREQ=WEEKLY;BYDAY=MO,WE",
+    "attach_check_results": null,
+    "active": true,
+    "created_at": "2026-08-14T20:00:00",
+    "last_fired_at": null
+  }
+]
