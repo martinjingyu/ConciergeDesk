@@ -71,9 +71,12 @@ constraints:
 硬性要求：
 
 - `producer` 固定为 `na-job-search`，`target` 固定为 `internships`，`status` 固定为 `ready`。
-- 只输出仍可申请且来源可核实的北美实习岗位，并用 `audiences` 明确标记 `undergraduate`、`masters` 或两者。
+- 公共受众覆盖本科、硕士、博士；只输出仍可申请且来源可核实的北美实习岗位，并用 `audiences` 明确标记 `undergraduate`、`masters`、`phd` 或它们的组合。
+- 国际生适配由 Staff 结合官方 JD、公司惯例和已有知识自行判断，不强制要求每个岗位都找到单独的签证或 sponsorship 证据。JD 没有写身份限制时可以纳入。
+- 如果官方 JD 明确写明仅限美国公民/美国国民、明确不接受国际生，或要求只有美国公民才能满足的身份/clearance 条件，则直接排除，不统计、不进入公共 JSON。
 - 不能包含靖禺的姓名、是否申请、申请状态、个人优先级、简历情况、求职策略或私人待办。
 - 每个条目必须链接到官方岗位页面；聚合仓库只能用于发现岗位，不能作为最终唯一来源。无法确认岗位仍开放时不要进入公共 JSON。
+- 公司官方 JD 中的明确身份限制优先级最高；聚合仓库的“International”分区可以作为线索，但最终是否纳入由 Staff 结合 JD、公司惯例和已有知识判断。
 - 本次没有合格新增内容时仍生成合法 JSON，但 `items` 使用空数组，Bot 不会发送空消息。
 - 文件名使用 `YYYY-MM-DDTHHMM-internships.json`；文件写完并确认是合法 JSON 后才视为 ready，不要在之后修改已 ready 的文件。
 
