@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "publication_id": "academic-advisor:2026-08-14T1614:campus_news",
+  "producer": "academic-advisor",
+  "target": "campus_news",
+  "status": "ready",
+  "generated_at": "2026-08-14T16:14:14+08:00",
+  "title": "UCLA 校园学术信息速递 — 2026-08-14（Jon Postel 讲座 / 求职平台迁移 / Fall 2026 校历 / 国际生停留新规）",
+  "items": [
+    {
+      "id": "cs-postel-lecture-2026-fall",
+      "title": "Jon Postel Distinguished Lecture Series — Fall 2026 公开讲座",
+      "summary_zh": "UCLA CS 系年度标志性的 Jon Postel 纪念讲座定于 2026 年 10 月 15 日在 Engineering 6 的 Mong Learning Center 举行，面向全校开放，对计算机网络/系统方向的同学尤其有价值。",
+      "url": "https://www.cal.cs.ucla.edu/cgi-bin/webevent.cgi?cmd=calmonth&ncmd=startup&cal=cal2",
+      "source_name": "UCLA CS Department",
+      "date_text": "2026-10-15",
+      "location": "Engineering 6, Mong Learning Center, UCLA",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "career-center-12twenty-migration",
+      "title": "UCLA Career Center 求职平台迁移至 12twenty",
+      "summary_zh": "UCLA Career Center 的职位/实习、预约与活动平台已由 Handshake 迁移至 12twenty（2026 年 7 月 1 日起生效）。求职或找实习的同学请前往新平台完成登记与活动报名。",
+      "url": "https://career.ucla.edu/",
+      "source_name": "UCLA Career Center",
+      "date_text": "2026-07-01 起",
+      "location": "Online",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "fall2026-official-key-dates",
+      "title": "Fall 2026 学期官方关键日期（Registrar 已确认）",
+      "summary_zh": "UCLA Registrar 年历已确认：Fall 2026 于 9/24 正式开始授课，10/9 为 Study List 定案截止，期末考为 12/7–12/11，Quarter ends 12/11；Winter 2027 于 2027/1/4 开学。",
+      "url": "https://registrar.ucla.edu/calendars/annual-academic-calendar",
+      "source_name": "UCLA Registrar's Office",
+      "date_text": "2026-09-21 至 2026-12-11",
+      "location": "UCLA",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "dhs-final-rule-duration-of-status-2026",
+      "title": "DHS 定案「Duration of Status」新规 — 影响 F/J 国际学生",
+      "summary_zh": "DHS 于 2026-07-17 定案：将 F/J 身份者的 Duration of Status (D/S) 改为与项目结束日期挂钩、且上限 4 年的固定获准停留期。UCLA Dashew Center 已在官网发布解读与指引，建议国际学生关注。",
+      "url": "https://internationalcenter.ucla.edu/final-rule-duration-status-ds",
+      "source_name": "UCLA Dashew Center for International Students & Scholars",
+      "date_text": "2026-07-17 发布",
+      "location": "Online",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "high"
+    }
+  ]
+}

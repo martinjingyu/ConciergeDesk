@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "publication_id": "na-job-search:2026-08-14T1614:internships",
+  "producer": "na-job-search",
+  "target": "internships",
+  "status": "ready",
+  "generated_at": "2026-08-14T16:14:15+08:00",
+  "title": "北美实习岗位更新（2027暑期 AI/Agent 方向）— 2026-08-14",
+  "items": [
+    {
+      "id": "tiktok-agentic-systems-seattle-2027summer",
+      "title": "TikTok — Research Engineer Intern, Agentic Systems & AI Infrastructure (2027 Summer)",
+      "summary_zh": "TikTok 官方在招 2027 暑期 Agentic Systems & AI Infrastructure 方向研究工程实习生（西雅图），薪资约 $60/小时，与 AI Agent/系统方向高度对口。滚动招聘，建议尽快申请，名额有限。",
+      "url": "https://lifeattiktok.com/search/7667934792727906565",
+      "source_name": "TikTok 官方招聘",
+      "date_text": "2027 Summer；滚动招聘",
+      "location": "Seattle, WA",
+      "audiences": ["masters"],
+      "importance": "high"
+    },
+    {
+      "id": "scale-ai-ai-builder-intern-sf",
+      "title": "Scale AI — AI Builder Intern",
+      "summary_zh": "Scale AI 旧金山 AI Builder 实习生岗位开放中，专注构建 Agentic 工作流、AI 自动化与内部工具（LangChain/LangGraph/CrewAI），本硕在读均可，强调动手落地能力。",
+      "url": "https://job-boards.greenhouse.io/scaleai/jobs/4703343005",
+      "source_name": "Scale AI（Greenhouse 官方）",
+      "date_text": "发布于 2026-08-11，滚动招聘",
+      "location": "San Francisco, CA",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "high"
+    },
+    {
+      "id": "datarobot-agentic-ai-intern",
+      "title": "DataRobot — Agentic AI Intern",
+      "summary_zh": "DataRobot 招聘 Agentic AI 方向实习生，地点波士顿/远程，专注智能体（Agentic）研发，与 AI 应用方向直接相关，面向研究生群体。",
+      "url": "https://datarobot.wd1.myworkdayjobs.com/en-US/datarobot_external_careers/job/Boston-Massachusetts-US/Agentic-AI-Intern_R-102729",
+      "source_name": "DataRobot 官方招聘",
+      "date_text": "滚动招聘",
+      "location": "Boston, MA / Remote",
+      "audiences": ["masters"],
+      "importance": "normal"
+    }
+  ]
+}

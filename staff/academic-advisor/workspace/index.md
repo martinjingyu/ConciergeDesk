@@ -39,7 +39,7 @@
 | 文件名 | 用途 | 状态 | 信息来源 |
 |--------|------|------|---------|
 | degree-requirements.md | 学位要求清单 | ✅ | UCLA Grad Division 官网 + 靖禺确认 |
-| academic-calendar.md | 学术日历与重要日期 | ✅ 框架已建，日期待核实 | 待靖禺提供 / 查 UCLA 官方 |
+| academic-calendar.md | 学术日历与重要日期 | ✅ 框架已建，**2026-08-14 已确认 Fall/Winter/Spring 官方日期** | UCLA Registrar 官网确认 |
 | courses/2026-fall.md | 2026 Fall 选课记录 | ✅ 已更新 | 靖禺提供 + Bruinwalk 查证 |
 | professors.md | 导师/教授联系记录 | ✅ 已更新 | 靖禺提供 + UCLA Samueli 官网查证 |
 | resources.md | 校内资源与活动推荐 | ✅ 框架已建 | 待补充 |

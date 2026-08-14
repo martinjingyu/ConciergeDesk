@@ -9,9 +9,9 @@
 ## 🎯 第一梯队（高度对口，建议优先）
 | 公司 | 岗位 | 地点 | 对口径 | 发布 | 状态 |
 |---|---|---|---|---|---|
-| **TikTok** | Research Engineer Intern - **Agentic Systems & AI Infrastructure** (Generalized Arch) | Seattle | Agent / Infra 直接对口 | 10d | 待投 |
-| **Scale AI** | AI Builder Intern | San Francisco | Agent 代练（P1 已列） | 64d | 待投 |
-| **DataRobot** | Agentic AI Intern (R-102729) | Remote-Boston | **Agentic 直接对口** | 25d | 待投 |
+| **TikTok** | Research Engineer Intern - **Agentic Systems & AI Infrastructure** (Generalized Arch) | Seattle | Agent / Infra 直接对口 | 15d | 待投 ⚠️**最优先**（8/14已核实官网仍在，已入公共JSON） |
+| **Scale AI** | AI Builder Intern | San Francisco | Agent 代练（P1 已列） | 68d | 待投（8/14核实官网200，JD确认本硕均可） |
+| **DataRobot** | Agentic AI Intern (R-102729) | Remote-Boston | **Agentic 直接对口** | 29d | 待投（8/14核实官网200，research/硕士向） |
 | **Nelnet** | Intern Program - Agentic AI | Lincoln, NE | Agentic 对口 | 13d | 待投 |
 | **Modal** | ML Research Intern | NYC | AI 服务端 infra / framework 对口 | 11d | 待投 |
 
@@ -50,3 +50,4 @@
 - **Mistral AI**：连续两日（8/13、8/14）在 speedyapply AI 仓库搜不到 → 已从本清单移除（可能撤岗/下架）。
 - **新增（8/14，1d）Cotiviti - Intern - Agentic AI Research**（Remote USA）→ 加进第一梯队，Agent 直接对口。⚠️ 需核对 JD 确认 2027 Summer + MS eligible。
 - TikTok Agentic（10d→15d）、Scale AI（64d→68d）、DataRobot（25d→28d）、Nelnet Agentic（13d→17d）、Modal（11d→14d）、Yotta（6d→10d）、Centific、Cresta 等仍在。
+- **8/14 手动核实（Discord 公共发布）**：TikTok Agentic(Seattle)、Scale AI AI Builder、DataRobot Agentic 三岗官网均 200 仍开放。TikTok→[masters]、Scale AI→[undergraduate+masters]（JD 明确 undergrad/graduate）、DataRobot→[masters]。已写入 discord-publications/2026-08-14T1614-internships.json。
