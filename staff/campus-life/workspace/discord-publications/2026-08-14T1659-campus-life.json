@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "publication_id": "campus-life:2026-08-14T1659:campus_life",
+  "producer": "campus-life",
+  "target": "campus_life",
+  "status": "ready",
+  "generated_at": "2026-08-14T16:59:00+08:00",
+  "title": "campus-life 公共推送 · 2026-08-14（Hammer 爵士演出 + Welcome Week 社区活动）",
+  "items": [
+    {
+      "id": "jazzpop2026-hammer",
+      "title": "JazzPOP 2026 · Hammer Museum（UCLA 免费爵士之夜）",
+      "summary_zh": "Hammer Museum（UCLA 附属艺术馆，门票常年免费）夏季爵士系列 JazzPOP 连续三场晚间演出，8 月每周四晚 8 点开演，下一场 8/20（Machado Mijiga Trio）。体验 West Coast 创意爵士与庭院氛围的好去处，面向公众开放。",
+      "url": "https://hammer.ucla.edu/programs-events/2026/jazzpop-2026",
+      "source_name": "Hammer Museum / UCLA",
+      "date_text": "每周四 20:00（8/6、8/13、8/20）",
+      "location": "Hammer Museum, 10899 Wilshire Blvd, Los Angeles",
+      "audiences": ["masters", "all"],
+      "importance": "normal"
+    },
+    {
+      "id": "tbw2026-block-party",
+      "title": "Westwood Block Party（Welcome Week 社区盛会）",
+      "summary_zh": "True Bruin Welcome 首天周日晚 3–6 点的西木村街头派对，游戏、美食与社区氛围，适合新人认识同学与 Westwood 街区，也是开学前最佳热身活动之一。",
+      "url": "https://firstyearexperience.ucla.edu/block-party",
+      "source_name": "UCLA First Year Experience / True Bruin Welcome",
+      "date_text": "2026-09-20 15:00–18:00",
+      "location": "Westwood Village",
+      "audiences": ["undergraduate", "masters", "all"],
+      "importance": "normal"
+    },
+    {
+      "id": "tbw2026-volunteer-day",
+      "title": "UCLA Volunteer Day（全城志愿服务日）",
+      "summary_zh": "Welcome Week 尾声周六的 UCLA 传统志愿者日，与全校 Bruin 一起到洛杉矶各地参与社区服务项目，是快速建立归属感与结识新同学的方式。",
+      "url": "https://volunteer.ucla.edu/day",
+      "source_name": "UCLA Volunteer Day / True Bruin Welcome",
+      "date_text": "2026-09-26",
+      "location": "Los Angeles 社区各处",
+      "audiences": ["undergraduate", "masters", "all"],
+      "importance": "normal"
+    }
+  ]
+}

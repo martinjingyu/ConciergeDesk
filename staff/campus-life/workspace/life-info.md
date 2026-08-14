@@ -1,13 +1,22 @@
 # life-info · 常驻校园生活信息（UCLA）
 
 > 用途：长期积累的常驻信息，避免每次重复调研。**只填真实查证过的事实**；查不到的项一律留「待开学后实地/调研确认」占位，绝不编造具体时间/地点/价格。
-> 维护人：campus-life · 最后更新：2026-08-14（第 1 次实时核查）
+> 维护人：campus-life · 最后更新：2026-08-14（第 3 次实时核查）
 
 ## 〇、实时核查记录（2026-08-14，距入学约 5 周）
 
-- **UCLA 官方事件日历 events.ucla.edu/events**：核查时页面明确显示 "There are currently no upcoming events to display"。即官方聚合目录当前**无上线 upcoming 活动**。→ 结论：开学前官方尚未公布可核实的具体活动条目。
-- **UCLABruins.com 体育赛程**：JS 渲染 SPA，静态 HTML 无赛程数据，需浏览器渲染核实；9 月 Football 赛季临近，待学期开始后复查。
-- 待办新增：开学后重点核实 Welcome Week / 社团招新季 / Football 主场比赛的具体日程。
+- **UCLA 官方事件日历 events.ucla.edu/events**：聚合目录当前无上线 upcoming 活动（"no upcoming events to display"）；但**官方迎新周日程已通过 community.ucla.edu 与各分页公布**。
+- **True Bruin Welcome 2026（Welcome Week）已确认**：9/20–9/26；完整日程 hub = https://community.ucla.edu/truebruinwelcome （另 https://www.truebruinwelcome.ucla.edu/ 确认同期）。子活动（日期经官方 hub 核实，部分地点待补）：
+  - Grad Bruin Welcome（研究生迎新）Thu 9/17
+  - UCLA Football 主场揭幕 vs Purdue：Sat 9/19 8:00PM PDT，Rose Bowl（uclabruins.com 核实）
+  - Block Party：Sun 9/20 3–6PM
+  - Bruin Bash：Mon 9/21，Los Angeles Tennis Center（bruinbash.ucla.edu 核实）
+  - Enormous Activities Fair (EAF)：Tue 9/22，Wilson Plaza 一带（firstyearexperience + ASUCLA directions）
+  - Academic Open Houses / Champed Up! / International Welcome（Dashew Center，国际生）：Wed 9/23
+  - Transferpalooza：Thu 9/24 4:30–6PM；RecFest（UCLA Recreation）：Fri 9/25 5–8PM；Volunteer Day：Sat 9/26
+- **UCLABruins.com 体育赛程**：Football 赛季主场比赛可查（9/19 vs Purdue 于 Rose Bowl）。
+- **Hammer Museum（UCLA 附属艺术馆，门票常年免费）**：夏季 JazzPOP 2026 爵士系列——三场晚间演出（8/6 Kasey Knudsen Sextet、8/13 Malachi Whitson Quartet、8/20 Machado Mijiga Trio），均为周四 20:00，实地 10899 Wilshire Blvd, LA（hammer.ucla.edu/programs-events/2026/jazzpop-2026 核实）。
+- **True Bruin Welcome 子活动补核实**：Westwood Block Party（Sun 9/20 15:00–18:00，Westwood Village，firstyearexperience.ucla.edu/block-party 核实）；UCLA Volunteer Day（Sat 9/26，volunteer.ucla.edu/day 核实，全城志愿服务）。
 
 ---
 
@@ -44,7 +53,7 @@
 ## 四、待办 / 待确认清单（Backlog）
 
 - [ ] 开学后确认 BruinLife 平台入口与登录方式
-- [ ] 确认 2026 秋季 Welcome Week / Orientation 时间安排
+- [x] 确认 2026 秋季 Welcome Week / Orientation 时间安排（= True Bruin Welcome 2026，9/20–9/26，已核实；子活动地点部分待补）
 - [ ] 调研中文/中国学生社群的具体组织与招新渠道
 - [ ] 调研 ACM 等 CS 社群的具体组织与活动
 - [ ] 确认 UCLA 全校活动日历、Rec、ASUCLA 官方入口 URL

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "publication_id": "campus-life:2026-08-14T1645:campus_life",
+  "producer": "campus-life",
+  "target": "campus_life",
+  "status": "ready",
+  "generated_at": "2026-08-14T16:45:00+08:00",
+  "title": "campus-life 公共推送 · 2026-08-14（True Bruin Welcome 2026 开学活动周）",
+  "items": [
+    {
+      "id": "tbw2026-welcome-week",
+      "title": "True Bruin Welcome 2026（迎新活动周）",
+      "summary_zh": "UCLA 2026 秋季开学迎新周（9/20–9/26）官方日程已公布，涵盖新生/返校生 Welcome、社团博览、体育与社区活动，是认识校园的最快入口。完整日程详见官网。",
+      "url": "https://community.ucla.edu/truebruinwelcome",
+      "source_name": "UCLA Community / True Bruin Welcome",
+      "date_text": "2026-09-20 至 2026-09-26",
+      "location": "UCLA 校园",
+      "audiences": ["undergraduate", "masters", "all"],
+      "importance": "high"
+    },
+    {
+      "id": "tbw2026-bruin-bash",
+      "title": "Bruin Bash 2026（年度开学演唱会）",
+      "summary_zh": "UCLA 标志性的迎新生音乐会，本周一 9/21 于 Los Angeles Tennis Center 举行，是体验美式大学开学氛围的代表活动。",
+      "url": "https://www.bruinbash.ucla.edu/about",
+      "source_name": "Bruin Bash / UCLA Community",
+      "date_text": "2026-09-21",
+      "location": "Los Angeles Tennis Center",
+      "audiences": ["undergraduate", "masters", "all"],
+      "importance": "normal"
+    },
+    {
+      "id": "tbw2026-eaf",
+      "title": "Enormous Activities Fair (EAF)（社团大展）",
+      "summary_zh": "全校数百学生社团集中招新的年度大型集会（9/22），是加入校队、专业协会与兴趣社群最高效的一天。",
+      "url": "https://firstyearexperience.ucla.edu/enormous-activities-fair-0",
+      "source_name": "UCLA First Year Experience / ASUCLA",
+      "date_text": "2026-09-22",
+      "location": "Wilson Plaza 一带",
+      "audiences": ["undergraduate", "masters", "all"],
+      "importance": "high"
+    },
+    {
+      "id": "ucla-ftbl-home-opener-2026",
+      "title": "UCLA Football 主场揭幕战 vs Purdue",
+      "summary_zh": "2026 美式橄榄球赛季 UCLA 主场揭幕，周六 9/19 晚 8 点于 Pasadena 玫瑰碗体育场对阵普渡大学，体验全场校歌与金色看台的氛围。",
+      "url": "https://uclabruins.com/sports/football/schedule",
+      "source_name": "UCLA Bruins Athletics",
+      "date_text": "2026-09-19 20:00 PDT",
+      "location": "Rose Bowl, Pasadena, CA",
+      "audiences": ["undergraduate", "masters", "all"],
+      "importance": "normal"
+    }
+  ]
+}

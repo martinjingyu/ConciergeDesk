@@ -1,6 +1,6 @@
 # 📋 UCLA MSCS Thesis Track — 学业总览索引
 
-> 最后更新：2026-08-05（第8版 — 更新称呼规范：统一称"靖禺"）
+> 最后更新：2026-08-14（补充当日第3次公共发布：NSF 量子技术奖 / Career Center 求职专场 → discord-publications/2026-08-14T1656）
 > 靖禺：2026 Fall 入学，研究方向 AI Agent / Agentic Training / Agent Framework Infrastructure
 
 ---

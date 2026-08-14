@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "publication_id": "na-job-search:2026-08-14T1705:internships",
+  "producer": "na-job-search",
+  "target": "internships",
+  "status": "ready",
+  "generated_at": "2026-08-14T17:05:00+08:00",
+  "title": "北美实习岗位更新（AI Agent / 医疗健康信息学方向）— 2026-08-14 新增核实",
+  "items": [
+    {
+      "id": "cotiviti-agentic-ai-research-intern",
+      "title": "Cotiviti — Intern, Agentic AI Research",
+      "summary_zh": "Cotiviti（医疗健康信息学公司）在招 Agentic AI Research 实习生（美国远程），专注 Agentic/Generative AI 在医疗场景的应用，涉及 LLM/RAG、向量数据库、云平台。要求硕士/博士研究生或在读，偏好 PhD；时薪 $32-40，滚动招聘至 2026-10-12。与 AI Agent 研究方向对口，适合研究生申请。",
+      "url": "https://careers-cotiviti.icims.com/jobs/19480/intern---agentic-ai-research/job",
+      "source_name": "Cotiviti 官方招聘（iCIMS）",
+      "date_text": "发布于 2026-08-12；滚动招聘，预计 2026-10-12 截止",
+      "location": "US-Remote",
+      "audiences": ["masters"],
+      "importance": "high"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "publication_id": "academic-advisor:2026-08-14T1640:campus_news",
+  "producer": "academic-advisor",
+  "target": "campus_news",
+  "status": "ready",
+  "generated_at": "2026-08-14T16:40:00+08:00",
+  "title": "UCLA 校园学术信息速递（补发）— 2026-08-14 二次检索（CS系主任获 ACM 奖 / UCLA 22人获 NSF 奖学金 / 新毕业生求职系列）",
+  "items": [
+    {
+      "id": "wei-wang-acm-sigkdd-innovation-2026",
+      "title": "UCLA CS 系主任 Wei Wang 获 ACM SIGKDD Innovation Award",
+      "summary_zh": "UCLA 计算机系教授兼系主任 Wei Wang 荣获 2026 年度 ACM SIGKDD Innovation Award（数据挖掘领域标志性奖项）。该奖已于 2026 年 8 月 10 日在韩国济州举行的 KDD 2026 大会上颁发。Wang 同时在数据挖掘、机器学习及 AI 数学建模领域有突出贡献。",
+      "url": "https://samueli.ucla.edu/computer-science-professor-wei-wang-receives-acm-innovation-award/",
+      "source_name": "UCLA Samueli School of Engineering / UCLA CS Dept",
+      "date_text": "2026-08-07 发布，2026-08-10 于 KDD 2026 颁发",
+      "location": "KDD 2026, Jeju, South Korea（线上报道）",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "nsf-grfp-2026-ucla-22-awards",
+      "title": "22 名 UCLA 工程学院学生及校友获 NSF Graduate Research Fellowship",
+      "summary_zh": "UCLA Samueli 工程学院共有 22 名学生和校友获得 2026 年度美国国家科学基金会研究生研究奖学金（NSF GRFP）。该三年期奖学金提供每年 3.7 万美元津贴以及额外 1.6 万美元学杂费资助，对计划深造、从事研究型硕士/博士的学生极具参考价值。",
+      "url": "https://samueli.ucla.edu/22-ucla-engineering-students-and-alumni-awarded-nsf-research-fellowships/",
+      "source_name": "UCLA Samueli School of Engineering",
+      "date_text": "2026-08-12 发布",
+      "location": "UCLA",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "career-center-real-talk-new-grads-summer",
+      "title": "Career Center「Real Talk for New Grads」暑期求职系列（至 8/27）",
+      "summary_zh": "UCLA Career Center 正在举办「Real Talk for New Grads」夏季系列线上交流活动，面向新毕业生，围绕求职、职业转型、管理求职压力等话题进行开放式讨论。每周四下午 2–3 点（PT）进行，持续至 8 月 27 日；已毕业及应届毕业生可免费参加。",
+      "url": "https://career.ucla.edu/events/",
+      "source_name": "UCLA Career Center",
+      "date_text": "2026-07-09 至 2026-08-27（每周四 2–3pm PT）",
+      "location": "Online",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    }
+  ]
+}

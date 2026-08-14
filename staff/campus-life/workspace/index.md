@@ -48,8 +48,8 @@
 | `life-info.md` | 常驻校园生活信息（长积累） | ✅ 已建立（骨架，未定事实待开学后确认） |
 | `digest/` | 订阅简报（`digest/YYYY-MM-DD.md`） | ✅ 空目录已建 |
 | `plans/` | 深度规划（`plans/YYYY-MM-DD-主题.md`） | ✅ 空目录已建 |
-| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；2026-08-14 首期发布（空 items，本期无误） |
-| `digest/2026-08-14.md` | 第 1 期订阅简报 | ✅ 本期可选：官方无可核实活动，存真实核查记录 |
+| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day） |
+| `digest/2026-08-14.md` | 本日订阅简报（manual rerun 终版） | ✅ True Bruin Welcome 2026 日程核实，推送 7 条 |
 
 ## 五、协作备忘录（Collaboration Notes）
 
@@ -61,4 +61,6 @@
 
 ## 更新日志
 - 2026-08-14：初始化建立本索引与 workspace 骨架。
-- 2026-08-14：第 1 期订阅简报（digest/2026-08-14.md）——官方源实时核查无上线活动，本期无可推；发布首期 Discord JSON（空 items）。
+- 2026-08-14：第 1 期订阅简报——官方源实时核查无上线活动，本期无可推（发布首期空 JSON）。
+- 2026-08-14（manual rerun）：复核确认 True Bruin Welcome 2026 完整日程已官方公布（community.ucla.edu/truebruinwelcome 等），digest 更新推送 7 条；新增 discord-publications/2026-08-14T1645-campus-life.json（4 条可核条目）；把 Welcome Week 时间窗口沉淀进 life-info.md。
+- 2026-08-14（bot 公共报告）：新增 discord-publications/2026-08-14T1659-campus-life.json——补推 3 条未覆盖项：Hammer Museum JazzPOP 2026 免费爵士夜（hammer.ucla.edu 核实）、Westwood Block Party（9/20）、UCLA Volunteer Day（9/26）。将相关常驻信息回填 life-info.md。
