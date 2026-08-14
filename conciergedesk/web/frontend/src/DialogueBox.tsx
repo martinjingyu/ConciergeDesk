@@ -16,6 +16,12 @@ interface Props {
   // here once you select that staff.
   running: boolean;
   loadRunning: () => Promise<{ status: string; messages: ChatMessage[] }>;
+  // Requests a stop at the next checkpoint (before the next LLM call, between tool
+  // calls, or now during a retry's backoff sleep too) -- not instant if a call is
+  // actually in flight, see GeneralAgent's own cancel_check docs. Works for a turn
+  // this tab started OR one it's only watching via `running` (kanban/schedule/
+  // another tab) -- cancellation is per-staff, not tied to this tab's own live_id.
+  onCancel: () => Promise<{ ok: boolean }>;
 }
 
 interface ActionStep {
@@ -145,10 +151,11 @@ function ActionLog({ steps, defaultOpen }: { steps: ActionStep[]; defaultOpen?: 
 const LIVE_POLL_MS = 700;
 const IDLE_POLL_MS = 8000;
 
-export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, loadLive, reloadKey, running, loadRunning }: Props) {
+export default function DialogueBox({ title, subtitle, avatar, loadHistory, send, loadLive, reloadKey, running, loadRunning, onCancel }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [canceling, setCanceling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [pendingUser, setPendingUser] = useState<string | null>(null);
   const [liveTurn, setLiveTurn] = useState<Turn | null>(null);
@@ -197,6 +204,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
       externalPollRef.current = null;
     }
     setBusy(false);
+    setCanceling(false);
     setPendingUser(null);
     setLiveTurn(null);
     setLiveStatus(null);
@@ -220,6 +228,7 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
       if (externalLive !== null || externalStatus !== null) {
         setExternalLive(null);
         setExternalStatus(null);
+        setCanceling(false);
         refresh(); // pick up the now-finished turn through normal history
       }
       return;
@@ -316,7 +325,18 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
       setLiveTurn(null);
       setLiveStatus(null);
       setBusy(false);
+      setCanceling(false);
     }
+  }
+
+  async function handleCancel() {
+    setCanceling(true);
+    await onCancel().catch(() => {});
+    // Not cleared here -- the turn is still technically running until its own
+    // finally block above (or the running-effect's cleared-external-turn branch)
+    // flips busy/running back to false; clearing canceling early would let the
+    // button re-enable and look clickable again before the cancel has actually
+    // taken effect.
   }
 
   const turns = groupIntoTurns(messages);
@@ -450,6 +470,11 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
           <button className="dialogue-send" onClick={onSend} disabled={busy || !draft.trim()}>
             ▶ Talk
           </button>
+          {(busy || running) && (
+            <button className="dialogue-cancel" onClick={handleCancel} disabled={canceling} title="Stop at the next checkpoint -- not instant if a call is currently in flight">
+              {canceling ? "Stopping…" : "✕ Stop"}
+            </button>
+          )}
         </div>
       </div>
     </div>

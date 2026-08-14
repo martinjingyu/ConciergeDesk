@@ -29,7 +29,7 @@ import time
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from . import staff as staff_api
 from .agent import GeneralAgent
@@ -108,6 +108,32 @@ def _archive_path(staff_name: str) -> Path:
 
 def _lock_path(staff_name: str) -> Path:
     return _chat_dir(staff_name) / ".lock"
+
+
+def _cancel_path(staff_name: str) -> Path:
+    return _chat_dir(staff_name) / ".cancel"
+
+
+def request_cancel(staff_name: str) -> None:
+    """Ask staff_name's current in-flight turn (whatever triggered it -- a tab's own
+    send, a kanban dispatch, a fired schedule) to stop at its next checkpoint. Just a
+    flag file: send_message() passes a cancel_check reading this into GeneralAgent,
+    which already has its own cancel_check plumbing (checked before each LLM call,
+    between tool calls, and now -- see research_agent's llm.py -- during a retry's
+    backoff sleep too, not just once the current attempt finally returns). Harmless
+    to call with nothing actually running; the flag is cleared at the start of the
+    next real turn regardless."""
+    path = _cancel_path(staff_name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8")
+
+
+def _cancel_requested(staff_name: str) -> bool:
+    return _cancel_path(staff_name).exists()
+
+
+def _clear_cancel(staff_name: str) -> None:
+    _cancel_path(staff_name).unlink(missing_ok=True)
 
 
 def _chief_notes_path(staff_name: str) -> Path:
@@ -634,7 +660,13 @@ def _run_memory_update(
         pass
 
 
-def _maybe_compact(member: staff_api.StaffMember, messages: list[dict[str, Any]], registry) -> list[dict[str, Any]]:
+def _maybe_compact(
+    member: staff_api.StaffMember,
+    messages: list[dict[str, Any]],
+    registry,
+    *,
+    cancel_check: Callable[[], bool] | None = None,
+) -> list[dict[str, Any]]:
     system_prompt = staff_api.staff_system_prompt(member)
     if rough_tokens(messages, system_prompt) <= _compact_threshold_for(member):
         return messages
@@ -653,7 +685,7 @@ def _maybe_compact(member: staff_api.StaffMember, messages: list[dict[str, Any]]
     to_archive = messages[protect_first:-PROTECT_LAST]
     archive_messages(member.name, to_archive)
 
-    llm = LLMClient(model=member.model, provider=member.provider)
+    llm = LLMClient(model=member.model, provider=member.provider, cancel_check=cancel_check)
 
     # Compact and memory-update both read the identical [system_prompt] + messages
     # prefix using this staff's ACTUAL tool registry (never a hardcoded/global one --
@@ -813,6 +845,14 @@ def _recover_partial_messages(
 def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> str:
     member = staff_api.load_staff(staff_name)
     with _chat_lock(staff_name):
+        # A cancel request from a PREVIOUS turn (set, then that turn ended before
+        # anyone got around to calling request_cancel again) must not immediately
+        # cancel this brand-new one -- clear it first, this turn starts fresh.
+        _clear_cancel(staff_name)
+
+        def cancel_check() -> bool:
+            return _cancel_requested(staff_name)
+
         working_history = load_working_history(staff_name)
         registry = _build_staff_registry(member)
 
@@ -838,7 +878,7 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
                     encoding="utf-8",
                 )
 
-        working_history = _maybe_compact(member, working_history, registry)
+        working_history = _maybe_compact(member, working_history, registry, cancel_check=cancel_check)
         # Re-fetch: compaction may have just committed memory/description changes as a
         # side effect (see _run_memory_update) -- pick those up before building this
         # turn's actual system prompt instead of using the pre-compaction snapshot.
@@ -857,6 +897,7 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
                 workspace_root=member.workspace_path,
                 live_cache_path=live_path,
                 live_cache_metadata={"staff": staff_name},
+                cancel_check=cancel_check,
                 extra_runtime={
                     "staff_name": member.name,
                     "staff_skills": member.skill_names,

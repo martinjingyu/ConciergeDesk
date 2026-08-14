@@ -1183,6 +1183,13 @@ async def staff_chat_running_route(name: str) -> dict:
     return _persona_chat_running(name)
 
 
+@app.post("/api/staff/{name}/chat/cancel")
+async def staff_chat_cancel_route(name: str) -> dict:
+    from .. import persona_chat
+    persona_chat.request_cancel(name)
+    return {"ok": True}
+
+
 @app.post("/api/chief/chat")
 async def chief_chat_route(body: dict) -> dict:
     from .. import persona_chat
@@ -1206,6 +1213,13 @@ async def chief_chat_live_route(live_id: str) -> dict:
 async def chief_chat_running_route() -> dict:
     from .. import persona_chat
     return _persona_chat_running(persona_chat.CHIEF_STAFF_NAME)
+
+
+@app.post("/api/chief/chat/cancel")
+async def chief_chat_cancel_route() -> dict:
+    from .. import persona_chat
+    persona_chat.request_cancel(persona_chat.CHIEF_STAFF_NAME)
+    return {"ok": True}
 
 
 @app.get("/api/schedules")
