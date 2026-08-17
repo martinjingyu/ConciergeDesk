@@ -111,15 +111,7 @@ def list_schedules(member: staff_api.StaffMember, *, active_only: bool = False) 
     return [e for e in entries if e.get("active")] if active_only else entries
 
 
-def create_schedule(
-    member: staff_api.StaffMember,
-    *,
-    prompt: str,
-    run_at: str,
-    rrule: str | None = None,
-    title: str = "",
-    attach_check_results: list[str] | None = None,
-) -> dict[str, Any]:
+def _validate_run_at(run_at: str) -> None:
     # Validates the ISO format up front -- a malformed run_at would otherwise silently
     # never fire (due_schedules() skips unparseable entries rather than raising).
     parsed = datetime.fromisoformat(run_at)
@@ -132,27 +124,48 @@ def create_schedule(
             "run_at must be a naive local datetime with no timezone offset "
             "(e.g. '2026-07-25T09:00:00', not '...+08:00' or '...Z')"
         )
-    rrule = (rrule or "").strip() or None
-    if rrule is not None:
-        _check_rrule_keys(rrule)
-        try:
-            rule = rrulestr(rrule, dtstart=parsed)
-            first_occurrence = rule.after(parsed, inc=True)
-        except ValueError:
-            raise
-        except Exception as exc:
-            raise ValueError(f"Invalid rrule {rrule!r}: {exc}") from exc
-        if first_occurrence is None:
-            raise ValueError(
-                f"rrule {rrule!r} produces no occurrences at or after run_at -- check COUNT/UNTIL"
-            )
 
+
+def _validate_rrule(run_at: str, rrule: str | None) -> str | None:
+    rrule = (rrule or "").strip() or None
+    if rrule is None:
+        return None
+    _check_rrule_keys(rrule)
+    parsed = datetime.fromisoformat(run_at)
+    try:
+        rule = rrulestr(rrule, dtstart=parsed)
+        first_occurrence = rule.after(parsed, inc=True)
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError(f"Invalid rrule {rrule!r}: {exc}") from exc
+    if first_occurrence is None:
+        raise ValueError(f"rrule {rrule!r} produces no occurrences at or after run_at -- check COUNT/UNTIL")
+    return rrule
+
+
+def _validate_attach_check_results(attach_check_results: list[str] | None) -> list[str] | None:
     attach_check_results = [str(s).strip() for s in (attach_check_results or []) if str(s).strip()] or None
     if attach_check_results is not None:
         known = set(staff_api.list_staff())
         unknown = [s for s in attach_check_results if s not in known]
         if unknown:
             raise ValueError(f"attach_check_results references unknown staff: {unknown}")
+    return attach_check_results
+
+
+def create_schedule(
+    member: staff_api.StaffMember,
+    *,
+    prompt: str,
+    run_at: str,
+    rrule: str | None = None,
+    title: str = "",
+    attach_check_results: list[str] | None = None,
+) -> dict[str, Any]:
+    _validate_run_at(run_at)
+    rrule = _validate_rrule(run_at, rrule)
+    attach_check_results = _validate_attach_check_results(attach_check_results)
 
     entry = {
         "id": f"sch_{uuid.uuid4().hex[:8]}",
@@ -172,6 +185,47 @@ def create_schedule(
     return entry
 
 
+def update_schedule(
+    member: staff_api.StaffMember,
+    schedule_id: str,
+    *,
+    prompt: str | None = None,
+    run_at: str | None = None,
+    rrule: str | None = None,
+    title: str | None = None,
+    attach_check_results: list[str] | None = None,
+    active: bool | None = None,
+) -> dict[str, Any] | None:
+    """Only fields explicitly passed (not None) are changed -- None means "leave as
+    is", not "clear this field" (attach_check_results/rrule can still be explicitly
+    cleared by passing [] / "" rather than omitting them, since _validate_* already
+    treats an empty list/string as "no value" and returns None for the stored field)."""
+    with _lock(member):
+        entries = _read(member)
+        target = next((e for e in entries if e.get("id") == schedule_id), None)
+        if target is None:
+            return None
+
+        new_run_at = run_at if run_at is not None else target["run_at"]
+        if run_at is not None:
+            _validate_run_at(new_run_at)
+        if rrule is not None:
+            target["rrule"] = _validate_rrule(new_run_at, rrule)
+        if run_at is not None:
+            target["run_at"] = new_run_at
+        if prompt is not None:
+            target["prompt"] = prompt
+        if title is not None:
+            target["title"] = title.strip() or target["prompt"].strip()[:60]
+        if attach_check_results is not None:
+            target["attach_check_results"] = _validate_attach_check_results(attach_check_results)
+        if active is not None:
+            target["active"] = active
+
+        _write(member, entries)
+        return target
+
+
 def cancel_schedule(member: staff_api.StaffMember, schedule_id: str) -> bool:
     with _lock(member):
         entries = _read(member)
@@ -183,6 +237,51 @@ def cancel_schedule(member: staff_api.StaffMember, schedule_id: str) -> bool:
         if found:
             _write(member, entries)
     return found
+
+
+def delete_schedule(member: staff_api.StaffMember, schedule_id: str) -> bool:
+    """Unlike cancel_schedule (deactivates, keeps the record), this actually removes
+    the entry -- for when the schedule shouldn't have existed at all (created by
+    mistake, duplicate), not just stopped from firing again."""
+    with _lock(member):
+        entries = _read(member)
+        remaining = [e for e in entries if e.get("id") != schedule_id]
+        found = len(remaining) != len(entries)
+        if found:
+            _write(member, remaining)
+    return found
+
+
+def prune_dead_schedules(member: staff_api.StaffMember, *, older_than: timedelta) -> int:
+    """Removes entries that can never fire again (active=False -- either explicitly
+    cancelled, or a recurrence that's exhausted its own COUNT/UNTIL via mark_fired)
+    AND have been that way for a while, so a schedule someone just cancelled a
+    minute ago and might reconsider isn't yanked out from under them. "A while" is
+    measured from last_fired_at if the entry ever fired, otherwise created_at (a
+    cancelled-before-ever-firing entry has no last_fired_at to anchor on). Called by
+    gc.py's periodic sweep -- see its own module docstring for why this, unlike
+    cancel_schedule's soft deactivate, is a real deletion."""
+    cutoff = datetime.now() - older_than
+    with _lock(member):
+        entries = _read(member)
+        keep = []
+        removed = 0
+        for e in entries:
+            if e.get("active"):
+                keep.append(e)
+                continue
+            anchor = e.get("last_fired_at") or e.get("created_at")
+            try:
+                stale = anchor is None or datetime.fromisoformat(anchor) < cutoff
+            except ValueError:
+                stale = True  # unparseable timestamp -- treat as old enough to clean up
+            if stale:
+                removed += 1
+            else:
+                keep.append(e)
+        if removed:
+            _write(member, keep)
+    return removed
 
 
 def next_run_at(run_at: str, rrule: str | None, *, now: datetime | None = None) -> str | None:

@@ -29,6 +29,12 @@ means something different for each:
   LOCK_TIMEOUT_SECONDS threshold running_turn() itself now uses to ignore these on
   the read side -- this just makes the ignored ones actually go away instead of
   sitting there forever for every future read to filter past.
+- Dead schedules: unlike the others here, this isn't scratch/cache data -- it's a
+  real record (schedules.py's staff/<name>/schedules.json) a person or an agent
+  explicitly created. Only entries that are BOTH inactive (can never fire again
+  on their own -- see schedules.prune_dead_schedules) AND have been that way for a
+  while are removed, so a schedule cancelled a minute ago and possibly about to be
+  reconsidered isn't yanked out from under anyone.
 """
 from __future__ import annotations
 
@@ -48,6 +54,7 @@ BACKGROUND_LOG_MAX_AGE = timedelta(hours=24)
 BACKGROUND_NOTIFY_MAX_AGE = timedelta(days=7)
 TOOL_CACHE_MAX_AGE = timedelta(days=7)
 LIVE_CHAT_MAX_AGE = timedelta(seconds=LOCK_TIMEOUT_SECONDS)
+DEAD_SCHEDULE_MAX_AGE = timedelta(days=14)
 
 _IGNORED_DIR_NAMES = {".git", "node_modules", "__pycache__", ".agentbrowser"}
 
@@ -164,8 +171,24 @@ def _cleanup_live_chat() -> int:
     return removed
 
 
+def _cleanup_dead_schedules() -> int:
+    """staff/<name>/schedules.json -- see module docstring. Walks every staff member,
+    not a fixed path, same reasoning as _cleanup_background_logs."""
+    from . import schedules as schedules_api
+    from . import staff as staff_api
+
+    removed = 0
+    for name in staff_api.list_staff():
+        try:
+            member = staff_api.load_staff(name)
+        except FileNotFoundError:
+            continue
+        removed += schedules_api.prune_dead_schedules(member, older_than=DEAD_SCHEDULE_MAX_AGE)
+    return removed
+
+
 def run_gc_sweep() -> dict[str, int]:
-    """Runs all five cleanups, each isolated -- one failing must never block the
+    """Runs all six cleanups, each isolated -- one failing must never block the
     others (same reasoning as scheduler._poll_once's per-staff isolation)."""
     results: dict[str, int] = {}
     for name, fn in (
@@ -174,6 +197,7 @@ def run_gc_sweep() -> dict[str, int]:
         ("tool_cache", _cleanup_tool_cache),
         ("browser_profiles", _cleanup_browser_profiles),
         ("live_chat", _cleanup_live_chat),
+        ("dead_schedules", _cleanup_dead_schedules),
     ):
         try:
             results[name] = fn()

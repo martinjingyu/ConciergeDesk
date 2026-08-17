@@ -153,7 +153,7 @@ export default function CharacterSheet({ staffName, isChief }: { staffName: stri
         )}
 
         {tab === "quests" && <QuestBoard />}
-        {tab === "schedules" && <ScheduleBoard />}
+        {tab === "schedules" && <ScheduleBoard staffName={staffName} isChief={isChief} />}
       </div>
     </div>
   );

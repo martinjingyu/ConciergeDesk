@@ -46,6 +46,167 @@ def test_create_list_cancel_roundtrip(tmp_data_root):
     assert schedules_api.cancel_schedule(member, entry["id"]) is False
 
 
+def test_update_schedule_changes_only_passed_fields(tmp_data_root):
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("updater", "Updates things")
+    entry = schedules_api.create_schedule(
+        member, prompt="check inbox", run_at="2026-08-01T09:00:00", title="Inbox check"
+    )
+
+    updated = schedules_api.update_schedule(member, entry["id"], run_at="2026-08-02T10:00:00")
+    assert updated["run_at"] == "2026-08-02T10:00:00"
+    assert updated["prompt"] == "check inbox"  # untouched
+    assert updated["title"] == "Inbox check"  # untouched
+
+    updated = schedules_api.update_schedule(member, entry["id"], prompt="check inbox and calendar")
+    assert updated["prompt"] == "check inbox and calendar"
+    assert updated["run_at"] == "2026-08-02T10:00:00"  # untouched from the previous update
+
+    # Persisted, not just returned -- a fresh read reflects both updates.
+    on_disk = schedules_api.list_schedules(member)[0]
+    assert on_disk["run_at"] == "2026-08-02T10:00:00"
+    assert on_disk["prompt"] == "check inbox and calendar"
+
+
+def test_update_schedule_can_reactivate_and_clear_rrule(tmp_data_root):
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("updater2", "Updates things")
+    entry = schedules_api.create_schedule(
+        member, prompt="daily digest", run_at="2026-08-01T09:00:00", rrule="FREQ=DAILY"
+    )
+    schedules_api.cancel_schedule(member, entry["id"])
+    assert schedules_api.list_schedules(member)[0]["active"] is False
+
+    updated = schedules_api.update_schedule(member, entry["id"], active=True, rrule="")
+    assert updated["active"] is True
+    assert updated["rrule"] is None  # cleared -- now one-shot
+
+
+def test_update_schedule_validates_new_run_at_and_rrule(tmp_data_root):
+    import pytest
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("updater3", "Updates things")
+    entry = schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00")
+
+    with pytest.raises(ValueError):
+        schedules_api.update_schedule(member, entry["id"], run_at="not-a-datetime")
+    with pytest.raises(ValueError):
+        schedules_api.update_schedule(member, entry["id"], rrule="FREQ=DAILY;BYSETPOS=1")
+
+
+def test_update_schedule_returns_none_for_unknown_id(tmp_data_root):
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("updater4", "Updates things")
+    assert schedules_api.update_schedule(member, "sch_doesnotexist", prompt="x") is None
+
+
+def test_delete_schedule_removes_entry_entirely(tmp_data_root):
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("deleter", "Deletes things")
+    entry = schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00")
+    other = schedules_api.create_schedule(member, prompt="y", run_at="2026-08-02T09:00:00")
+
+    assert schedules_api.delete_schedule(member, entry["id"]) is True
+    remaining = schedules_api.list_schedules(member)
+    assert [e["id"] for e in remaining] == [other["id"]]
+
+    # Deleting again (already gone) should no-op, not raise.
+    assert schedules_api.delete_schedule(member, entry["id"]) is False
+
+
+def test_schedule_update_tool_scoped_to_calling_staff(tmp_data_root):
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+    from conciergedesk.tools.schedule import _schedule_update
+    import json as json_mod
+
+    member = staff_api.create_staff("tool-updater", "x")
+    entry = schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00")
+
+    result = json_mod.loads(
+        _schedule_update({"schedule_id": entry["id"], "prompt": "y"}, {"staff_name": "tool-updater"})
+    )
+    assert result["success"] is True
+    assert result["schedule"]["prompt"] == "y"
+
+
+def test_schedule_update_tool_can_reactivate_via_active_param(tmp_data_root):
+    """Regression test: update_schedule() (schedules.py) always supported `active`,
+    but the schedule_update TOOL's own args-passthrough and JSON schema never
+    exposed it -- an agent trying to reactivate a cancelled schedule this way would
+    silently get nothing back for `active` and see it stay cancelled, despite the
+    tool's own description claiming reactivation was possible."""
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+    from conciergedesk.tools.schedule import _schedule_update, register_schedule_tools
+    from conciergedesk.tools.registry import registry
+    import json as json_mod
+
+    member = staff_api.create_staff("tool-reactivator", "x")
+    entry = schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00")
+    schedules_api.cancel_schedule(member, entry["id"])
+    assert schedules_api.list_schedules(member)[0]["active"] is False
+
+    result = json_mod.loads(
+        _schedule_update({"schedule_id": entry["id"], "active": True}, {"staff_name": "tool-reactivator"})
+    )
+    assert result["success"] is True
+    assert result["schedule"]["active"] is True
+    assert schedules_api.list_schedules(member)[0]["active"] is True
+
+    # The tool's registered JSON schema must actually expose `active` too -- passing
+    # the args check alone doesn't catch a schema that silently omits a real param.
+    register_schedule_tools()
+    schema = registry.definitions()
+    update_def = next(d for d in schema if d["function"]["name"] == "schedule_update")
+    assert "active" in update_def["function"]["parameters"]["properties"]
+
+
+def test_prune_dead_schedules_only_removes_old_inactive_entries(tmp_data_root):
+    import json as json_mod
+    from datetime import datetime, timedelta
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("pruner", "x")
+    active_entry = schedules_api.create_schedule(member, prompt="a", run_at="2026-08-01T09:00:00")
+    old_dead = schedules_api.create_schedule(member, prompt="b", run_at="2026-08-01T09:00:00")
+    schedules_api.cancel_schedule(member, old_dead["id"])
+    recent_dead = schedules_api.create_schedule(member, prompt="c", run_at="2026-08-01T09:00:00")
+    schedules_api.cancel_schedule(member, recent_dead["id"])
+
+    # Backdate old_dead's created_at (its only anchor -- it never fired) past the
+    # retention window; leave recent_dead's alone (cancelled "just now").
+    entries = json_mod.loads(member.schedules_path.read_text(encoding="utf-8"))
+    for e in entries:
+        if e["id"] == old_dead["id"]:
+            e["created_at"] = (datetime.now() - timedelta(days=30)).isoformat(timespec="seconds")
+    member.schedules_path.write_text(json_mod.dumps(entries), encoding="utf-8")
+
+    removed = schedules_api.prune_dead_schedules(member, older_than=timedelta(days=14))
+
+    assert removed == 1
+    remaining_ids = {e["id"] for e in schedules_api.list_schedules(member)}
+    assert remaining_ids == {active_entry["id"], recent_dead["id"]}
+
+
+def test_schedule_delete_tool_scoped_to_calling_staff(tmp_data_root):
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+    from conciergedesk.tools.schedule import _schedule_delete
+    import json as json_mod
+
+    member = staff_api.create_staff("tool-deleter", "x")
+    entry = schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00")
+
+    result = json_mod.loads(
+        _schedule_delete({"schedule_id": entry["id"]}, {"staff_name": "tool-deleter"})
+    )
+    assert result["success"] is True
+    assert schedules_api.list_schedules(member) == []
+
+
 def test_create_schedule_rejects_bad_run_at(tmp_data_root):
     import pytest
     from conciergedesk import schedules as schedules_api, staff as staff_api

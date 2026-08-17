@@ -124,6 +124,25 @@ def test_browser_profile_removed_only_when_pid_dead(tmp_data_root, monkeypatch):
     assert (shared / "marker.txt").exists()
 
 
+def test_dead_schedules_pruned_via_gc_sweep(tmp_data_root):
+    import json as json_mod
+    from datetime import datetime, timedelta
+    from conciergedesk import schedules as schedules_api, staff as staff_api
+
+    member = staff_api.create_staff("gc-schedule-owner", "x")
+    dead = schedules_api.create_schedule(member, prompt="x", run_at="2026-08-01T09:00:00")
+    schedules_api.cancel_schedule(member, dead["id"])
+    entries = json_mod.loads(member.schedules_path.read_text(encoding="utf-8"))
+    for e in entries:
+        e["created_at"] = (datetime.now() - timedelta(days=30)).isoformat(timespec="seconds")
+    member.schedules_path.write_text(json_mod.dumps(entries), encoding="utf-8")
+
+    results = gc.run_gc_sweep()
+
+    assert results["dead_schedules"] == 1
+    assert schedules_api.list_schedules(member) == []
+
+
 def test_gc_sweep_isolates_failures(tmp_data_root, monkeypatch):
     """One sweep raising must not stop the others from running (mirrors
     scheduler._poll_once's per-staff isolation)."""

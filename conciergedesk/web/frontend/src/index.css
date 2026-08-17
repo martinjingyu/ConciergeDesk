@@ -659,8 +659,12 @@ body {
 }
 
 .schedule-row {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr auto auto;
+  /* flex, not a fixed-column grid -- the staff-name column only renders on chief's
+     view (a plain staff's own board is scoped to itself, see ScheduleBoard.tsx) and
+     the cancel button only renders while active, so the item count genuinely varies
+     row to row; a rigid grid-template-columns would misalign whichever row has fewer. */
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   background: #fdf6e6;
@@ -669,9 +673,23 @@ body {
   padding: 8px 12px;
   font-size: 0.82rem;
 }
+.schedule-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 4px;
+  font-size: 0.78rem;
+}
+.schedule-filter-row select {
+  font-size: 0.78rem;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--wood);
+  background: #fff;
+}
 
-.schedule-title { font-weight: 700; }
-.schedule-meta { color: var(--ink-soft); font-size: 0.72rem; }
+.schedule-title { font-weight: 700; flex: 1 1 160px; }
+.schedule-meta { color: var(--ink-soft); font-size: 0.72rem; flex: 0 0 auto; }
 
 .schedule-status {
   display: inline-block;
@@ -685,7 +703,8 @@ body {
 }
 .schedule-status.inactive { background: rgba(143, 169, 179, 0.3); color: #35596b; }
 
-.schedule-cancel {
+.schedule-cancel,
+.schedule-delete {
   font-size: 0.7rem;
   padding: 3px 8px;
   border-radius: 999px;
@@ -694,6 +713,7 @@ body {
   cursor: pointer;
 }
 .schedule-cancel:hover { background: var(--sun); }
+.schedule-delete:hover { background: #f3c9c0; border-color: #b5493a; }
 
 .modal-backdrop {
   position: fixed;

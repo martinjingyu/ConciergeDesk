@@ -1242,6 +1242,20 @@ async def cancel_schedule_route(name: str, schedule_id: str) -> dict:
     return {"ok": True}
 
 
+@app.delete("/api/schedules/{name}/{schedule_id}")
+async def delete_schedule_route(name: str, schedule_id: str) -> dict:
+    from .. import schedules as schedules_api
+    from .. import staff as staff_api
+    try:
+        member = staff_api.load_staff(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Staff member not found")
+    found = schedules_api.delete_schedule(member, schedule_id)
+    if not found:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    return {"ok": True}
+
+
 # ── Browser profile setup (one-time, from the UI instead of a CLI flag) ────
 # login_session() blocks until the user closes the Chrome window it opens, and
 # setup_profile() does file/sqlite copying that can take a few seconds for a large
