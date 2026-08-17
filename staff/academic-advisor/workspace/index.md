@@ -1,6 +1,6 @@
 # 📋 UCLA MSCS Thesis Track — 学业总览索引
 
-> 最后更新：2026-08-14（补充当日第3次公共发布：NSF 量子技术奖 / Career Center 求职专场 → discord-publications/2026-08-14T1656）
+> 最后更新：2026-08-17（当日公共发布：NSF 研究计算 iDLab / AI 就业市场 360 / Career Center 阅读工作坊 → discord-publications/2026-08-17T1029）
 > 靖禺：2026 Fall 入学，研究方向 AI Agent / Agentic Training / Agent Framework Infrastructure
 
 ---

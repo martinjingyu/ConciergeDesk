@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "publication_id": "na-job-search:2026-08-17T1030:internships",
+  "producer": "na-job-search",
+  "target": "internships",
+  "status": "ready",
+  "generated_at": "2026-08-17T10:30:00+08:00",
+  "title": "北美实习岗位更新（2027 暑期 SWE + TikTok AI/ML PhD）— 2026-08-17",
+  "items": [
+    {
+      "id": "roblox-swe-intern-2027-summer",
+      "title": "Roblox — Summer 2027 Software Engineer Intern",
+      "summary_zh": "Roblox 开放 2027 暑期软件开发实习（San Mateo, CA），时薪 $64，面向当前在读本科/硕士生。无身份限制，支持国际生，适合做游戏引擎、后端、基础设施方向 3D/社交平台的同学。滚动招聘，建议尽快投递。",
+      "url": "https://careers.roblox.com/jobs/8072713",
+      "source_name": "Roblox 官方招聘",
+      "date_text": "2027 Summer（现开放，滚动招聘）",
+      "location": "San Mateo, CA 美国",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "high"
+    },
+    {
+      "id": "tiktok-mle-intern-ec-rec-phd-2027",
+      "title": "TikTok — Machine Learning Engineer Intern, E-Commerce Recommendation (PhD) 2027 Start",
+      "summary_zh": "TikTok(字节跳动)西雅图开放 2027 届机器学习工程师实习（电商推荐方向），仅面向博士(PhD)在读学生，时薪约 $60。适合做推荐系统、大规模机器学习、多模态建模的博士同学，同批还开放了相同方向的西雅图/圣何塞岗位。",
+      "url": "https://lifeattiktok.com/search/7672920375646488885",
+      "source_name": "TikTok 官方招聘 (lifeattiktok.com)",
+      "date_text": "2027 届（现开放）",
+      "location": "Seattle, WA 美国",
+      "audiences": ["phd"],
+      "importance": "normal"
+    }
+  ]
+}

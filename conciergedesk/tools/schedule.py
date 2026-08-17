@@ -92,6 +92,52 @@ def _schedule_cancel(args: dict, runtime: dict) -> str:
     return json_result(success=True, message=f"Schedule {schedule_id} cancelled")
 
 
+def _schedule_update(args: dict, runtime: dict) -> str:
+    member = _current_member(runtime)
+    if member is None:
+        return json_result(success=False, error="No staff identity in runtime for this run")
+    schedule_id = str(args.get("schedule_id") or "").strip()
+    if not schedule_id:
+        return json_result(success=False, error="schedule_id is required")
+    if "attach_check_results" in args and args["attach_check_results"] is not None:
+        from ..persona_chat import CHIEF_STAFF_NAME
+
+        if member.name != CHIEF_STAFF_NAME:
+            return json_result(
+                success=False,
+                error="attach_check_results is chief-only -- only chief can read other staff's check results",
+            )
+    try:
+        entry = schedules_api.update_schedule(
+            member,
+            schedule_id,
+            prompt=args.get("prompt"),
+            run_at=args.get("run_at"),
+            rrule=args.get("rrule"),
+            title=args.get("title"),
+            attach_check_results=args.get("attach_check_results"),
+            active=args.get("active"),
+        )
+    except ValueError as exc:
+        return json_result(success=False, error=str(exc))
+    if entry is None:
+        return json_result(success=False, error=f"No schedule found with id {schedule_id!r}")
+    return json_result(success=True, schedule=entry)
+
+
+def _schedule_delete(args: dict, runtime: dict) -> str:
+    member = _current_member(runtime)
+    if member is None:
+        return json_result(success=False, error="No staff identity in runtime for this run")
+    schedule_id = str(args.get("schedule_id") or "").strip()
+    if not schedule_id:
+        return json_result(success=False, error="schedule_id is required")
+    found = schedules_api.delete_schedule(member, schedule_id)
+    if not found:
+        return json_result(success=False, error=f"No schedule found with id {schedule_id!r}")
+    return json_result(success=True, message=f"Schedule {schedule_id} deleted")
+
+
 def register_schedule_tools() -> None:
     registry.register(
         "schedule_create",
@@ -194,7 +240,11 @@ def register_schedule_tools() -> None:
     registry.register(
         "schedule_cancel",
         {
-            "description": "Cancel one of your own scheduled reminders/check-ins by id (see schedule_list).",
+            "description": (
+                "Stop one of your own scheduled reminders/check-ins from firing again (see "
+                "schedule_list for ids) -- deactivates it but keeps the record. Use schedule_delete "
+                "instead if it shouldn't have existed at all (created by mistake, a duplicate)."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {"schedule_id": {"type": "string"}},
@@ -202,4 +252,69 @@ def register_schedule_tools() -> None:
             },
         },
         _schedule_cancel,
+    )
+    registry.register(
+        "schedule_update",
+        {
+            "description": (
+                "Change one of your own scheduled reminders/check-ins (see schedule_list for ids) -- "
+                "reschedule it, edit what it should do, switch it between one-shot and recurring, or "
+                "reactivate one you'd cancelled. Only pass the fields you want to change; anything "
+                "omitted stays as it is."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "schedule_id": {"type": "string"},
+                    "prompt": {"type": "string", "description": "New instruction for when this fires. Omit to leave unchanged."},
+                    "run_at": {
+                        "type": "string",
+                        "description": "New ISO datetime for the next/only firing (naive local time, no timezone offset). Omit to leave unchanged.",
+                    },
+                    "rrule": {
+                        "type": "string",
+                        "description": (
+                            "New RRULE recurrence string (same format as schedule_create), anchored at "
+                            "the (possibly just-updated) run_at. Pass an empty string to make a "
+                            "recurring schedule one-shot. Omit to leave the current recurrence unchanged."
+                        ),
+                    },
+                    "title": {"type": "string", "description": "New short label for the Schedule Board UI. Omit to leave unchanged."},
+                    "attach_check_results": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "Chief-only -- same meaning as in schedule_create. Omit to leave unchanged.",
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "description": (
+                            "Set true to reactivate a schedule you (or schedule_cancel) had deactivated "
+                            "-- this is the only way back for one that's stopped firing; omit if you're "
+                            "not changing active status. Setting false has the same effect as "
+                            "schedule_cancel, just via this tool instead."
+                        ),
+                    },
+                },
+                "required": ["schedule_id"],
+            },
+        },
+        _schedule_update,
+    )
+    registry.register(
+        "schedule_delete",
+        {
+            "description": (
+                "Permanently remove one of your own scheduled reminders/check-ins (see schedule_list "
+                "for ids) -- unlike schedule_cancel, this deletes the record entirely rather than just "
+                "deactivating it. Use this for one created by mistake or a duplicate, not for a "
+                "reminder that simply isn't needed anymore going forward (schedule_cancel is enough "
+                "for that, and keeps the history)."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {"schedule_id": {"type": "string"}},
+                "required": ["schedule_id"],
+            },
+        },
+        _schedule_delete,
     )

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "publication_id": "academic-advisor:2026-08-17T1029:campus_news",
+  "producer": "academic-advisor",
+  "target": "campus_news",
+  "status": "ready",
+  "generated_at": "2026-08-17T10:29:00+08:00",
+  "title": "UCLA 校园学术信息速递 — 2026-08-17（NSF 研究计算基础设施新计划 / AI 就业市场前瞻 / Career Center 阅读技巧工作坊）",
+  "items": [
+    {
+      "id": "nsf-idlab-research-computing-ucla-2026",
+      "title": "NSF 资助 UCLA 牵头三年的全国性研究计算统一环境建设",
+      "summary_zh": "UCLA 获得 NSF 拨款，牵头推动跨机构的研究计算统一环境 —— 通过 OneSciencePlace 平台与 OARC（Office of Advanced Research Computing）整合的 iDLab（Interactive Discovery Laboratory）系统，让科研人员、教育工作者和学生能更便捷地发现与使用先进计算资源。对使用超算/研究算力的研究生与科研团队有直接价值。",
+      "url": "https://newsroom.ucla.edu/releases/nsf-award-advanced-computing-for-researchers-ucla",
+      "source_name": "UCLA Newsroom",
+      "date_text": "2026-08-09/10 发布",
+      "location": "UCLA / 线上",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "the-360-ai-job-market-2026",
+      "title": "The 360：AI 将如何重塑就业市场（UCLA 经济学家深度解析）",
+      "summary_zh": "UCLA Newsroom「The 360」系列邀请经济学家 Till von Wachter 就 AI 对就业市场的影响进行问答，并发布「California AI-Unemployment Tracker」数据追踪工具。对正在规划职业路径、想评估 AI 冲击下行业机会的在校生和求职者很有参考价值。",
+      "url": "https://newsroom.ucla.edu/releases/the-360-how-will-artificial-intelligence-reshape-the-job-market",
+      "source_name": "UCLA Newsroom",
+      "date_text": "2026-08-06 发布",
+      "location": "线上",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "career-center-strategic-reading-2026",
+      "title": "Career Center 工作坊：Strategic Reading 高效阅读与笔记（8/20）",
+      "summary_zh": "UCLA Career Center 将于 8 月 20 日下午 4:30–5:45（PT）通过线上 Zoom 举办「Strategic Reading」工作坊，讲解学术语境下的有效阅读与笔记策略，为开学后的课程与学习做准备。适合即将进入研究生/高年级学习节奏的同学参加。",
+      "url": "https://career.ucla.edu/events/2026/08/20/strategic-reading-2/",
+      "source_name": "UCLA Career Center",
+      "date_text": "2026-08-20 16:30–17:45 PT",
+      "location": "Online (Zoom)",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "publication_id": "academic-advisor:2026-08-14T1656:campus_news",
+  "producer": "academic-advisor",
+  "target": "campus_news",
+  "status": "ready",
+  "generated_at": "2026-08-14T16:56:31+08:00",
+  "title": "UCLA 校园学术信息速递 — 2026-08-14 三巡（NSF 量子技术大奖 / Career Center 求职活动）",
+  "items": [
+    {
+      "category": "research_award",
+      "title": "UCLA 领衔团队获 NSF 量子技术奖，目标构建 60 逻辑量子比特容错量子计算机",
+      "summary": "美国国家科学基金会（NSF）于 2026 年 8 月 4 日选定 UCLA 领衔的跨学科团队获得 Quantum Technology Award。团队由 UCLA 物理系教授 Eric Hudson 领导，成员涵盖物理学家、工程师和计算机科学家（包括 UCLA Samueli 工程学院）。项目拟获奖金约 400 万美元，目标是为一台采用容错陷阱离子架构、部署 60 个逻辑（纠错）量子比特的量子计算机绘制蓝图。",
+      "audience": "对量子计算、硬件、系统与计算机体系结构感兴趣的本科生/研究生及相关实验室成员",
+      "source_urls": [
+        "https://newsroom.ucla.edu/releases/ucla-led-team-national-science-foundation-quantum-technology-award-2726643",
+        "https://samueli.ucla.edu/ucla-led-team-selected-for-national-science-foundation-quantum-technology-award/"
+      ],
+      "published_on": "2026-08-04",
+      "verified": true
+    },
+    {
+      "category": "career_event",
+      "title": "Career Center「走出加州的机会」线上招聘指导专场（8月18日）",
+      "summary": "UCLA Career Center「夏季求职 Ready 系列」新一期：Adventure time! Opportunities Outside of California，将于 2026 年 8 月 18 日（周二）以线上虚拟形式举行，帮助求职同学了解加州以外的就业机会。需通过 12twenty 平台（ucla.12twenty.com）注册报名。适合在秋招季前拓宽求职地域选项的本科生与研究生。",
+      "audience": "对加州以外工作机会感兴趣的求职学生",
+      "source_urls": [
+        "https://career.ucla.edu/events/",
+        "https://career.ucla.edu/events/2026/08/18/summer-recruitment-ready-series-adventure-time-opportunities-outside-of-california/"
+      ],
+      "published_on": "2026-08-14",
+      "verified": true
+    }
+  ]
+}

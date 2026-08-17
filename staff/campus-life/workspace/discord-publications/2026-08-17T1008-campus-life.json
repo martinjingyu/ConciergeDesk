@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "publication_id": "campus-life:2026-08-17T1008:campus_life",
+  "producer": "campus-life",
+  "target": "campus_life",
+  "status": "ready",
+  "generated_at": "2026-08-17T10:08:40+08:00",
+  "title": "校园文化生活推送 · 8/17–8/26 · 免费公开活动一览",
+  "items": [
+    {
+      "id": "flux-sum-2026-0818",
+      "title": "Flux 电影放映（UCLA Hammer Museum, 免费）",
+      "summary_zh": "Hammer Museum 标志性免费电影系列，周二晚 7:30，Wilshire 校区。适合想提前体验洛杉矶文化生活场景的同学。",
+      "url": "https://hammer.ucla.edu/programs-events/2026/flux-summer-2026",
+      "source_name": "UCLA Hammer Museum",
+      "date_text": "2026-08-18 19:30",
+      "location": "Hammer Museum, 10899 Wilshire Blvd, Los Angeles",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "lunch-talk-almaraz-0819",
+      "title": "午餐艺术座谈：Carlos Almaraz（Hammer 免费）",
+      "summary_zh": "西海岸奇卡诺艺术名家专题的免费午餐座谈，12:30 开始，午间轻松参与。",
+      "url": "https://hammer.ucla.edu/programs-events/2026/lunchtime-art-talk-carlos-almaraz",
+      "source_name": "UCLA Hammer Museum",
+      "date_text": "2026-08-19 12:30",
+      "location": "Hammer Museum, 10899 Wilshire Blvd, Los Angeles",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "fowler-mountain-spirits-0820",
+      "title": "Fowler Museum 展馆导览：山灵 Mountain Spirits（免费）",
+      "summary_zh": "菲律宾北部伊富高水稻梯田原住民文化展的专场导览，14:00 开始，美术馆位于 UCLA Westwood 校本部内，最顺路的一次文化初体验。",
+      "url": "https://fowler.ucla.edu/events/exhibition-walk-through-mountain-spirits-4/?occurrence=2026-08-20",
+      "source_name": "UCLA Fowler Museum",
+      "date_text": "2026-08-20 14:00",
+      "location": "Fowler Museum at UCLA, Westwood",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "fowler-mind-body-0821",
+      "title": "Fowler Museum：心身·静观艺术观赏（免费）",
+      "summary_zh": "冥想式艺术观赏，11:00 开始的缓慢节奏体验，适合想放松身心的同学。",
+      "url": "https://fowler.ucla.edu/events/mind-body-contemplative-art-viewing-4/?occurrence=2026-08-21",
+      "source_name": "UCLA Fowler Museum",
+      "date_text": "2026-08-21 11:00",
+      "location": "Fowler Museum at UCLA, Westwood",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "manifestation-form-0822",
+      "title": "研讨会：形之显现——当代艺术中的活态材料（免费）",
+      "summary_zh": "为收尾展“Several Eternities in a Day”举办的学术研讨会，艺术家与策展人对谈，14:00 开始，内容颇具深度。",
+      "url": "https://hammer.ucla.edu/programs-events/2026/manifestation-form-living-materials-contemporary-art",
+      "source_name": "UCLA Hammer Museum",
+      "date_text": "2026-08-22 14:00",
+      "location": "Hammer Museum, 10899 Wilshire Blvd, Los Angeles",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "lunch-talk-fredwilson-0826",
+      "title": "午餐艺术座谈：Fred Wilson（Hammer 免费）",
+      "summary_zh": "当代观念艺术代表人物专题的免费午餐座谈，12:30 开始，提前关注。",
+      "url": "https://hammer.ucla.edu/programs-events/2026/lunchtime-art-talk-fred-wilson",
+      "source_name": "UCLA Hammer Museum",
+      "date_text": "2026-08-26 12:30",
+      "location": "Hammer Museum, 10899 Wilshire Blvd, Los Angeles",
+      "audiences": ["all"],
+      "importance": "normal"
+    }
+  ]
+}

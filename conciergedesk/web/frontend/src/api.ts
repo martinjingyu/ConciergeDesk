@@ -144,4 +144,9 @@ export const api = {
       `/api/schedules/${encodeURIComponent(staffName)}/${encodeURIComponent(scheduleId)}/cancel`,
       { method: "POST" }
     ),
+  deleteSchedule: (staffName: string, scheduleId: string) =>
+    req<{ ok: boolean }>(
+      `/api/schedules/${encodeURIComponent(staffName)}/${encodeURIComponent(scheduleId)}`,
+      { method: "DELETE" }
+    ),
 };

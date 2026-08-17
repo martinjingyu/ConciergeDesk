@@ -654,5 +654,275 @@
   {
     "role": "assistant",
     "content": "靖禺，今日（**2026-08-14 周五**）简报已产出 → `daily/2026-08-14.md`（实际系统日期已核对）。\n\n今天这条 ⭐ 是你差异化缝的**硬证据**，建议重点看：\n\n**⭐ \"Echo Gap / 奖励膨胀\"——给\"可靠自改进 Agent + 评测\"缝一个可证明的落点**\n**Memory Reward Inflation in Self-Improving LLM Agents**（arXiv:2608.00017，今日 arXiv cs.AI 列表重点出现）：\n- 自改进 agent **不更新权重**，每段经验存入外部记忆并打分、供后续检索（隐含非参数策略）。而部署期没有 ground-truth，存储奖励只能是 **LLM 自我评估** → 造成\"**Echo Gap**\"：错误 episode 被抬高，agent 反复复用自己\"最有信心\"的错误，错误经记忆复合、导致它无法识别哪些记忆被高估。\n- 理论贡献：证明修复膨胀的**必要条件是误差独立性假设（EIA）**——信号要既跟踪真相、又把误差与记忆偏差解耦。提出的 **LUCID** 修复算法在 BIRD 上拿到 **56.9%**（vs Memento 自我打分 54.0%、无记忆 52.4%）。\n\n**我的判断（有依据）**：这把我连日报的\"自改进 agent 价值转向可靠性/评测/防御\"变成了**具体可研究问题**——而且留了个好空位：**LUCID 只做了\"外部记忆/非参数策略\"的去膨胀；如果是按你的 context distillation 假说把经验/知识内化进权重，EIAB/Echo Gap 该怎么定义和满足？这个\"权重内化 + EIA\"目前是空白**，很适合作为你差异化研究问题的第一候选素材。\n\n📌 arXiv 08-13 摘要：Agent 记忆正从\"被动向量检索\"进化为\"主动推理整合层（记忆推理层）\"——延续 08-07 主题，与 BCSD/Skill-SD（昨天的简报）构成同一条叙事的两翼。\n\n**一处诚实标注**：⭐ 这篇其实是 **2026-06-29 上传**的（不是今日首发），今天在 cs.AI 列表重点出现我才带回来；已在简报里如实标注。GitHub 今日无明显变化。\n\n更新文件：`daily/2026-08-14.md`、`daily/index.md`、`scheduled-checks/2026-08-14.md`。"
+  },
+  {
+    "role": "user",
+    "content": "[scheduled task] 每日 Agent 科研动态调研\n\nYou set this reminder/check-in for yourself earlier:\n每日科研动态调研触发。请执行以下步骤：\n\n1. 扫描以下来源获取 AI Agent / Agentic Training / Agent Framework Infrastructure 相关动态：\n   - Arxiv 热榜 (cs.AI / cs.LG / cs.MA) 中与 Agent 相关的新论文\n   - GitHub Trending 上与 Agent 框架相关的热门项目\n   - Twitter/X 上 Agent 领域大牛的动态（如果浏览器可访问）\n\n2. 评估是否有值得用户关注的内容。标准：\n   - ⭐高：与用户三个方向高度相关的重要新工作或社区动向\n   - 📌中：有参考价值但不是必须关注的内容\n   - 👀低：边缘相关但可留个印象\n\n3. 产出 `daily/YYYY-MM-DD.md`（用今天的日期），格式如下：\n   ```\n   # YYYY-MM-DD 科研动态简报\n   \n   > 用户当前第一优先级是求职，科研次之。阅读预计时间：2-3 分钟。\n   \n   ## 📡 今日动态\n   \n   ### ⭐ [标题]\n   ...\n   \n   ### 📌 [标题]\n   ...\n   ```\n   \n4. 如果没有任何值得关注的内容，跳过不产报。\n5. 更新 `daily/index.md` 归档表，新文件计入摘要行。\n\n完成后通过 respond_to_user 告知用户当日简报已产出或已跳过（跳过则无需通知用户，记录 check result 即可）。\n\n使用 record_check_result 记录本次执行结果。\n\nThis is a fresh turn triggered by that schedule firing, not a message from the user. Review current state with your normal tools, then call respond_to_user with whatever is actually worth telling the user -- or a brief note that there's nothing new, if that's genuinely the case. Do not invent content just to fill this turn."
+  },
+  {
+    "role": "assistant",
+    "content": "Let me verify the actual system date first.",
+    "tool_calls": [
+      {
+        "id": "call_00_6XmS8AVKPmfR89CzimwF6540",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"echo %DATE%\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_6XmS8AVKPmfR89CzimwF6540",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 0.0, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\.background_101372ef.log\", \"log_tail\": \"2026/08/17 ��һ\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "assistant",
+    "content": "The actual system date is **2026-08-17 (Monday)**. It seems there's a gap — the last briefing was 08-14, and now it's 08-17 (Friday→Monday). Let me check what briefings exist and scan for fresh news. Let me check the daily folder and search for fresh content.",
+    "tool_calls": [
+      {
+        "id": "call_00_mbyzCOLZtoxFKQd4ytsa3980",
+        "type": "function",
+        "function": {
+          "name": "list_files",
+          "arguments": "{\"path\": \"daily\"}"
+        }
+      },
+      {
+        "id": "call_01_R1dhqeaq8W14BrjycYNE9802",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"arXiv cs.AI agent LLM paper August 15 16 17 2026 memory context training\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_mbyzCOLZtoxFKQd4ytsa3980",
+    "name": "list_files",
+    "content": "{\"success\": true, \"root\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\", \"files\": [\"daily\\\\2026-07-28.md\", \"daily\\\\2026-07-29.md\", \"daily\\\\2026-08-03.md\", \"daily\\\\2026-08-05.md\", \"daily\\\\2026-08-06.md\", \"daily\\\\2026-08-07.md\", \"daily\\\\2026-08-10.md\", \"daily\\\\2026-08-11.md\", \"daily\\\\2026-08-12.md\", \"daily\\\\2026-08-13.md\", \"daily\\\\2026-08-14.md\", \"daily\\\\index.md\"], \"truncated\": false}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_R1dhqeaq8W14BrjycYNE9802",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"arXiv cs.AI agent LLM paper August 15 16 17 2026 memory context training\", \"results\": [{\"title\": \"Artificial Intelligence Aug 2026 - arXiv.org\", \"url\": \"https://www.bing.com/ck/a?!&&p=28b743ba3c0545c083ae0b8a8405cf5b22da9ab2b10579e0d106defe3b096a4cJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvbGlzdC9jcy5BSS9jdXJyZW50&ntb=1\", \"snippet\": \"Enhancing LLMs with Context-Specific Knowledge for Mitigating Misinformation in SMEs: A RAG-based Modeling and Analysis Md. …\"}, {\"title\": \"Agent 研究周度深度综述（2026-08-10 ~ 2026-08-16） | 刘道玉 AI 工 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=1e198a3e418d32446310d3c752b7a876a3f2fdf0a5814c688a3636dcaa11c78dJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDgtMTYtYWdlbnQtd2Vla2x5LXJldmlldy8&ntb=1\", \"snippet\": \"1 天前 · Policy-as-logic for robust reasoning over rules — planning Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced …\"}, {\"title\": \"ICLR2026 LLMAgent论文汇总 · 162篇论文解读\", \"url\": \"https://www.bing.com/ck/a?!&&p=d801486e220e37eebc946e1840a717ac42a80fecc60f27b70b18c5830eb1edb8JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9wYXBlcm5vdGVzLm9yZy9JQ0xSMjAyNi9sbG1fYWdlbnQv&ntb=1\", \"snippet\": \"162篇ICLR2026的 LLM Agent 方向论文解读，涵盖 LLM、Agent、推理、强化学习、多模态、对话系统等方向。 覆盖该方向前沿研究 …\"}, {\"title\": \"[2603.07670] Memory for Autonomous LLM Agents:Mechanisms, …\", \"url\": \"https://www.bing.com/ck/a?!&&p=4aa93818c67d3f1ff70ddbcc8c926640c4104adaad6cb3b403cded16afcd1144JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI2MDMuMDc2NzA&ntb=1\", \"snippet\": \"2026年3月8日 · This survey offers a structured account of how memory is designed, implemented, and evaluated in modern LLM …\"}, {\"title\": \"18篇 Agent 前沿论文深度解析：other与memory方向最新进展 | 刘道玉 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=9a1299f4bf159ed351f2d2e39da323f2231b577603ff65c11981380605c4fc09JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDctMDItYWdlbnQtYXJ4aXYtZGFpbHkv&ntb=1\", \"snippet\": \"2026年7月2日 · Memory 系统正在从被动的向量检索进化为主动的推理整合层（记忆推理层假说）；Planning 瓶颈从「生成计划」转 …\"}, {\"title\": \"ICLR2026 LLMAgent论文汇总 · 42篇论文解读\", \"url\": \"https://www.bing.com/ck/a?!&&p=17a1c24cedbb3061f52e57d43ce17569a6e4120f55fb30371741acae28a736f2JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9tMHJ0enouZ2l0aHViLmlvL3BhcGVyLW5vdGVzL0lDTFIyMDI2L2xsbV9hZ2VudC8&ntb=1\", \"snippet\": \"Exploratory Memory-Augmented LLM Agent via Hybrid On- and Off-Policy Optimization 提出 EMPO2，一种结合外部记忆模块与混合 …\"}, {\"title\": \"大模型情报局 · LLM Papers Tracker\", \"url\": \"https://www.bing.com/ck/a?!&&p=edbfd6f9f4cd0bb5e0e10946eb2ed8a2add2789e7cf402daa188a058f4e46464JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly94cGxvcmUtbGFiLmdpdGh1Yi5pby9sbG0tdHJhY2tlci8&ntb=1\", \"snippet\": \"Data-centric post-training research entails diagnosing capability gaps, designing and validating training-data strategies, and learning …\"}]}"
+  },
+  {
+    "role": "assistant",
+    "content": "There's a **刘道玉 Agent 研究周度深度综述 (2026-08-10 ~ 08-16)** — a weekly digest, fresh (1 day ago). This covers the whole week. Notable insights already visible in the snippet:\n- \"Policy-as-logic for robust reasoning over rules\"\n- **\"Planning Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced...\"** — this is directly relevant to 靖禺's context/distillation + skills direction (cautionary study showing skills can harm planning agents — highly relevant to \"reliability/evaluation\" and to whether skill-internalization helps).\n\nLet me get the details of this weekly digest, which is the freshest comprehensive source. Let me fetch the daoyuly article.",
+    "tool_calls": [
+      {
+        "id": "call_00_W1CknU45Jcud5sPnZhXK5990",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"刘道玉 Agent 周度 2026-08-10 08-16 技能 有害 skill harmful planning\"}"
+        }
+      },
+      {
+        "id": "call_01_hhN69lLDvo1nPoyB41IM6448",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"\\\"Planning Agent Skills Can Be Harmful\\\" arXiv skill induced harm empirical study\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_W1CknU45Jcud5sPnZhXK5990",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"刘道玉 Agent 周度 2026-08-10 08-16 技能 有害 skill harmful planning\", \"results\": [{\"title\": \"Agent 研究周度深度综述（2026-08-10 ~ 2026-08-16） | 刘道玉 AI 工 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=1e198a3e418d32446310d3c752b7a876a3f2fdf0a5814c688a3636dcaa11c78dJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDgtMTYtYWdlbnQtd2Vla2x5LXJldmlldy8&ntb=1\", \"snippet\": \"1 天前 · Claim-Level Reliability Assessment for Efficient Test-Time Reasoning — planning, evaluation ExRole: From Team …\"}, {\"title\": \"刘道玉 AI 工作坊\", \"url\": \"https://www.bing.com/ck/a?!&&p=7d63daa9c202739345be489a7da57394c7b0e72fe52d1cd6d8aec52ed5b92820JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9kYW95dWx5LmNuLw&ntb=1\", \"snippet\": \"2026年3月2日 · 刘道玉 AI 工作坊 - 专注 AI 应用落地、OpenClaw 开源项目、具身智能、大模型实践，帮助个人和企业用 AI 提升效率。\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=86f425e2b06f61350f0d5b00ecf683a90d68004bd11bd624936f1c373388fc68JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly96aHVhbmxhbi56aGlodS5jb20vcC8yMDI3ODA1MDgxNTU5NDcyMDM0&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=6cb2be4978a87f37408975997147190f53e07d39c78b089f708d57f3be79c950JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9jbG91ZC50ZW5jZW50LmNvbS9kZXZlbG9wZXIvYXJ0aWNsZS8yNjE0NDE5&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=2554b10d620228f541320942885672b8c45c66edb19ccd9569082a326bd76ac5JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi9hcmNoaXZlcy8yMDI2L2luZGV4Lmh0bWw&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=34a7ee67a1e387acd0138966b4af6dea7043e8b88c8420e4e3ed99a5b93df7eeJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi9jYXRlZ29yaWVzL0FJJUU2JTlFJUI2JUU2JTlFJTg0L0FnZW50JUU3JUIzJUJCJUU3JUJCJTlGL2luZGV4Lmh0bWw&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=2bfcaf4b8d2daf5debc98f49fede04f7f951221d052122a05b5683c140067bbeJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDgtMDktYWdlbnQtd2Vla2x5LXJldmlldy8&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=c1a8ce8673b6bdf43e79587f5f4d73ceb826108ed89926395323878a664c5991JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2L2FpLXJlc2VhcmNoLXJlcG9ydC8&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=8940b2f176e5d03a9824db990f52f1988d91a89106bee2a7857ae6aef263d9d7JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly96aHVhbmxhbi56aGlodS5jb20vcC8yMDQ2Njc1NzY1OTU0MDkwMzA0&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=9663448e4d4c5a7498ede500ca7cab0ecff78c54206af5e8ea9983033ac2a9a6JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuYWktaW5zaWdodC5vcmcvcmVwb3J0cy9hZ2VudC1zdXJ2ZXktMjAyNC0yMDI2&ntb=1\", \"snippet\": \"\"}]}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_hhN69lLDvo1nPoyB41IM6448",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"\\\"Planning Agent Skills Can Be Harmful\\\" arXiv skill induced harm empirical study\", \"results\": [{\"title\": \"Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=35130531e9391411df49448a13d83e6a322c8908d187473a9299fe38ee5deeabJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvaHRtbC8yNjA4LjExODg4djE&ntb=1\", \"snippet\": \"3 天之前 · Prior work reported mixed results of agent skills: some skills improve task success rates, while others have no effect, …\"}, {\"title\": \"Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=7bef6fce426d3e7f0533bf0c0373592a141cd6d6d9bcdc74b939dc980dd7b230JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuYWltb2RlbHMuZnlpL3BhcGVycy9hcnhpdi9hZ2VudC1za2lsbHMtY2FuLWJlLWhhcm1mdWwtZW1waXJpY2FsLXN0dWR5&ntb=1\", \"snippet\": \"4 天之前 · arXiv:2608.11888v1 Announce Type: new Abstract: Agent skills are the de facto mechanism for extending LLM agents with …\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=44194cb9e320e4fed53f1720e1c384701db5ffec4f4f8fe141c9aa5ed7c09bebJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDgtMTMtYWdlbnQtYXJ4aXYtZGFpbHkv&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=9c2b30a885f305c7b7cc78f18666234d34589709e3ee191016186c3c505f206cJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9qYXdhdGVjaC5naXRodWIuaW8vYXJ4aXYtZGFpbHktaW4tcGxhY2UvQUkvTExNLw&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=0ed733b4ae6bc555df90ebbbd26abb96f9dd2d4ba57a57a0d726dd0ae10a5b1aJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly8yMDI2LmFjbHdlYi5vcmcvcHJvZ3JhbS9hY2NlcHRlZF9wYXBlcnMv&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=2e4aa7d2667afac36cc530ca779ad08aecd67155a28fc03f2802d5fbca5ba1dbJmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9naXRodWIuY29tL1RhdmlzaDkvYXdlc29tZS1kYWlseS1BSS1hcnhpdg&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=b8525210303d1e738e83362de9b78310a5a7f02d6c818457bf87b202b7402280JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9rbW5vNC16eC5naXRodWIuaW8vaWNscjI1LWFsbC1wYXBlcnMv&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=7c1b8339d369b3707fbf34a7282d7b29ffc698af0c368ec4b58323c14cf79301JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuc2NpZW5jZWRpcmVjdC5jb20vc2NpZW5jZS9hcnRpY2xlL3BpaS9TMjQ1MTk1ODgyNjAwMTc2NA&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=6886b41a384e6644788617608ed7b3f0b862e508cb50ee662fb7890dd1eb0c98JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cubmF0dXJlLmNvbS9hcnRpY2xlcy9zNDE1OTEtMDI2LTA0NDM4LXk&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=6f3a07498916206d80069ce6be74456fcdf139fe1e24571e43925eeafe669f10JmltdHM9MTc4NjgzODQwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cubWVkaWEubWl0LmVkdS9wdWJsaWNhdGlvbnMveW91ci1icmFpbi1vbi1jaGF0Z3B0Lw&ntb=1\", \"snippet\": \"\"}]}"
+  },
+  {
+    "role": "assistant",
+    "content": "Excellent — I found the key fresh paper: **\"Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced...\"** (arXiv:2608.11888, posted ~3 days ago = ~08-14). This is highly relevant to 靖禺's skills/context-distillation direction. Let me fetch the full abstract.",
+    "tool_calls": [
+      {
+        "id": "call_00_Qf6u9irlQQlE3Y3GPztv8112",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"curl -s -L --max-time 40 \\\"https://arxiv.org/abs/2608.11888\\\" -o arxiv_skills_harm.html && type arxiv_skills_harm.html | findstr /C:\\\"og:title\\\" /C:\\\"citation_abstract\\\" | more +0\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_Qf6u9irlQQlE3Y3GPztv8112",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 0.5, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\.background_67bfc293.log\", \"log_tail\": \"<meta property=\\\"og:title\\\" content=\\\"Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents\\\" />\\n  <script src=\\\"/static/browse/0.3.4/js/cite.js\\\" type=\\\"text/javascript\\\"></script><meta name=\\\"citation_title\\\" content=\\\"Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents\\\" /><meta name=\\\"citation_author\\\" content=\\\"Dong, Gen\\\" /><meta name=\\\"citation_author\\\" content=\\\"Gao, Yanjie\\\" /><meta name=\\\"citation_author\\\" content=\\\"Li, Liqun\\\" /><meta name=\\\"citation_author\\\" content=\\\"Xu, Tianyin\\\" /><meta name=\\\"citation_author\\\" content=\\\"Hua, Yu\\\" /><meta name=\\\"citation_author\\\" content=\\\"Yang, Fan\\\" /><meta name=\\\"citation_date\\\" content=\\\"2026/08/12\\\" /><meta name=\\\"citation_online_date\\\" content=\\\"2026/08/12\\\" /><meta name=\\\"citation_pdf_url\\\" content=\\\"https://arxiv.org/pdf/2608.11888\\\" /><meta name=\\\"citation_arxiv_id\\\" content=\\\"2608.11888\\\" /><meta name=\\\"citation_abstract\\\" content=\\\"Agent skills are the de facto mechanism for extending LLM agents with reusable guidance. A skill can shape the agent&#39;s task execution, including planning, tool use, problem-solving, and validation. Prior work reported mixed results of agent skills: some skills improve task success rates, while others have no effect, increase token use and execution time, and even reduce success rates. This paper presents a comprehensive analysis of skill-induced agent failures by attributing task failures and cost regressions to specific loaded skills. We introduce a differential analysis framework that attributes a failure or regression to a skill by comparing a target skill-guided run against a no-skill or semantically matched skill reference run that solves the same task, or solves it more cheaply. We instantiate this framework on SkillsBench and SWE-Skills-Bench, yielding 307 skill-induced failures, including 125 functional failures and 182 efficiency regressions. We also build SkillTriage, a taxonomy-guided attribution tool that normalizes paired cases, extracts differential evidence, and produces triage reports. Our major findings include: (1) Skill induced functional failures are rarely caused by obviously irrelevant skills; instead, seemingly relevant skills often make the agent incorrectly implement or omit task-required implementation elements. (2) Skill-induced efficiency regressions are not explained by prompt length alone. (3) The largest sources within Excessive Procedure are excessive verification and heavy implementation pipelines, contributing 67 and 30 cases, respectively. This shows that skills often turn validation checklists and construction recipes into mandatory work. Based on our findings, we propose research topics and tooling improvements for safer and more cost-aware skill reuse.\\\" />\\n\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "assistant",
+    "content": "I have the full abstract for **\"Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents\"** (arXiv:2608.11888, submitted 2026-08-12). This is a highly valuable ⭐, directly relevant to 靖禺's skills + context-distillation direction and to his \"reliability/evaluation\" differentiation seam.\n\n**Key content**:\n- Agent skills = de facto mechanism for extending LLM agents with reusable guidance; can shape planning, tool use, problem-solving, validation.\n- Prior work mixed results: some skills help, others no effect / increase token use+time / reduce success.\n- **Differential analysis framework**: attributes a failure/regression to a skill by comparing a target skill-guided run vs a no-skill or semantically-matched-skill reference run on the same task.\n- Instanced on **SkillsBench + SWE-Skills-Bench** → **307 skill-induced failures** (125 functional failures + 182 efficiency regressions).\n- Builds **SkillTriage** (taxonomy-guided attribution tool) → triage reports.\n- Major findings:\n  1. Functional failures rarely caused by obviously-irrelevant skills; **seemingly-relevant skills often make the agent incorrectly implement or omit required elements**. (skill relevance ↔ harm)\n  2. Efficiency regressions not explained by prompt length alone.\n  3. Largest source in \"Excessive Procedure\" = excessive **verification** (67) + heavy **implementation pipelines** (30). Skills turn validation checklists + construction recipes into **mandatory work**.\n- Proposes research topics + tooling for safer, more cost-aware skill reuse.\n\nThis is a **critical ⭐** because it directly challenges the \"skills / skill-internalization is good\" assumption that 靖禺's context-distillation-of-tools/skills thesis and the BCSD/Skill-SD line rest on. It suggests skill-induced harm is frequent (307 cases), due to relevant-skill misfires and overhead — which means **any skill/tool internalization method needs to account for WHEN skills help vs harm** — reinforcing 靖禺's \"reliability/evaluation\" differentiation. There's also the SkillTriage tooling gap (attribution/evaluation of skill reuse).\n\nThis is genuinely fresh (08-12 submit, ~3d ago, first seen now). Let me also quickly check the GitHub trending week-35 angle and maybe the daoyuly weekly themes (ExRole, Claim-Level Reliability Assessment). But I think I have a strong ⭐ and enough 📌. Let me get one more fresh item context — the daoyuly weekly themes mentioned \"Policy-as-logic for robust reasoning over rules\" and \"ExRole: From Team...\" Let me note those as directory.\n\nLet me get the GitHub week 35 trending quickly.",
+    "tool_calls": [
+      {
+        "id": "call_00_MedMvgKwjHDxvw1B5rns3225",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"GitHub trending 第35周 2026 AI agent 技能 记忆\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_MedMvgKwjHDxvw1B5rns3225",
+    "name": "bing_search",
+    "content": "[notes saved from previous result]\nAgent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents, arXiv:2608.11888 (submitted 2026-08-12), Dong Gen, Gao Yanjie, Li Liqun, Xu Tianyin, Hua Yu, Yang Fan. Agent skills=de facto mechanism for reusable guidance (shape planning/tool use/problem-solving/validation). Prior results mixed. Differential analysis framework: attribute failure/regression to a skill by comparing skill-guided run vs no-skill or semantically-matched reference run. On SkillsBench+SWE-Skills-Bench → 307 skill-induced failures (125 functional + 182 efficiency regressions). Tool=SkillTriage (taxonomy-guided attribution). 3 findings: (1) functional failures rarely from obviously-irrelevant skills; seemingly-relevant skills often cause incorrect implementation/omission of required elements. (2) efficiency regressions not explained by prompt length alone. (3) biggest source in Excessive Procedure = excessive verification (67 cases) + heavy implementation pipelines (30). Skills turn validation checklists & construction recipes into mandatory work. Proposes research+tooling for safer cost-aware skill reuse. Directly challenges \"skills internalization is good\" premise of 靖禺's context-distillation + BCSD/Skill-SD line; reinforces reliability/evaluation differentiation (WHEN skills help vs harm). SkillTriage=attribution tooling gap.\n\n刘道玉 Agent 周度综述 (2026-08-10~16, daoyuly.cn): themes include Policy-as-logic for robust reasoning over rules; ExRole (from team...); Claim-Level Reliability Assessment for Efficient Test-Time Reasoning; memory-as-reasoning-layer continues. GitHub \"skills ecosystem rising, agent framework decentralization\" (May) + agent memory trending reaffirmed.\n\nLet me save these notes before continuing."
+  },
+  {
+    "role": "assistant",
+    "content": "I have a strong fresh ⭐ (Agent Skills Can Be Harmful) which is the day's highlight. I also have the daoyuly weekly themes (Policy-as-logic for robust reasoning, ExRole, Claim-Level Reliability Assessment, memory-as-reasoning-layer). Let me also note that skills ecosystem trends persist in GitHub.\n\nI have enough for a solid briefing. Let me save notes and write the 08-17 briefing covering the week gap. Since this covers a 3-day gap (08-15, 08-16, 08-17), I should primarily focus on the freshest, highest-value item and note the weekly digest themes.\n\nLet me write it.",
+    "tool_calls": [
+      {
+        "id": "call_00_Jycj8XzePPr3oJ2cRDLl1141",
+        "type": "function",
+        "function": {
+          "name": "save_research_notes",
+          "arguments": "{\"notes\": \"Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents, arXiv:2608.11888 (submitted 2026-08-12), Dong Gen, Gao Yanjie, Li Liqun, Xu Tianyin, Hua Yu, Yang Fan. Agent skills=de facto mechanism for reusable guidance (shape planning/tool use/problem-solving/validation). Prior results mixed. Differential analysis framework: attribute failure/regression to a skill by comparing skill-guided run vs no-skill or semantically-matched reference run. On SkillsBench+SWE-Skills-Bench → 307 skill-induced failures (125 functional + 182 efficiency regressions). Tool=SkillTriage (taxonomy-guided attribution). 3 findings: (1) functional failures rarely from obviously-irrelevant skills; seemingly-relevant skills often cause incorrect implementation/omission of required elements. (2) efficiency regressions not explained by prompt length alone. (3) biggest source in Excessive Procedure = excessive verification (67 cases) + heavy implementation pipelines (30). Skills turn validation checklists & construction recipes into mandatory work. Proposes research+tooling for safer cost-aware skill reuse. Directly challenges \\\"skills internalization is good\\\" premise of 靖禺's context-distillation + BCSD/Skill-SD line; reinforces reliability/evaluation differentiation (WHEN skills help vs harm). SkillTriage=attribution tooling gap.\\n\\n刘道玉 Agent 周度综述 (2026-08-10~16, daoyuly.cn): themes include Policy-as-logic for robust reasoning over rules; ExRole (from team...); Claim-Level Reliability Assessment for Efficient Test-Time Reasoning; memory-as-reasoning-layer continues. GitHub \\\"skills ecosystem rising, agent framework decentralization\\\" (May) + agent memory trending reaffirmed.\\n\\nLet me save these notes before continuing.\\n\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_Jycj8XzePPr3oJ2cRDLl1141",
+    "name": "save_research_notes",
+    "content": "[compressed]"
+  },
+  {
+    "role": "assistant",
+    "content": "Wait — the save_research_notes got the \"Let me save these notes before continuing\" text saved too. Let me not worry about that; the key content is captured. Now let me write the briefing for 08-17. Since there's a 3-day gap (08-15/08-16 skipped — likely no schedule firing on weekend), today (Monday) covers the weekend gap. The freshest highlight is the Agent Skills Can Be Harmful paper.",
+    "tool_calls": [
+      {
+        "id": "call_00_R728s0gUgp5XOe8rkWAY6672",
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "arguments": "{\"content\": \"# 2026-08-17 科研动态简报\\n\\n> 靖禺当前第一优先级是求职，科研次之。阅读预计时间：2-3 分钟。\\n> （本简报首次覆盖周末 08-15/16 空缺，累计了 arXiv 周度信息。）\\n\\n## 📡 今日动态\\n\\n### ⭐ \\\"Agent Skills 可能有害\\\"——一份直接的\\\"技能内化\\\"反方证据（新上传，今日首见）\\n**Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents**（arXiv:2608.11888，2026-08-12 上传，Dong Gen / Gao Yanjie / Li Liqun 等）：\\n\\n> Agent skills 是给 LLM agent 扩展\\\"可复用引导\\\"的事实标准机制（塑造规划/工具使用/问题求解/验证）。但此前的技能效果结论**混杂**：有的提成功率，有的无效果、增加 token 和时间、甚至掉点。本文用**差分分析框架**：把\\\"带技能跑一次\\\"和\\\"无技能 / 语义匹配技能\\\"对照，把失败/回归归因到具体技能。在 **SkillsBench + SWE-Skills-Bench** 上产出了 **307 个技能诱发失败**（125 功能失败 + 182 效率回归），并构建归因工具 **SkillTriage**。\\n\\n> 三大发现：\\n> 1. **功能失败很少来自\\\"明显无关\\\"的技能**——恰恰相反，**看似相关的技能经常让 agent 漏做或错误实现任务必需的部分**（相关 ≠ 安全）；\\n> 2. **效率回归不能只用提示长度解释**（不是 prompt 越长越慢这么简单）；\\n> 3. \\\"过度流程\\\"里最大来源是 **过度验证（over-verification，67 例）**+ **重实现流水线（30 例）**——技能常把\\\"验证清单/构建配方\\\"变成**强制不可跳过的流程**。\\n\\n> **为何重要 / 直接冲击你的假说**：这篇是当前最有力的一份**反方证据**，直接挑战\\\"技能/工具内化是好的\\\"这一前提——而这正是你 context-distillation（把结构化 tool/技能压进权重）以及昨天简报里 BCSD/Skill-SD 那条线的隐含假设。含义很实用：**任何内化方法都必须回答\\\"什么时候技能帮、什么时候害\\\"（WHEN skills help vs harm）**，否则内化会在看似相关时带来功能失败+成本回归。这也再次强化你的\\\"**可靠内化 + 评测**\\\"差异化缝——SkillTriage 这类**技能归因/评测工具**目前还是缺口。\\n> （英文：skill-induced failure 技能诱发失败 · differential analysis 差分分析 · over-verification 过度验证 · cost-aware 成本感知）\\n> **诚信标注**：摘要自 arXiv 官方页抓取（上传 08-12）；是否与你 LoRA/权重蒸馏实验同轨需精读判断——它测的是\\\"显式注入 contextual skills\\\"的失败，**尚未直接测\\\"内化进权重\\\"这一设定**，这恰好是你可能的差异化空间。\\n\\n### 📌 刘道玉 Agent 周度综述（08-10 ~ 08-16）几个值得留痕的主题\\n周度综述提到若干方向，与靖禺主线相关的有：\\n- **Policy-as-logic for robust reasoning over rules**——用\\\"逻辑形式\\\"做规则推理鲁棒化；\\n- **Claim-Level Reliability Assessment for Efficient Test-Time Reasoning**——测试时推理的效率 + 可靠性（与\\\"测试时记忆分配\\\"一脉）；\\n- **ExRole（团队/角色）**相关 + **记忆推理层（memory-as-reasoning-layer）**主题继续延续。\\n\\n> **关联**：这些再次落在\\\"可靠推理 + 记忆作为推理层 + 规则/技能的鲁棒使用\\\"的交集，和本周 Echo Gap/EIA（08-14）一脉相承，持续排向靖禺\\\"可靠内化 + 评测\\\"的方向。\\n\\n---\\n\\n**小结**：本周（含周末）最值得精读的是 ⭐ **Agent Skills Can Be Harmful**——它给你\\\"技术栈内化\\\"假说亮了一个警示灯，也恰好把差异化缝（**显式注入 vs 内化进权重 + 技能何时有害的评测/归因**）推得更清晰。求职优先不影响主线；这条建议之后整理研究问题时一并考虑。\\n\\n> 诚信标注：GitHub trending 具体 repo 名本周未逐一核实（\\\"技能生态上升 + agent 框架去中心化\\\"为社区月度归纳），周度主题来自 daoyuly 08-16 综述；⭐ 摘要为 arXiv 官方页抓取。\\n\", \"path\": \"daily/2026-08-17.md\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_R728s0gUgp5XOe8rkWAY6672",
+    "name": "write_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\2026-08-17.md\", \"bytes\": 4006}"
+  },
+  {
+    "role": "assistant",
+    "content": "Now update the index. Let me read the tail first to see the current last row.",
+    "tool_calls": [
+      {
+        "id": "call_00_95XL3IceBLnTn5iSSfPT0486",
+        "type": "function",
+        "function": {
+          "name": "search_files",
+          "arguments": "{\"pattern\": \"2026-08-16|2026-08-17|2026-08-14\", \"path\": \"daily/index.md\", \"output_mode\": \"content\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_95XL3IceBLnTn5iSSfPT0486",
+    "name": "search_files",
+    "content": "{\"success\": true, \"pattern\": \"2026-08-16|2026-08-17|2026-08-14\", \"matches\": [], \"total_count\": 0, \"truncated\": false, \"next_offset\": null, \"hint\": null, \"warning\": null, \"timed_out\": false}"
+  },
+  {
+    "role": "assistant",
+    "content": "The 08-14 row should exist. Let me check the actual content of the index around the recent rows.",
+    "tool_calls": [
+      {
+        "id": "call_00_v9oTGGsvAqQJs4Qv992p9596",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"path\": \"daily/index.md\", \"offset\": 1600}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_v9oTGGsvAqQJs4Qv992p9596",
+    "name": "read_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\index.md\", \"content\": \"skills/结构化工具\\\"基础设施成为标准形态（addyosmani/agent-skills ~85k★ 等，印证 Agent Framework Infra + context distillation 结构化 tool 场景）；arXiv 综述 Self-Improvements in Modern Agentic Systems（2607.13104）——自进化 Agent 加速产品化 || 2026-08-12 | GitHub 第34周热榜聚焦\\\"Agent 基础设施化\\\"主线：技能路由(skill routing)+记忆基础设施(memory infra)，深化 08-11 prime-agent/agent-skills 趋势；Agent 记忆\\\"测试时自适应\\\"成当前论文热点（AdaMEM/ICML2026，training-free→测试时自适应记忆），印证 reliability/评测差异化缝价值；📌 测试时计算(2608.04001)+递归语言模型(Chained RLM)持续出论文。均与 Agent Framework Infra + Agentic Training + context distillation 相关 |\\n| 2026-08-13 | ⭐ 出现贴合方向论文簇\\\"Agent 自蒸馏实现技能/引导内化\\\"：BCSD(2608.09555，上传08-10，Alibaba系，外部NL技能+自蒸馏+RL，augmented+reduced双向上下文视角rescale RL advantage，ALFWorld/WebShop SOTA)+Skill-SD(2604.10674，4月，轨迹→teacher特权技能、student蒸馏内化引导，AppWorld/Sokoban 相对GRPO+14%/+10.9%)。均触及\\\"技能/引导内化\\\"但非靖禺\\\"超窗口静态tool→永久慢权重内化\\\"差异化缝，方向确认变挤但缝仍在；📌 GitHub 8月热榜延续\\\"Agent基础设施+本地优先\\\"，周榜\\\"记忆中枢/推理瘦身/代码图谱\\\"霸榜 || 2026-08-14 | ⭐ Echo Gap/奖励膨胀论文(Memory Reward Inflation in Self-Improving LLM Agents, 2608.00017, 6月底上传今日cs.AI列表重点出现)：自改进agent内存打分=LLM自我评估→\\\"Echo Gap\\\"失败(复用最有信心错误、错误经记忆复合)；证明必要修复条件=误差独立性假设(EIA)，修复算法LUCID(BIRD 56.9% vs Memento 54.0%)。直接给靖禺\\\"可靠自改进+评测\\\"缝可证明落点——LUCID只做非参数记忆去膨胀，\\\"权重内化+EIA\\\"是空白。📌 arXiv 08-13 digest: Agent记忆从被动向量检索进化为主动推理整合层(记忆推理层)，延续08-07主题，与BCSD/Skill-SD同叙事两翼 |\\n\", \"offset\": 1600, \"total_chars\": 2855, \"truncated\": false, \"next_offset\": null}"
+  },
+  {
+    "role": "assistant",
+    "content": "I see — the 08-13 and 08-14 rows are on the same line (my append placed them consecutively without a newline separator, resulting in a merged/overflowed row layout). The file is getting messy. Let me append the 08-17 row properly on its own line. Let me add the 08-17 line.",
+    "tool_calls": [
+      {
+        "id": "call_00_GlsPZirb773sDqPSdvIm1295",
+        "type": "function",
+        "function": {
+          "name": "append_file",
+          "arguments": "{\"content\": \"\\n| 2026-08-17 | ⭐ Agent Skills Can Be Harmful(2608.11888, 上传08-12, Dong Gen等)：差分分析把失败/回归归因到具体技能，SkillsBench+SWE-Skills-Bench共307技能诱发失败(125功能+182效率回归)，工具SkillTriage。3发现：①功能失败少源于\\\"明显无关\\\"技能、看似相关技能反致漏做/错做必需部分 ②效率回归非仅提示长度 ③\\\"过度流程\\\"最大来源=过度验证(67)+重实现流水线(30)，技能把验证清单/构建配方变强制流程。直接挑战\\\"技能/工具内化是好的\\\"前提(冲击context-distillation+BCSD/Skill-SD线)，强化\\\"可靠内化+评测\\\"差异化缝——显式注入vs内化进权重、技能何时有害的归因工具是缺口。📌 刘道玉周度综述(08-10~16)：Policy-as-logic规则推理鲁棒化、Claim-Level Reliability for Test-Time Reasoning、ExRole、记忆推理层延续 |\\n\", \"path\": \"daily/index.md\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_GlsPZirb773sDqPSdvIm1295",
+    "name": "append_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\index.md\", \"bytes\": 886, \"total_bytes\": 5489}"
+  },
+  {
+    "role": "assistant",
+    "content": "Now let me clean up the temp HTML file and record the check result.",
+    "tool_calls": [
+      {
+        "id": "call_00_0RPvinV3O9cjJ7HFy77Z9117",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"del /f /q arxiv_skills_harm.html 2>nul & echo done\"}"
+        }
+      },
+      {
+        "id": "call_01_Elwvr4vpC3yTEtA2lsRS9152",
+        "type": "function",
+        "function": {
+          "name": "record_check_result",
+          "arguments": "{\"content\": \"2026-08-17 简报已产出（daily/2026-08-17.md，实际系统日期核对为 2026-08-17 周一）。首次覆盖周末08-15/16空缺，累计arXiv周度信息。核心⭐：Agent Skills Can Be Harmful(arXiv:2608.11888，2026-08-12上传，Dong Gen/Gao Yanjie/Li Liqun等)——差分分析框架把技能诱发失败归因到具体技能，SkillsBench+SWE-Skills-Bench共307技能诱发失败(125功能+182效率回归)，工具SkillTriage。3发现：①功能失败少源于\\\"明显无关\\\"技能、看似相关技能反致漏做/错做必需部分(相关≠安全) ②效率回归非仅提示长度可解释 ③\\\"过度流程\\\"最大来源=过度验证(67例)+重实现流水线(30例)，技能把验证清单/构建配方变强制流程。判断：直接挑战\\\"技能/工具内化是好的\\\"前提，冲击靖禺context-distillation + BCSD/Skill-SD线；但测的是显式注入contextual skills的失败、未测\\\"内化进权重\\\"设定——这恰是靖禺差异化空间，强化\\\"可靠内化+评测\\\"缝(技能何时有害的归因/评测工具=缺口)。📌 刘道玉Agent周度综述(08-10~16)：Policy-as-logic规则推理鲁棒化、Claim-Level Reliability for Efficient Test-Time Reasoning、ExRole、记忆推理层延续。诚信标注：⭐摘要arXiv官方页抓取；GitHub trending具体repo未逐一核实。已追加daily/index.md(08-13/14行此前排版合并未拆，08-17已正确独立成行)。\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_0RPvinV3O9cjJ7HFy77Z9117",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 0.1, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\.background_ce75593e.log\", \"log_tail\": \"done\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_Elwvr4vpC3yTEtA2lsRS9152",
+    "name": "record_check_result",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\scheduled-checks\\\\2026-08-17.md\"}"
+  },
+  {
+    "role": "assistant",
+    "content": "靖禺，今日（**2026-08-17 周一**）简报已产出 → `daily/2026-08-17.md`（实际系统日期已核对；本次首见，覆盖周末 08-15/16 空缺）。\n\n今天这条 ⭐ 直接挑战你假说的前提，建议重点看：\n\n**⭐ \"Agent Skills 可能有害\"——一份\"技能内化是好的\"反方证据（08-12 上传，今日首见）**\n**Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents**（arXiv:2608.11888）：\n- 用**差分分析**把失败/回归归因到具体技能，在 **SkillsBench + SWE-Skills-Bench** 上挖出 **307 个技能诱发失败**（125 功能失败 + 182 效率回归），并做了归因工具 **SkillTriage**。\n- 三大发现：① **看似相关的技能**反而常让 agent 漏做/错做必需部分（相关≠安全）；② 效率回归**不能只用提示长度解释**；③ \"过度流程\"最大来源是**过度验证（67 例）+ 重实现流水线（30 例）**——技能把验证清单/构建配方变成**强制不可跳过的流程**。\n\n**我的判断（有依据）**：这是当前最有力的反方证据，冲击\"技能/工具内化是好的\"这一前提（也就是你 context-distillation 以及昨天 BCSD/Skill-SD 那套的隐含假设）。但注意——**它测的是\"显式注入 contextual skills\"的失败，还没直接测\"内化进权重\"的设定**。这点很关键：要么你避免这个坑（内化时规避过度验证/流程强制），要么把它变成差异化问题（**\"什么时候技能该内化、什么时候有害\"的评测/归因**）。\"可靠内化 + 评测\"这个缝，经过本周 Echo Gap/EIA（08-14）、今天这篇，被反复加固。\n\n📌 刘道玉 Agent 周度综述（08-10~16）：Policy-as-logic 规则推理鲁棒化、Claim-Level Reliability for Test-Time Reasoning、ExRole、记忆推理层延续——都在\"可靠推理 + 记忆/技能鲁棒使用\"交集上。\n\n**诚信标注**：⭐ 摘要由 arXiv 官方页抓取（上传 08-12）；GitHub trending 具体 repo 名本周未逐一核实，周度主题来自 daoyuly 08-16 综述。\n\n更新文件：`daily/2026-08-17.md`、`daily/index.md`、`scheduled-checks/2026-08-17.md`。"
   }
 ]

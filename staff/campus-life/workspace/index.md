@@ -1,6 +1,6 @@
 # campus-life 总览索引（UCLA 校园生活/信息助理）
 
-> 维护人：campus-life · 最后更新：2026-08-14
+> 维护人：campus-life · 最后更新：2026-08-17
 
 ## 一、受助人速览（Snapshot）
 
@@ -46,9 +46,9 @@
 |------|------|------|
 | `index.md` | 本索引文件 | ✅ 已建立 |
 | `life-info.md` | 常驻校园生活信息（长积累） | ✅ 已建立（骨架，未定事实待开学后确认） |
-| `digest/` | 订阅简报（`digest/YYYY-MM-DD.md`） | ✅ 空目录已建 |
+| `digest/` | 订阅简报（`digest/YYYY-MM-DD.md`） | ✅ `2026-08-14.md`（Welcome Week 7 条）＋ `2026-08-17.md`（文化/艺术免费公开 6 条） |
 | `plans/` | 深度规划（`plans/YYYY-MM-DD-主题.md`） | ✅ 空目录已建 |
-| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day） |
+| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day）＋ 2026-08-17T1008（6 条免费文化/艺术活动）＋ 2026-08-17T1029（3 条：Hammer 两展览 + CAP UCLA 付费演出） |
 | `digest/2026-08-14.md` | 本日订阅简报（manual rerun 终版） | ✅ True Bruin Welcome 2026 日程核实，推送 7 条 |
 
 ## 五、协作备忘录（Collaboration Notes）
@@ -64,3 +64,5 @@
 - 2026-08-14：第 1 期订阅简报——官方源实时核查无上线活动，本期无可推（发布首期空 JSON）。
 - 2026-08-14（manual rerun）：复核确认 True Bruin Welcome 2026 完整日程已官方公布（community.ucla.edu/truebruinwelcome 等），digest 更新推送 7 条；新增 discord-publications/2026-08-14T1645-campus-life.json（4 条可核条目）；把 Welcome Week 时间窗口沉淀进 life-info.md。
 - 2026-08-14（bot 公共报告）：新增 discord-publications/2026-08-14T1659-campus-life.json——补推 3 条未覆盖项：Hammer Museum JazzPOP 2026 免费爵士夜（hammer.ucla.edu 核实）、Westwood Block Party（9/20）、UCLA Volunteer Day（9/26）。将相关常驻信息回填 life-info.md。
+- 2026-08-17（bot 公共报告）：新增 discord-publications/2026-08-17T1029-campus-life.json——补推 3 条未覆盖项：Hammer 免费展览「Several Eternities in a Day」将于 8/23 闭展（时间敏感）、「SPACE IS THE PLACE」开放至 9/6、CAP UCLA 售票现场剧场演出「Place Is The Space」8/29（cap.ucla.edu 核实）；source URL 用 goarts.ucla.edu/whats-on 保证可达；UCLA Recreation 秋季 IM 注册具体日期未在可核实快照中提取到，宁缺毋滥不推送。
+- 2026-08-17（定时任务 sch_ef36e642 首期）：GO ARTS UCLA 官方日历核实 8/17–8/26 免费公开文化/艺术活动 6 条（Flux 8/18、Art Talk Almaraz 8/19、Fowler Mountain Spirits 8/20、Fowler Mind/Body 8/21、Manifestation of Form 研讨会 8/22、Art Talk Fred Wilson 8/26——Hammer 均 Wilshire、Fowler 校内部）；digest/2026-08-17.md 推送，discord-publications/2026-08-17T1008-campus-life.json 共 6 条；JazzPOP 上期已覆盖不重复。

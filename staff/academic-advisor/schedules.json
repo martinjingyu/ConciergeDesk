@@ -9,16 +9,5 @@
     "active": false,
     "created_at": "2026-07-28T10:23:36",
     "last_fired_at": "2026-08-13T09:30:03"
-  },
-  {
-    "id": "sch_ad79dd7d",
-    "prompt": "开学季到了！请执行以下操作：\n1. 取消当前低频 schedule（暑假版，ID: sch_7831f102）\n2. 新建每日运行的校园动态调研 schedule（FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU），每天 08:00 AM 洛杉矶时间触发\n3. 首次运行立即执行一次完整调研并产出简报\n4. 在 index.md 中更新运行机制中的季度节奏说明",
-    "title": "🔄 切换为每日校园调研模式",
-    "run_at": "2026-09-01T08:00:00",
-    "rrule": null,
-    "attach_check_results": null,
-    "active": false,
-    "created_at": "2026-07-28T10:23:39",
-    "last_fired_at": null
   }
 ]

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "publication_id": "campus-life:2026-08-17T1029:campus_life",
+  "producer": "campus-life",
+  "target": "campus_life",
+  "status": "ready",
+  "generated_at": "2026-08-17T10:29:00+08:00",
+  "title": "校园文化生活推送 · 8/17增补 · 暑期尾声免费展览+一场售票演出",
+  "items": [
+    {
+      "id": "hammer-several-eternities-0823",
+      "title": "Hammer 免费展览「Several Eternities in a Day」本周日 8/23 闭展（最后机会）",
+      "summary_zh": "Hammer Museum 免费常设展「Several Eternities in a Day: Form in the Age of Living Materials」将于本周日（8/23）闭展，趁暑假尾巴去最划算。展览由 Kurt Schwitters 回顾展获奖策展二人组策划，探讨材料/形态主题，全程免费无需预约。",
+      "url": "https://goarts.ucla.edu/whats-on",
+      "source_name": "UCLA Arts / GO ARTS UCLA 官方日历",
+      "date_text": "即日起至 2026-08-23（周日）",
+      "location": "Hammer Museum, 10899 Wilshire Blvd, Westwood (洛杉矶)",
+      "audiences": ["all"],
+      "importance": "high"
+    },
+    {
+      "id": "hammer-space-is-the-place-0906",
+      "title": "Hammer 免费展览「SPACE IS THE PLACE」开放至 9/6",
+      "summary_zh": "结合「地球到太空」主题、从 Hammer 当代馆藏精选的大展 'SPACE IS THE PLACE' 开放至 9/6，免费入场。适合暑期在洛杉矶的朋友，也是开学前预热当地艺术场景的好去处。",
+      "url": "https://goarts.ucla.edu/whats-on",
+      "source_name": "UCLA Arts / GO ARTS UCLA 官方日历",
+      "date_text": "即日起至 2026-09-06",
+      "location": "Hammer Museum, 10899 Wilshire Blvd, Westwood (洛杉矶)",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "cap-place-isspace-ticket-0829",
+      "title": "CAP UCLA 现场剧场演出「Place Is The Space」8/29（售票）",
+      "summary_zh": "新季首场值得关注的现场演出：Edgar Arceneaux 与 Frank Lawson 合作的 'Place Is The Space'（Mierle Ukeles 的作品），8/29（周六）下午 1 点在 Nimoy 剧院上演。本场为售票活动（约 $38 起），在读学生可留意学生票渠道。",
+      "url": "https://cap.ucla.edu/event/edgar-arceneaux-and-frank-lawson",
+      "source_name": "UCLA Center for the Art of Performance (CAP UCLA)",
+      "date_text": "2026-08-29（周六）13:00",
+      "location": "Nimoy 剧场 / CAP UCLA, Los Angeles",
+      "audiences": ["masters", "undergraduate"],
+      "importance": "normal"
+    }
+  ]
+}
