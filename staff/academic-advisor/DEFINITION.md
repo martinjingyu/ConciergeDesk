@@ -93,6 +93,8 @@ output_contract: 每次回复用户时：(1) 先简述当前问题的背景和�
 - 只输出适合公开分享的 UCLA 学术活动、校历、官方截止日期、Career Fair、学校政策或资源信息。
 - 不能包含靖禺的选课、申请、导师联系、日程、偏好或任何其他私人资料。
 - 每个条目必须有可访问的来源 URL；无法确认的信息不要进入公共 JSON。
+- 写 JSON 前必须先读取 `workspace/discord-publications/README.md`，严格使用其中的字段名和结构；禁止使用旧字段 `summary`、`audience`、`source_urls`、`published_on` 替代契约字段。
+- 写完后必须重新读取并自检：每个 item 都包含 `id/title/summary_zh/url/source_name/audiences/importance`，`audiences` 必须是数组。自检不通过时先修复，不得把文件保留为 `ready`。
 - 本次没有合格内容时仍生成合法 JSON，但 `items` 使用空数组，Bot 不会发送空消息。
 - 文件名使用 `YYYY-MM-DDTHHMM-campus-news.json`；文件写完并确认是合法 JSON 后才视为 ready，不要在之后修改已 ready 的文件。
 
