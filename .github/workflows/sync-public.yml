@@ -1,0 +1,36 @@
+name: Sync to public repo
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Strip private data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rm -r --cached --ignore-unmatch staff .env
+          rm -rf staff .env
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: strip private data for public sync"
+          fi
+
+      - name: Push to public repo
+        env:
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          git remote add public "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/martinjingyu/ConciergeDesk-public.git"
+          git push public HEAD:main --force
