@@ -1,0 +1,29 @@
+name: Sync main to public mirror
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main (full history)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Push mirror to public repo
+        env:
+          PUBLIC_REPO_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PUBLIC_REPO_TOKEN:-}" ]; then
+            echo "::error::PUBLIC_REPO_TOKEN secret is not set. Add a PAT with write access to martinjingyu/ConciergeDesk-public in this repo's Settings > Secrets > Actions."
+            exit 1
+          fi
+          git remote add public "https://x-access-token:${PUBLIC_REPO_TOKEN}@github.com/martinjingyu/ConciergeDesk-public.git"
+          git push public HEAD:main --force
