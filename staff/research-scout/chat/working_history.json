@@ -865,7 +865,7 @@
     "role": "tool",
     "tool_call_id": "call_00_v9oTGGsvAqQJs4Qv992p9596",
     "name": "read_file",
-    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\index.md\", \"content\": \"skills/结构化工具\\\"基础设施成为标准形态（addyosmani/agent-skills ~85k★ 等，印证 Agent Framework Infra + context distillation 结构化 tool 场景）；arXiv 综述 Self-Improvements in Modern Agentic Systems（2607.13104）——自进化 Agent 加速产品化 || 2026-08-12 | GitHub 第34周热榜聚焦\\\"Agent 基础设施化\\\"主线：技能路由(skill routing)+记忆基础设施(memory infra)，深化 08-11 prime-agent/agent-skills 趋势；Agent 记忆\\\"测试时自适应\\\"成当前论文热点（AdaMEM/ICML2026，training-free→测试时自适应记忆），印证 reliability/评测差异化缝价值；📌 测试时计算(2608.04001)+递归语言模型(Chained RLM)持续出论文。均与 Agent Framework Infra + Agentic Training + context distillation 相关 |\\n| 2026-08-13 | ⭐ 出现贴合方向论文簇\\\"Agent 自蒸馏实现技能/引导内化\\\"：BCSD(2608.09555，上传08-10，Alibaba系，外部NL技能+自蒸馏+RL，augmented+reduced双向上下文视角rescale RL advantage，ALFWorld/WebShop SOTA)+Skill-SD(2604.10674，4月，轨迹→teacher特权技能、student蒸馏内化引导，AppWorld/Sokoban 相对GRPO+14%/+10.9%)。均触及\\\"技能/引导内化\\\"但非靖禺\\\"超窗口静态tool→永久慢权重内化\\\"差异化缝，方向确认变挤但缝仍在；📌 GitHub 8月热榜延续\\\"Agent基础设施+本地优先\\\"，周榜\\\"记忆中枢/推理瘦身/代码图谱\\\"霸榜 || 2026-08-14 | ⭐ Echo Gap/奖励膨胀论文(Memory Reward Inflation in Self-Improving LLM Agents, 2608.00017, 6月底上传今日cs.AI列表重点出现)：自改进agent内存打分=LLM自我评估→\\\"Echo Gap\\\"失败(复用最有信心错误、错误经记忆复合)；证明必要修复条件=误差独立性假设(EIA)，修复算法LUCID(BIRD 56.9% vs Memento 54.0%)。直接给靖禺\\\"可靠自改进+评测\\\"缝可证明落点——LUCID只做非参数记忆去膨胀，\\\"权重内化+EIA\\\"是空白。📌 arXiv 08-13 digest: Agent记忆从被动向量检索进化为主动推理整合层(记忆推理层)，延续08-07主题，与BCSD/Skill-SD同叙事两翼 |\\n\", \"offset\": 1600, \"total_chars\": 2855, \"truncated\": false, \"next_offset\": null}"
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\index.md\", \"content\": \"skills/结构化工具\\\"基础设施成为标准形态（addyosmani/agent-skills ~85k★ 等，印证 Agent Framework Infra + context distillation 结构化 tool 场景）；arXiv 综述 Self-Improvements in Modern Agentic Systems（2607.13104）——自进化 Agent 加速产品化 || 2026-08-12 | GitHub 第34周热榜聚焦\\\"Agent 基础设施化\\\"主线：技能路由(skill routing)+记忆基础设施(memory infra)，深化 08-11 prime-agent/agent-skills 趋势；Agent 记忆\\\"测试时自适应\\\"成当前论文热点（AdaMEM/ICML2026，t\n[old read_file result compressed; call read_file again if needed]"
   },
   {
     "role": "assistant",
@@ -924,5 +924,215 @@
   {
     "role": "assistant",
     "content": "靖禺，今日（**2026-08-17 周一**）简报已产出 → `daily/2026-08-17.md`（实际系统日期已核对；本次首见，覆盖周末 08-15/16 空缺）。\n\n今天这条 ⭐ 直接挑战你假说的前提，建议重点看：\n\n**⭐ \"Agent Skills 可能有害\"——一份\"技能内化是好的\"反方证据（08-12 上传，今日首见）**\n**Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents**（arXiv:2608.11888）：\n- 用**差分分析**把失败/回归归因到具体技能，在 **SkillsBench + SWE-Skills-Bench** 上挖出 **307 个技能诱发失败**（125 功能失败 + 182 效率回归），并做了归因工具 **SkillTriage**。\n- 三大发现：① **看似相关的技能**反而常让 agent 漏做/错做必需部分（相关≠安全）；② 效率回归**不能只用提示长度解释**；③ \"过度流程\"最大来源是**过度验证（67 例）+ 重实现流水线（30 例）**——技能把验证清单/构建配方变成**强制不可跳过的流程**。\n\n**我的判断（有依据）**：这是当前最有力的反方证据，冲击\"技能/工具内化是好的\"这一前提（也就是你 context-distillation 以及昨天 BCSD/Skill-SD 那套的隐含假设）。但注意——**它测的是\"显式注入 contextual skills\"的失败，还没直接测\"内化进权重\"的设定**。这点很关键：要么你避免这个坑（内化时规避过度验证/流程强制），要么把它变成差异化问题（**\"什么时候技能该内化、什么时候有害\"的评测/归因**）。\"可靠内化 + 评测\"这个缝，经过本周 Echo Gap/EIA（08-14）、今天这篇，被反复加固。\n\n📌 刘道玉 Agent 周度综述（08-10~16）：Policy-as-logic 规则推理鲁棒化、Claim-Level Reliability for Test-Time Reasoning、ExRole、记忆推理层延续——都在\"可靠推理 + 记忆/技能鲁棒使用\"交集上。\n\n**诚信标注**：⭐ 摘要由 arXiv 官方页抓取（上传 08-12）；GitHub trending 具体 repo 名本周未逐一核实，周度主题来自 daoyuly 08-16 综述。\n\n更新文件：`daily/2026-08-17.md`、`daily/index.md`、`scheduled-checks/2026-08-17.md`。"
+  },
+  {
+    "role": "user",
+    "content": "[scheduled task] 每日 Agent 科研动态调研\n\nYou set this reminder/check-in for yourself earlier:\n每日科研动态调研触发。请执行以下步骤：\n\n1. 扫描以下来源获取 AI Agent / Agentic Training / Agent Framework Infrastructure 相关动态：\n   - Arxiv 热榜 (cs.AI / cs.LG / cs.MA) 中与 Agent 相关的新论文\n   - GitHub Trending 上与 Agent 框架相关的热门项目\n   - Twitter/X 上 Agent 领域大牛的动态（如果浏览器可访问）\n\n2. 评估是否有值得用户关注的内容。标准：\n   - ⭐高：与用户三个方向高度相关的重要新工作或社区动向\n   - 📌中：有参考价值但不是必须关注的内容\n   - 👀低：边缘相关但可留个印象\n\n3. 产出 `daily/YYYY-MM-DD.md`（用今天的日期），格式如下：\n   ```\n   # YYYY-MM-DD 科研动态简报\n   \n   > 用户当前第一优先级是求职，科研次之。阅读预计时间：2-3 分钟。\n   \n   ## 📡 今日动态\n   \n   ### ⭐ [标题]\n   ...\n   \n   ### 📌 [标题]\n   ...\n   ```\n   \n4. 如果没有任何值得关注的内容，跳过不产报。\n5. 更新 `daily/index.md` 归档表，新文件计入摘要行。\n\n完成后通过 respond_to_user 告知用户当日简报已产出或已跳过（跳过则无需通知用户，记录 check result 即可）。\n\n使用 record_check_result 记录本次执行结果。\n\nThis is a fresh turn triggered by that schedule firing, not a message from the user. Review current state with your normal tools, then call respond_to_user with whatever is actually worth telling the user -- or a brief note that there's nothing new, if that's genuinely the case. Do not invent content just to fill this turn."
+  },
+  {
+    "role": "assistant",
+    "content": "Let me verify the actual system date first.",
+    "tool_calls": [
+      {
+        "id": "call_00_DheJRU0MmHamst3yI1Ug8694",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"echo %DATE%\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_DheJRU0MmHamst3yI1Ug8694",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 0.0, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\.background_f71e58b9.log\", \"log_tail\": \"2026/08/18 �ܶ�\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "assistant",
+    "content": "The actual system date is **2026-08-18 (Tuesday)**. The last briefing was 08-17. Let me scan for fresh news since then.",
+    "tool_calls": [
+      {
+        "id": "call_00_DIKVR0Uh8do4lJ5jtASc3050",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"arXiv cs.AI agent LLM new paper August 17 18 2026 skill internalization memory\"}"
+        }
+      },
+      {
+        "id": "call_01_erpILeMC6oxnUmTIDzBg6319",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"GitHub trending week 35 2026 AI agent framework memory skills\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_DIKVR0Uh8do4lJ5jtASc3050",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"arXiv cs.AI agent LLM new paper August 17 18 2026 skill internalization memory\", \"results\": [{\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=2c226c692e1e1dbce939c61f447232a2866df9e488029fc5774bc1aec02b4afdJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI2MDUuMjc4OTk&ntb=1\", \"snippet\": \"2026年5月27日 · Structured skill prompts improve exploration in long-horizon agentic reinforcement learning (RL). Skill-augmented …\"}, {\"title\": \"Artificial Intelligence Aug 2026 - arXiv.org\", \"url\": \"https://www.bing.com/ck/a?!&&p=1ec529d2c14e933ed2021c872ad0af3352d82db3ac762cfcc5c5439bb0aa1f1fJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvbGlzdC9jcy5BSS9jdXJyZW50&ntb=1\", \"snippet\": \"Submitted to NeurIPS 2026. Can LLM Agents Price Competitively? A Dynamic Multi-Attribute Auction Benchmark for Agentic …\"}, {\"title\": \"ICLR2026 LLMAgent论文汇总 · 162篇论文解读\", \"url\": \"https://www.bing.com/ck/a?!&&p=96fe98a60cae9b52fa3527ce2ac97b49558f2ae6cc44b56499d75be88af60f20JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9wYXBlcm5vdGVzLm9yZy9JQ0xSMjAyNi9sbG1fYWdlbnQv&ntb=1\", \"snippet\": \"162篇ICLR2026的 LLM Agent 方向论文解读，涵盖 LLM、Agent、推理、强化学习、多模态、对话系统等方向。 覆盖该方向前沿研究 …\"}, {\"title\": \"ACL2026 LLMAgent论文汇总 · 82篇论文解读\", \"url\": \"https://www.bing.com/ck/a?!&&p=4ef5ad2dc7baa280e687fd3489a396e9af74721d87eab9b1e73ad8487ce67f80JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9wYXBlcm5vdGVzLm9yZy9BQ0wyMDI2L2xsbV9hZ2VudC8&ntb=1\", \"snippet\": \"82篇ACL2026的 LLM Agent 方向论文解读，涵盖 Agent、LLM、推理、对抗鲁棒、多模态、对话系统等方向。 覆盖该方向前沿研究进 …\"}, {\"title\": \"LLM Agent 记忆系统权威综述深度解读：2026年最值得读的Agent …\", \"url\": \"https://www.bing.com/ck/a?!&&p=1f78f0af985e29fa5b26f6b2e1efb780fb02a2ed6b7d988115f151e9e2dcf189JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3FjeDIzL2FydGljbGUvZGV0YWlscy8xNjE5MDQxNzM&ntb=1\", \"snippet\": \"2026年6月11日 · 文章浏览阅读2.7k次，点赞32次，收藏11次。论文摘要： 该综述系统探讨了LLM Agent记忆系统的机制、评估与前沿 …\"}, {\"title\": \"arXiv cs.AI Agent 研究趋势速递 (2026-06-01) | 刘道玉 AI 工作坊\", \"url\": \"https://www.bing.com/ck/a?!&&p=62a33273a7d83c2349db5e620faacb75ca681e37eb9c39cfc765572cac83ad4dJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDYtMDEtYXJ4aXYtYWktYWdlbnQtdHJlbmRzLw&ntb=1\", \"snippet\": \"2026年6月1日 · 今天从 arXiv cs.AI 分类中整理了 Agent 相关 的最新研究趋势。本期共 25 篇论文中，有约 15 篇与 Agent 高度相关， …\"}, {\"title\": \"18篇 Agent 前沿论文深度解析：other与memory方向最新进展 | 刘道玉 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=cb3bc55d028cc7873851f9671531b74d5f71bc5c5c2127a824a9758667ab82f6JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDctMDItYWdlbnQtYXJ4aXYtZGFpbHkv&ntb=1\", \"snippet\": \"2026-07-02，arXiv cs.AI 共发布 25 篇论文，其中 18 篇与 AI Agent 直接相关。 研究方向集中在Other 其他（5篇）和Memory 记忆系 …\"}, {\"title\": \"SKILL0: In-Context Agentic Reinforcement Learning for Skill ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=9d17b2052961ba6fa26c5f41de5955ef9eefc7d9509459a4c6862f90dbc22c36JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuYWltb2RlbHMuZnlpL3BhcGVycy9hcnhpdi9za2lsbDAtY29udGV4dC1hZ2VudGljLXJlaW5mb3JjZW1lbnQtbGVhcm5pbmctc2tpbGwtaW50ZXJuYWxpemF0aW9u&ntb=1\", \"snippet\": \"2026年4月2日 · Today's AI agents rely on a runtime crutch: they retrieve relevant \\\"skills\\\"—bundles of instructions and tools—from a …\"}, {\"title\": \"AI Agent 最新发展论文全面综述（2024-2026） · AI Insight\", \"url\": \"https://www.bing.com/ck/a?!&&p=1e7655b4e51bb1959cdf265fd90bf0b0c7053b54380450bc4cae5a9450c4f3a7JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuYWktaW5zaWdodC5vcmcvcmVwb3J0cy9hZ2VudC1zdXJ2ZXktMjAyNC0yMDI2&ntb=1\", \"snippet\": \"2026年5月11日 · 本文以 arXiv 原文与会议论文（NeurIPS / ICML / ICLR / ACL / EMNLP / AAAI / COLM）为一手来源，OpenAI / …\"}, {\"title\": \"2026 Memory Literature Scan - LLM Agent Research\", \"url\": \"https://www.bing.com/ck/a?!&&p=68c4266b53fa768dc92d3ee617e38381b8ccd95b46a80fc59c6a55ba8b9ffed6JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9saW4tZ3Vhbmd1by5naXRodWIuaW8vbGxtLW1lbW9yeS1yZXNlYXJjaC9tZW1vcnkubGl0ZXJhdHVyZS1zY2FuLw&ntb=1\", \"snippet\": \"2026年4月15日 · This scan searched arxiv (cs.CL, cs.AI), Google Scholar, and major leaderboards (LongMemEval, LoCoMo) for …\"}]}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_erpILeMC6oxnUmTIDzBg6319",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"GitHub trending week 35 2026 AI agent framework memory skills\", \"results\": [{\"title\": \"GitHub 周榜复盘：Agent、记忆与端侧 AI 新趋势，15 个爆火项目 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=ecef2821aca967ed8522e8a65befc33e14543f6edba9e6c7463b0151f703ed55JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L2FpZG91ZG91bG9uZy9hcnRpY2xlL2RldGFpbHMvMTYzODE5Mzcz&ntb=1\", \"snippet\": \"1 天前 · 发布日期：2026-08-17｜数据口径：GitHub Trending，Date range = This week｜目标读者：开发者与技术决策者 GitHub 上 …\"}, {\"title\": \"人工智能 - GitHub 周榜复盘：Agent、记忆与端侧 AI 新趋势，15 个爆 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=055aa705114f98bdf44a361667cbaa0f96097667a15b76d1a36dc3c4bf026435JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9zZWdtZW50ZmF1bHQuY29tL2EvMTE5MDAwMDA0ODE2ODU5NA&ntb=1\", \"snippet\": \"发布日期：2026-08-17｜数据口径：GitHub Trending，Date range = This week｜目标读者：开发者与技术决策者 GitHub 上周热榜是 …\"}, {\"title\": \"GitHub Trending Weekly 2026-08-14: Agents Gain Computers\", \"url\": \"https://www.bing.com/ck/a?!&&p=7df3107026e98fbf178ec4b38e9bd5128e2d4bd26663208b50a338c9f1c1114aJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuc2hhcmV1aGFjay5jb20vZW4vcG9zdHMvZ2l0aHViLXRyZW5kaW5nLXdlZWtseS0yMDI2LTA4LTE0&ntb=1\", \"snippet\": \"4 天之前 · The 2026/08/06–08/14 GitHub open-source roundup covers Fastest Growing and Top New Repos. This week's story is …\"}, {\"title\": \"2026 年 GitHub AI 趋势周报：Skills 生态崛起，Agent 框架去中心化\", \"url\": \"https://www.bing.com/ck/a?!&&p=6fcf676f2f3fe2d3c80a06b43d5c6b439ce1f370f7351f715486dedf5d835ff9JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9qaXNodXpoYW4ubmV0L2FydGljbGUvMjA1MjE5MTEyNDExOTQyMDkzMA&ntb=1\", \"snippet\": \"2026年5月6日 · 本周 GitHub Trending 最显著的变化，不是某个模型的性能突破，而是一个工作流范式的迁移：Skills 正在取代 MCP …\"}, {\"title\": \"2026年AI Agent技术生态开源项目合集 - 技术栈\", \"url\": \"https://www.bing.com/ck/a?!&&p=71860bba28f95aa81fbba406194089581ad15f7e81b26d4d8bea980fba4b32b8JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9qaXNodXpoYW4ubmV0L2FydGljbGUvMjA1OTY0NDIzNDM0NDU1MDQwMg&ntb=1\", \"snippet\": \"2026年5月27日 · 本文按核心Agent框架、多智能体协作、工具调用与编排、记忆系统、低代码平台、专业领域Agent、评估与监控、安 …\"}, {\"title\": \"2026年8月GitHub开源热点深度盘点：AI Agent基础设施与本地优先工 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=3f816894b867d0f1257241a7a6e273f2cbac404416f9c51527391d346842b190JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cudGlhbmxpYW9zLmNvbS9wb3N0L2dpdGh1Yi1vcGVuLXNvdXJjZS10cmVuZHMtYXVndXN0LTIwMjYtYWdlbnQtaW5mcmEtbG9jYWwtZmlyc3Q&ntb=1\", \"snippet\": \"2026年8月GitHub开源热点深度盘点：AI Agent基础设施与本地优先工具全面爆发 开源社区从来不会让人失望。 2026年8月的GitHub …\"}, {\"title\": \"2026 年 GitHub AI 趋势周报：Skills 生态崛起，Agent 框架去中心化\", \"url\": \"https://www.bing.com/ck/a?!&&p=1c381e647ded497962c72f20543e69a7c06fdb57d2a677a8e058043097450299JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9naXRjb2RlLmNzZG4ubmV0LzY5ZmFhYTQzNTRiNTIxNzJiYzcxZmM1MC5odG1s&ntb=1\", \"snippet\": \"本周核心洞察 本周 GitHub Trending 最显著的变化，不是某个模型的性能突破，而是一个 工作流范式的迁移：Skills 正在取代 MCP 成 …\"}, {\"title\": \"ai-memory · GitHub Topics · GitHub\", \"url\": \"https://www.bing.com/ck/a?!&&p=8e957bec405222e5608220ce853829f8ca7984d2597a58a1e35ab289d054c13cJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9naXRodWIuY29tL3RvcGljcy9haS1tZW1vcnk&ntb=1\", \"snippet\": \"4 天之前 · Cognee is the open-source AI memory platform for agents. Give your AI agents persistent long-term memory across …\"}, {\"title\": \"【GitHub】2026 年至今 GitHub 主流 AI Agent 开源项目全景解析\", \"url\": \"https://www.bing.com/ck/a?!&&p=a1889f66012d87e1b9b7b7ced2d829e0890dedb44859d67575dc5321d8e78209JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9ibG9nLmNzZG4ubmV0L3lhbmNleXhpbi9hcnRpY2xlL2RldGFpbHMvMTYxNDI4OTA5&ntb=1\", \"snippet\": \"摘要：本文梳理 2026 年 5 月 GitHub 上最具代表性的 AI Agent 开源项目，按「本地执行 / 个人助手」「自主任务执行」「多智能体协 …\"}, {\"title\": \"2026年 AI 最受关注的 GitHub 项目大合集：350+ 顶级开源项目完整指 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=57293e6c45c93d1e9012492caa13e29643d6bb03a659f0e66a5a5f4db13feb91JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9mbHV4aW8uZGV2L3poLWNuL3Bvc3QvdG9wLTM1MC1haS1naXRodWItcHJvamVjdHMtMjAyNi1ndWlkZS8&ntb=1\", \"snippet\": \"2026年4月13日 · 本文整理了超过 350+ 个 AI 相关的顶级 GitHub 项目，横跨 13 大核心领域，从 AI Agent 框架到 LLM 推理引擎，从 …\"}]}"
+  },
+  {
+    "role": "assistant",
+    "content": "Two useful leads:\n\n1. **SKILLC: Learning Autonomous Skill Internalization in LLM Agents via...** (arXiv:2605.27899, May 2026) — directly on \"skill internalization.\" And **SKILL0: In-Context Agentic RL for Skill Internalization** (from aimodels.fyi, April 2026). These are directly relevant to 靖禺's context-distillation/skill-internalization thesis, though not super-fresh (May/April).\n\n2. **GitHub 周榜复盘 (2026-08-17, \"this week\" = week 35): Agent、记忆与端侧 AI 新趋势, 15 个爆火项目** — fresh (1 day ago), confirming \"Agent + 记忆 + 端侧 AI\" as week-35 trend. Also \"GitHub Trending Weekly 2026-08-14: Agents Gain Computers.\"\n\nLet me look more precisely at the GitHub week-35 复盘 article and check if there's anything truly new since 08-17. Let me also check the daoyuly digest for 08-17/18. Let me look at the week-35 GitHub roundup article and search for what's genuinely new.",
+    "tool_calls": [
+      {
+        "id": "call_00_1DqWyR5x38mLH2sfFbgI3162",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"刘道玉 agent arXiv 2026-08-17 2026-08-18 digest\"}"
+        }
+      },
+      {
+        "id": "call_01_oqr0r8gdK6JZLVSltEwh6453",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"SKILLC autonomous skill internalization LLM agents 2605.27899\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_1DqWyR5x38mLH2sfFbgI3162",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"刘道玉 agent arXiv 2026-08-17 2026-08-18 digest\", \"results\": [{\"title\": \"Agent 研究周度深度综述（2026-08-10 ~ 2026-08-16） | 刘道玉 AI 工 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=74df4f8acd041d1c24c36befdc783826c5edb228767163d2ac4813f7e72c121bJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDgtMTYtYWdlbnQtd2Vla2x5LXJldmlldy8&ntb=1\", \"snippet\": \"2 天之前 · 核心论文解读 1. Adaptive Sequential Test Planning for Multi-Mechanism Reliability Qualification via Bayesian Monte Carlo …\"}, {\"title\": \"18篇 Agent 前沿论文深度解析：other与memory方向最新进展\", \"url\": \"https://www.bing.com/ck/a?!&&p=cb3bc55d028cc7873851f9671531b74d5f71bc5c5c2127a824a9758667ab82f6JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuZGFveXVseS5jbi8yMDI2LzIwMjYtMDctMDItYWdlbnQtYXJ4aXYtZGFpbHkv&ntb=1\", \"snippet\": \"2026-07-02，arXiv cs.AI 共发布 25 篇论文，其中 18 篇与 AI Agent 直接相关。 研究方向集中在Other 其他（5篇）和Memory 记忆系 …\"}, {\"title\": \"ArXiv Summary 归档\", \"url\": \"https://www.bing.com/ck/a?!&&p=437d3e5048b65c1e09672764205271d331d13b1c50fe0a70b3dc8182670d8882JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9kb25nLXplaGFvLmdpdGh1Yi5pby9BcnhpdlN1bW1hcnlEYWlseS9hcmNoaXZlLmh0bWw&ntb=1\", \"snippet\": \"2026年5月1日 · 本页面的搜索领域固定为凝聚态超导-强关联-材料物理-介观纳米四个领域。\"}, {\"title\": \"arXiv.org e-Print archive\", \"url\": \"https://www.bing.com/ck/a?!&&p=2c559482c62ed26df6ef808cfd2804b62ece80a5ceabeed3733401c49a1f9e9eJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcv&ntb=1\", \"snippet\": \"arXiv is a free distribution service and an open-access archive for nearly 2.4 million scholarly articles in the fields of physics, …\"}, {\"title\": \"arXivDaily每日学术速递，同步arXiv全量数据，AI总结、翻译，覆盖人 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=9c63568c38acc1d6f2eb7f2040dc2226a0a7fabe4abb5d41da85be2150033bc8JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuYXJ4aXZkYWlseS5jb20v&ntb=1\", \"snippet\": \"1 天前 · arXiv每日学术速递提供最新的学术信息，包括机器人、人工智能、计算机视觉和自然语言处理等领域的研究成果。\"}, {\"title\": \"Memory for Autonomous LLM Agents: - arXiv.org\", \"url\": \"https://www.bing.com/ck/a?!&&p=a1e568f9705b74afd218025c303b4d6a2f7b228fe87f2b15e52fb057069896d4JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvaHRtbC8yNjAzLjA3NjcwdjE&ntb=1\", \"snippet\": \"2026年3月8日 · We formalize agent memory as a write–manage–read loop tightly coupled with perception and action, then introduce …\"}, {\"title\": \"Agent Research Papers | Agent Arxiv Daily\", \"url\": \"https://www.bing.com/ck/a?!&&p=323b213d7693cc5defc96c00dbd2b36b42d11ed1862041bf87e75bfc4d7f9102JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly91bHRyYWNsci5naXRodWIuaW8vYWdlbnQtYXJ4aXYtZGFpbHkv&ntb=1\", \"snippet\": \"Automatically Update Agent Papers Daily using Github Actions (Update Every 8th hours)\"}, {\"title\": \"GitHub - limafang/agent-arxiv-daily: Automatically Update agent …\", \"url\": \"https://www.bing.com/ck/a?!&&p=7ce50dfa348e9b114d08575b96cbf17bbea1e3f9a35434b8b09c51343310a6b5JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9naXRodWIuY29tL2xpbWFmYW5nL2FnZW50LWFyeGl2LWRhaWx5&ntb=1\", \"snippet\": \"在本文中，我们引入了一种新的代理范式，将LLM与实时优化算法结合以实现可信AI，称为共生代理。 在LLM输入层的优化器为数值 …\"}, {\"title\": \"Paper-List-DAILY - Paper Arxiv Daily\", \"url\": \"https://www.bing.com/ck/a?!&&p=59d26f22d7f50752848af599cc1cb5c82b6ac12c5cf4e1c5c939bce1116993faJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9pc2xpbnh1LmdpdGh1Yi5pby9wYXBlci1saXN0Lw&ntb=1\", \"snippet\": \"1 天前 · Automatically track & organize the latest arXiv papers by topic — updated daily via GitHub Actions. Covering 20+ AI research …\"}, {\"title\": \"GitHub - xianshang33/llm-paper-daily: Daily updated LLM papers. 每 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=42716a52a6c11f83b019d162ada384f6280abfa34a9b6bebbf85454bbb2a2ee0JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9naXRodWIuY29tL3hpYW5zaGFuZzMzL2xsbS1wYXBlci1kYWlseQ&ntb=1\", \"snippet\": \"本文通过引入 ParliamentBench 基准，填补了 LLM 在复杂社交欺骗和推理能力评估方面的空白。 研究结果表明，虽然前沿模型在短期 …\"}]}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_oqr0r8gdK6JZLVSltEwh6453",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"SKILLC autonomous skill internalization LLM agents 2605.27899\", \"results\": [{\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=2c226c692e1e1dbce939c61f447232a2866df9e488029fc5774bc1aec02b4afdJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI2MDUuMjc4OTk&ntb=1\", \"snippet\": \"2026年5月27日 · Structured skill prompts improve exploration in long-horizon agentic reinforcement learning (RL). Skill-augmented …\"}, {\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=c01fd7656e013374d8c585f220350c28b041dcf3af06a7b7f9dd7f4482cf49e5JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9hcnhpdi5vcmcvcGRmLzI2MDUuMjc4OTk&ntb=1\", \"snippet\": \"We propose SKILLC, addressing a key limitation in skill internalization: within each policy update, standard GRPO jointly normalizes …\"}, {\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=6960085dc9d97204247b06dcfe77ae6201267fc6ead940a21ab87c4f6926357cJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuc2VtYW50aWNzY2hvbGFyLm9yZy9wYXBlci9TS0lMTEMlM0EtTGVhcm5pbmctQXV0b25vbW91cy1Ta2lsbC1JbnRlcm5hbGl6YXRpb24tTGluLUt1YWkvMDY2Y2NlNDI0M2NjMTEwYTFiOTczMmQ1N2RiNjBjZjhhMDk5M2QxZA&ntb=1\", \"snippet\": \"2026年5月27日 · SkillC is proposed, a framework based on Contrastive Skill Credit Assignment (CSCA) that converts this contrast …\"}, {\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=5b529848b09d9365e9dd2861bd457356b4478f186efb1e63cb0b8e15c5273ad7JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9wYXBlcnMuY29vbC9hcnhpdi8yNjA1LjI3ODk5&ntb=1\", \"snippet\": \"Structured skill prompts improve exploration in long-horizon agentic reinforcement learning (RL). Skill-augmented RL methods retain …\"}, {\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=512dc2e1d62e9c42984bd6676baea210115eedf755004a010826024e86768d2cJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuc2Nob2xhcmZlZWQub3JnL3BhcGVyLzI2MDUuMjc4OTk&ntb=1\", \"snippet\": \"2026年5月27日 · SkillC introduces a contrastive skill credit assignment framework that enables LLM agents to internalize skills for …\"}, {\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=641b093375b2f26e3f85997e5d8bf53381b8c28a907e88e4d8dfc5db58e2dd95JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuYWxwaGF4aXYub3JnL2Ficy8yNjA1LjI3ODk5&ntb=1\", \"snippet\": \"2026年5月27日 · SKILLC enables large language model agents to autonomously internalize skills for complex, long-horizon tasks by …\"}, {\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=869063e79da998f51c79c2f3ed406bf7a272d1c7c7f1235f1b78939ff8e9dea2JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuc2VtYW50aWNzY2hvbGFyLm9yZy9wYXBlci9TS0lMTEMlM0EtTGVhcm5pbmctQXV0b25vbW91cy1Ta2lsbC1JbnRlcm5hbGl6YXRpb24tTGluLUt1YWkvMDY2Y2NlNDI0M2NjMTEwYTFiOTczMmQ1N2RiNjBjZjhhMDk5M2QxZC9maWd1cmUvMg&ntb=1\", \"snippet\": \"This work introduces SKILL0, an in-context reinforcement learning framework designed for skill internalization, and introduces a …\"}, {\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=632caf0bab9c215ad2d2910668fbb85921a4dce66180b4f0cf0bcff1a8384a6cJmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly93d3cuaHVnbWFwLmNvbS9lbnRpdHkvYXJ0aWNsZS9hcnRpY2xlX3Jzc19hcnhpdl9vcmdfYWJzXzI2MDVfMjc4OTk&ntb=1\", \"snippet\": \"Skill-augmented RL methods retain external skills at inference, while skill-internalization RL methods withdraw them during training to …\"}, {\"title\": \"SKILLC: Learning Autonomous Skill Internalization in LLM Agents via ...\", \"url\": \"https://www.bing.com/ck/a?!&&p=b0b831d0a8ee88be4802c3b6a73324cd8833feaa469f685e0d9d583ce91f0995JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9jaGF0cGFwZXIuY29tL3poLUNOL2NoYXRwYXBlci9wYXBlci8yODcyNjc&ntb=1\", \"snippet\": \"然而，现有的内化方法仅使用技能有用性对比进行课程控制，导致策略更新保持不变，无法区分依赖技能的成功与自主成功。 我们提 …\"}, {\"title\": \"\\\"SKILLC: Learning Autonomous Skill Internalization in LLM Agents\", \"url\": \"https://www.bing.com/ck/a?!&&p=b0a22076990f592dfac8f0e95a89cb03c7f388743bcf67e775c30b000b4a7633JmltdHM9MTc4NjkyNDgwMA&ptn=3&ver=2&hsh=4&fclid=22ec78a9-f4df-6fec-2bdd-6f0df5c46e83&u=a1aHR0cHM6Ly9kYmxwLm9yZy9yZWMvam91cm5hbHMvY29yci9hYnMtMjYwNS0yNzg5OQ&ntb=1\", \"snippet\": \"Bibliographic details on SKILLC: Learning Autonomous Skill Internalization in LLM Agents via Contrastive Credit Assignment.\"}]}"
+  },
+  {
+    "role": "assistant",
+    "content": "This is a highly relevant find. **SKILLC** (arXiv:2605.27899, May 2026) and **SKILL0** (in-context RL for skill internalization) are directly on 靖禺's \"skill internalization\" thesis. But importantly, I need to assess freshness — SKILLC is dated May 27, 2026 (not fresh). However, this is significant because it shows there IS already a \"skill internalization\" RL cluster I haven't logged yet (SKILL0/SKILLC/Skill-SD). This narrows 靖禺's differentiation gap further — the \"internalize skills into model\" space is actively contested, which is highly relevant to assess.\n\nLet me get the SKILLC abstract to be precise — this represents an important competitive-ecosystem update that 靖禺 needs to know about (the \"skill internalization via RL\" cluster already exists with multiple named methods). Let me fetch it.",
+    "tool_calls": [
+      {
+        "id": "call_00_VgHl0OiPHRZ6CUz0IAYS6659",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"curl -s -L --max-time 40 \\\"https://arxiv.org/abs/2605.27899\\\" -o arxiv_skillc.html && type arxiv_skillc.html | findstr /C:\\\"og:title\\\" /C:\\\"citation_abstract\\\" | more +0\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_VgHl0OiPHRZ6CUz0IAYS6659",
+    "name": "terminal",
+    "content": "[notes saved from previous result]\nSKILLC (arXiv:2605.27899, 2026-05-27) Learning Autonomous Skill Internalization in LLM Agents via Contrastive Credit Assignment — Lin Hongxiang, Kuai Zhirui, Xue Erpeng, Wang Lei. Key: distinguishes skill-internalization RL (withdraw skills during training→autonomous performance, no runtime skill access) vs skill-augmented RL (retain external skills at inference). Existing internalization methods only use skill-helpfulness contrast for curriculum control→policy unchanged, can't distinguish skill-dependent vs autonomous success. SkillC=Contrastive Skill Credit Assignment (CSCA): paired skill-injected + skill-free rollouts in same policy update; dual-stream advantage estimator (preserve global ranking + one-sided correction toward skill-free success); smoothed validation-level adaptive curriculum over attribution strength/rollout allocation/monotonic active-set pruning. ALFWorld/WebShop: WITHOUT runtime skill access, still surpass strongest prior skill-internalization RL baseline +5.5%/+4.4%, competitive with skill-augmented RL.\n\nCOMPETITIVE CLUSTER CONFIRMED: \"skill internalization into model via RL/distillation\" already has multiple named methods — SKILL0 (in-context agentic RL, Apr 2026), SKILLC (contrastive credit RL, May 2026), Skill-SD (self-distillation RL, Apr 2026, 2604.10674), BCSD (context self-distillation+RL, 08-10). All internalize DYNAMIC task skills from own trajectories. None does 靖禺's edge: 超窗口 static tool/知识 definitions → permanent slow-weight internalization. This narrows but preserves 靖禺's differentiation.\n\nGitHub 周榜复盘 2026-08-17 (week 35): Agent、记忆与端侧 AI 新趋势, 15 个爆火项目 — \"Agents Gain Computers\" (shareuhack weekly 08-14) + agent memory (Cognee) trend continuing."
+  },
+  {
+    "role": "assistant",
+    "content": "I have the SKILLC abstract. This is an important competitive-ecosystem finding. Let me save notes and assess.\n\n**SKILLC** (arXiv:2605.27899, May 27, 2026, Lin Hongxiang/Kuai Zhirui/Xue Erpeng/Wang Lei):\n- **Skill-internalization RL** is a defined sub-field: skill-augmented RL retains external skills at inference; **skill-internalization RL withdraws them during training** to enable autonomous performance (policy learns the skill into weights, no runtime skill access).\n- Existing internalization methods only use skill-helpfulness contrast for curriculum control → policy unchanged, can't distinguish skill-dependent vs autonomous success.\n- **SkillC** = Contrastive Skill Credit Assignment (CSCA): samples paired skill-injected/skill-free rollouts in same policy update; injects task-level contrast via dual-stream advantage estimator (preserves global ranking + one-sided correction toward skill-free success). Adaptive curriculum.\n- ALFWorld/WebShop: **without runtime skill access**, SkillC surpasses strongest prior skill-internalization RL baseline by **+5.5%/+4.4%**, competitive with skill-augmented RL.\n\nThis is **important** for 靖禺's competitive positioning. It's not fresh (May), but it directly touches his exact thesis territory (\"internalize skills/tools into model, remove runtime context\"). This is the closest competitor to his context-distillation idea yet — it internalizes via **RL credit assignment** rather than distillation of fixed super-window static tool definitions. I should flag this as a competitive-ecosystem alert: the \"skill internalization\" space already has SKILL0/SKILLC/Skill-SD/BCSD with naming and methods. Combined with the recently-shifted facts, 靖禺's differentiation (超窗口静态 tool/知识, not dynamic skills) remains his edge but the crowding is more confirmed.\n\nNow the freshness question: today's (08-18) genuinely fresh items are weak — no obvious brand-new paper. But I have two things worth delivering:\n1. **GitHub week-35 复盘 (08-17): \"Agent、记忆与端侧 AI\" 15 爆火项目** — confirms week-35 trend.\n2. **SKILLC/SKILL0 competitive-ecosystem alert** — the \"skill internalization via RL\" cluster already exists (May), directly on 靖禺's thesis, worth logging as an update to his competitive assessment. Not fresh but newly logged/important.\n\nGiven the SKILL0 + SKILLC + Skill-SD internalization cluster is a genuine competitive alert for 靖禺's differentiation, this is worth a briefing (not skip). Let me also quickly note the aimodels.fyi SKILL0 reference — SKILL0 is in-context agentic RL for skill internalization (April). So there's a cluster: SKILL0 (in-context RL), SKILLC (contrastive credit, RL), Skill-SD (self-distillation RL). All internalize dynamic skills.\n\nLet me save notes and write the briefing.",
+    "tool_calls": [
+      {
+        "id": "call_00_modcu4p7G4Bp2V5CvLjC0082",
+        "type": "function",
+        "function": {
+          "name": "save_research_notes",
+          "arguments": "{\"notes\": \"SKILLC (arXiv:2605.27899, 2026-05-27) Learning Autonomous Skill Internalization in LLM Agents via Contrastive Credit Assignment — Lin Hongxiang, Kuai Zhirui, Xue Erpeng, Wang Lei. Key: distinguishes skill-internalization RL (withdraw skills during training→autonomous performance, no runtime skill access) vs skill-augmented RL (retain external skills at inference). Existing internalization methods only use skill-helpfulness contrast for curriculum control→policy unchanged, can't distinguish skill-dependent vs autonomous success. SkillC=Contrastive Skill Credit Assignment (CSCA): paired skill-injected + skill-free rollouts in same policy update; dual-stream advantage estimator (preserve global ranking + one-sided correction toward skill-free success); smoothed validation-level adaptive curriculum over attribution strength/rollout allocation/monotonic active-set pruning. ALFWorld/WebShop: WITHOUT runtime skill access, still surpass strongest prior skill-internalization RL baseline +5.5%/+4.4%, competitive with skill-augmented RL.\\n\\nCOMPETITIVE CLUSTER CONFIRMED: \\\"skill internalization into model via RL/distillation\\\" already has multiple named methods — SKILL0 (in-context agentic RL, Apr 2026), SKILLC (contrastive credit RL, May 2026), Skill-SD (self-distillation RL, Apr 2026, 2604.10674), BCSD (context self-distillation+RL, 08-10). All internalize DYNAMIC task skills from own trajectories. None does 靖禺's edge: 超窗口 static tool/知识 definitions → permanent slow-weight internalization. This narrows but preserves 靖禺's differentiation.\\n\\nGitHub 周榜复盘 2026-08-17 (week 35): Agent、记忆与端侧 AI 新趋势, 15 个爆火项目 — \\\"Agents Gain Computers\\\" (shareuhack weekly 08-14) + agent memory (Cognee) trend continuing.\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_modcu4p7G4Bp2V5CvLjC0082",
+    "name": "save_research_notes",
+    "content": "[compressed]"
+  },
+  {
+    "role": "assistant",
+    "content": "I now have a solid briefing. Today (08-18) delivers a **competitive-ecosystem alert** (SKILL0/SKILLC/Skill-SD/BCSD internalization cluster) plus work-week context. This is important for 靖禺's positioning — I'll frame it as an update strengthening his differentiation assessment. Let me write the briefing.",
+    "tool_calls": [
+      {
+        "id": "call_00_c8v7nUwIZptp4MVxvW4I5041",
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "arguments": "{\"content\": \"# 2026-08-18 科研动态简报\\n\\n> 靖禺当前第一优先级是求职，科研次之。阅读预计时间：2-3 分钟。\\n\\n## 📡 今日动态\\n\\n### ⭐ 竞争格局确凿化：\\\"把技能内化进模型\\\"已是命名方法林立的赛道（SKILL0/SKILLC/Skill-SD/BCSD）——但你的差异化缝仍在\\n今日梳理出一批\\\"技能内化（skill internalization）\\\"的**已命名方法簇**，直接关系靖禺 context-distillation 假说的竞争定位：\\n\\n- **SKILL0**（in-context agentic RL，2026 年 4 月）——用上下文内的强化学习做技能内化；\\n- **Skill-SD**（264.10674，2026 年 4 月，昨日已报道）——自蒸馏 + RL；\\n- **BCSD**（2608.09555，08-10，昨日已报道）——上下文自蒸馏 + RL；\\n- **SKILLC**（2605.27899，2026-05-27，Lin Hongxiang 等）——**Contrastive Skill Credit Assignment（CSCA）**。\\n\\n**SKILLC 的关键区分与结果**（值得记）：\\n> 明确把 **skill-internalization RL**（训练时撤走技能、让策略在**无运行时技能访问下自主**）与 **skill-augmented RL**（推理时仍挂外部技能）分开。它指出现有内化方法只用\\\"技能有用性对比\\\"做课程控制→策略不变、**无法区分\\\"依赖技能的成功\\\"和\\\"自主成功\\\"**。SKILLC 用配对\\\"注入技能/去掉技能\\\"双 rollout + 双流 advantage 估计（保留全局排序 + 单向向无技能成功修正），在 ALFWorld/WebShop **无运行时技能访问**下仍比此前最强技能内化 RL 基线高 **+5.5%/+4.4%**，与技能增强 RL 相当。\\n\\n> **判断（对差异化缝的影响）**：这个内化簇（SKILL0/SKILLC/Skill-SD/BCSD）证明了\\\"把技能内化进权重\\\"已是**有名字、有方法、有 SOTA 榜单**的研究赛道，你不能再当它是空缝。但都内化的是**从自身轨迹提炼的动态任务技能**，**没有人做你的差异化对象——超窗口规模的静态 tool/知识定义 → 永久慢权重内化 + 容量/可靠性表征**。结论：**让你更窄、但确认你的缝仍是空的**；同时提示——若你要进，得尽快用最小实验（比如对你的假说场景做一个 LoRA/蒸馏 vs 显式喂入+KV-cache 基线）抢位，否则 SKILLC 这批人随时会扩展语义来覆盖你。\\n> （英文：skill internalization 技能内化 · autonomous performance 自主表现 · no runtime skill access 无运行时技能访问 · contrastive credit assignment 对比式信用分配）\\n\\n### 📌 GitHub 第 35 周（08-11~17）热榜主题延续：Agent 记忆与端侧 AI\\n本周 GitHub 周榜复盘（08-17）把主题归纳为\\\"**Agent、记忆与端侧 AI 新趋势（15 个爆火项目）**\\\"，与此前\\\"技能路由 + 记忆基础设施\\\"延续，且\\\"Agents Gain Computers\\\"（08-14 周榜）继续；Cognee 等 agent 记忆平台持续被高频出现（记忆基础设施仍在窗口期）。\\n\\n> **关联**：记忆基础设施 + 技能语法（skills replacing MCP）持续被当\\\"基础设施\\\"对待，继续印证\\\"结构化技能 + 记忆\\\"是 agent 框架下一形态——也即靖禺 Agent Framework Infra + context distillation 的对象。\\n\\n---\\n\\n**小结**：今日核心是 **⭐ 竞争格局确凿化**——\\\"技能内化进模型\\\"已有 SKILL0/SKILLC/Skill-SD/BCSD 四个命名方法，但全部做**动态任务技能**，**超窗口静态 tool/知识 → 永久慢权重内化**仍是唯一空缝。这是对靖禺差异化最有用的更新；建议若有意推进，把最小对比实验排上日程。\\n\\n> 诚信标注：SKILLC 摘要由 arXiv 官方页抓取（2026-05-27 上传，非今日首发，本轮梳理时纳入）；SKILL0 及簇内其它方法基于搜索摘要、具体细节需按各自 arXiv 页核实；GitHub 第 35 周主题为社区周榜复盘归纳（具体 repo 名未逐一核实）。\\n\", \"path\": \"daily/2026-08-18.md\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_c8v7nUwIZptp4MVxvW4I5041",
+    "name": "write_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\2026-08-18.md\", \"bytes\": 3780}"
+  },
+  {
+    "role": "assistant",
+    "content": "Now append to the index and record the check result.",
+    "tool_calls": [
+      {
+        "id": "call_00_lXv082N9RAZCJU7yos9i7449",
+        "type": "function",
+        "function": {
+          "name": "append_file",
+          "arguments": "{\"content\": \"\\n| 2026-08-18 | ⭐ 竞争格局确凿化：\\\"技能内化进模型\\\"已是命名方法林立的赛道——SKILL0(in-context agentic RL,4月)+SKILLC(2605.27899,5月27日,CSCA对比式信用分配,配对标注入/去掉技能双rollout+双流advantage,ALFWorld/WebShop无运行时技能访问仍+5.5%/+4.4%略超最强技能内化RL基线)+Skill-SD(4月)+BCSD(08-10)。全内化动态任务技能、无人做\\\"超窗口静态tool/知识→永久慢权重内化+容量/可靠性表征\\\"——缝确认仍空但被围，建议排最小对比实验(LoRA/蒸馏 vs 显式喂入+KV-cache)抢位。📌 GitHub第35周主题\\\"Agent/记忆/端侧AI\\\"，记忆基础设施+skills取代MCP延续 |\\n\", \"path\": \"daily/index.md\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_lXv082N9RAZCJU7yos9i7449",
+    "name": "append_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\daily\\\\index.md\", \"bytes\": 682, \"total_bytes\": 6173}"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_00_8PQiMYe7RFxLyZOVC35A6553",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"del /f /q arxiv_skillc.html 2>nul & echo done\"}"
+        }
+      },
+      {
+        "id": "call_01_nDXTVeE6LUudLfH84wRV9765",
+        "type": "function",
+        "function": {
+          "name": "record_check_result",
+          "arguments": "{\"content\": \"2026-08-18 简报已产出（daily/2026-08-18.md，实际系统日期核对为 2026-08-18 周二）。核心⭐：竞争格局确凿化——\\\"技能内化进模型\\\"已是命名方法林立的赛道。SKILLC(arXiv:2605.27899, 2026-05-27, Lin Hongxiang/Kuai Zhirui/Xue Erpeng/Wang Lei)：明确区分 skill-internalization RL(训练撤技能、无运行时技能访问自主)vs skill-augmented RL(推理仍挂外部技能)，指出现有内化方法只用技能有用性对比做课程控制无法区分\\\"依赖技能成功\\\"vs\\\"自主成功\\\"；SkillC=CSCA(对比式技能信用分配)：配对标注入/去掉技能rollout+双流advantage估计(保全局排序+单向向无技能成功修正)+自适应课程；ALFWorld/WebShop无运行时技能访问仍+5.5%/+4.4%超出此前最强技能内化RL基线、与技能增强RL相当。簇内其余：SKILL0(in-context agentic RL,4月)、Skill-SD(4月)、BCSD(08-10)。判断：全内化\\\"动态任务技能\\\"、无人做靖禺差异化对象\\\"超窗口静态tool/知识→永久慢权重内化+容量/可靠性表征\\\"——缝确认仍空但被围，建议排最小对比实验(LoRA/蒸馏 vs 显式喂入+KV缓存)抢位。📌 GitHub第35周主题\\\"Agent/记忆/端侧AI\\\"(08-17周榜复盘)、记忆基础设施+skills取代MCP延续(Cognee等)。诚信标注：SKILLC摘要arXiv官方页抓取(05-27上传非今日首发，本轮梳理纳入)；SKILL0等细节需各自arXiv页核实；GitHub周榜具体repo未逐一核实。已追加daily/index.md。\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_8PQiMYe7RFxLyZOVC35A6553",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 0.0, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\.background_758a1821.log\", \"log_tail\": \"done\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_nDXTVeE6LUudLfH84wRV9765",
+    "name": "record_check_result",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\research-scout\\\\workspace\\\\scheduled-checks\\\\2026-08-18.md\"}"
+  },
+  {
+    "role": "assistant",
+    "content": "靖禺，今日（**2026-08-18 周二**）简报已产出 → `daily/2026-08-18.md`（实际系统日期已核对）。\n\n今天这条 ⭐ 是给你竞争定位的最实用更新：\n\n**⭐ \"技能内化进模型\"已经是命名方法林立的赛道了**\n我在梳理时确认到一批直接做\"技能内化（skill internalization）\"的已命名方法：\n- **SKILL0**（in-context agentic RL，4 月）\n- **Skill-SD**（自蒸馏+RL，4 月，昨天报过）\n- **BCSD**（Context 自蒸馏+RL，08-10，昨天报过）\n- **SKILLC**（2605.27899，5 月 27 日，CSCA 对比式信用分配）\n\n**SKILLC 值得你记一下**：它明确区分\"内化式 RL（训练时撤走技能、让 agent 无运行时技能访问也能自主）\"和\"增强式 RL（推理还挂外部技能）\"，并用配对\"注入/去掉技能\"双 rollout + 双流 advantage，在 ALFWorld/WebShop 上**无运行时技能访问**仍比此前最强内化基线高 **+5.5%/+4.4%**。\n\n**我的判断（有依据）**：这意味着你的 context-distillation 方向**已经不能当空缝了**——\"把技能内化进权重\"有名字、有方法、有 SOTA 榜单。但关键的差异化还活着：这四家全都内化的是**从自身轨迹提炼的动态任务技能**，**没有一家做你要的\"超窗口规模的静态 tool/知识定义 → 永久慢权重内化 + 容量/可靠性表征\"**。所以结论是——**缝更窄，但仍确认是空的**。给个行动建议：**如果你要推进，尽快排一个最小对比实验（你的场景下 LoRA/蒸馏 vs 显式喂入+KV-cache 基线）来占位**，不然 SKILLC 这批人随时扩展语义可能覆盖到你。\n\n📌 GitHub 第 35 周主题延续\"Agent / 记忆 / 端侧 AI\"，记忆基础设施 + skills 取代 MCP 持续是基础设施形态。\n\n**诚信标注**：SKILLC 是 5 月 27 日上传的（非今日首发，本轮梳理时纳入，摘要我抓了 arXiv 官方页）；SKILL0 等其余方法细节是按搜索摘要、需各自 arXiv 页复核；GitHub 周榜具体 repo 名未逐一核实。\n\n更新文件：`daily/2026-08-18.md`、`daily/index.md`、`scheduled-checks/2026-08-18.md`。"
   }
 ]

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "publication_id": "campus-life:2026-08-18T1712:campus_life",
+  "producer": "campus-life",
+  "target": "campus_life",
+  "status": "ready",
+  "generated_at": "2026-08-18T17:12:00+08:00",
+  "title": "校园文化生活推送 · 秋季预告 · 三场校内免费演出/展览（10月起）",
+  "items": [
+    {
+      "id": "opera-black-queer-symposium-2026",
+      "title": "Opera | Black | Queer 黑鸟歌剧研讨会（三日免费）",
+      "summary_zh": "UCLA Herb Alpert 音乐学院主办的跨学科研讨活动，历时三日，除学术对谈外还包含先锋作曲家 Yvette Janine Jackson 的 Radio Opera Workshop 演出与纪录片《Nkoli: A Fierce and Fabulous Life》放映，免费开放、需提前 RSVP。",
+      "url": "https://schoolofmusic.ucla.edu/event/opera-black-queer-day-1/",
+      "source_name": "UCLA Herb Alpert School of Music",
+      "date_text": "2026年10月1日–3日",
+      "location": "Lani Hall, 445 Charles E Young Dr E, UCLA (现场+线上)",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "ucla-philharmonia-opening-2026",
+      "title": "UCLA Philharmonia 2026-27 乐季开幕音乐会（免费）",
+      "summary_zh": "UCLA Philharmonia 2026-27 乐季首场公开音乐会，在校内 Schoenberg Hall 举行，免费入场，适合作为秋季学期开启后的校园演出初体验。",
+      "url": "https://schoolofmusic.ucla.edu/event/philharmonia-october-2026/",
+      "source_name": "UCLA Herb Alpert School of Music",
+      "date_text": "2026年10月29日 20:00–22:00",
+      "location": "Schoenberg Hall, 445 Charles E Young Dr E, UCLA",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "hammer-projects-mike-cloud-2026",
+      "title": "Hammer Projects: Mike Cloud 展览（免费）",
+      "summary_zh": "Hammer 美术馆当前免费展览，聚焦艺术家 Mike Cloud 以美国体育、媒体与纺织为主题的绘画与绗缝作品，展期内随时可自助参观，无需预约。",
+      "url": "https://hammer.ucla.edu/exhibitions/2026/hammer-projects-mike-cloud",
+      "source_name": "Hammer Museum UCLA",
+      "date_text": "2026年3月28日–2027年1月7日展出中",
+      "location": "Hammer Museum, 10899 Wilshire Blvd, Los Angeles",
+      "audiences": ["all"],
+      "importance": "normal"
+    }
+  ]
+}

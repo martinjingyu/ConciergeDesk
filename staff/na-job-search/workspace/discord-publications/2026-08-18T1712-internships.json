@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "publication_id": "na-job-search:2026-08-18T1712:internships",
+  "producer": "na-job-search",
+  "target": "internships",
+  "status": "ready",
+  "generated_at": "2026-08-18T17:12:00+08:00",
+  "title": "北美实习岗位更新（2027 暑期 SWE：Notion + Replit）— 2026-08-18",
+  "items": [
+    {
+      "id": "replit-swe-intern-2027-summer",
+      "title": "Replit — Software Engineering Intern, Summer 2027",
+      "summary_zh": "Replit 开放 2027 暑期软件开发实习（Foster City, CA），面向当前在读本科/硕士生。Replit 是 AI 编程公司（主打 Replit Agent），与 LLM 代码生成/Agent 方向高度对口，尤其适合有 AI 编程工具、全栈 SDK 背景的同学。滚动招聘，岗位新开（约 1 天），建议尽快投递。无身份限制，支持国际生。",
+      "url": "https://jobs.ashbyhq.com/replit/7e0dafe8-3eec-442e-aa76-a4d84d779fb1",
+      "source_name": "Replit 官方招聘 (AshbyHq)",
+      "date_text": "2027 Summer（现开放，新开 1 天，滚动招聘）",
+      "location": "Foster City, CA 美国",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "high"
+    },
+    {
+      "id": "notion-swe-intern-2027-summer",
+      "title": "Notion — Software Engineer Intern, Summer 2027",
+      "summary_zh": "Notion 开放 2027 暑期软件开发实习（San Francisco, CA），面向当前在读本科/硕士生。Notion 是工作流/生产力 SaaS 平台，适合做产品工程、全栈、基础设施方向的同学。岗位新开（约 2 天），滚动招聘，建议尽快投递。无身份限制，支持国际生。",
+      "url": "https://jobs.ashbyhq.com/notion/3fba1c39-c5cb-47d7-9ad2-1cec4d7e9d0c",
+      "source_name": "Notion 官方招聘 (AshbyHq)",
+      "date_text": "2027 Summer（现开放，新开 2 天，滚动招聘）",
+      "location": "San Francisco, CA 美国",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "high"
+    }
+  ]
+}

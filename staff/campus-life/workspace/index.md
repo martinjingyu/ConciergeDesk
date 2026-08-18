@@ -48,7 +48,7 @@
 | `life-info.md` | 常驻校园生活信息（长积累） | ✅ 已建立（骨架，未定事实待开学后确认） |
 | `digest/` | 订阅简报（`digest/YYYY-MM-DD.md`） | ✅ `2026-08-14.md`（Welcome Week 7 条）＋ `2026-08-17.md`（文化/艺术免费公开 6 条） |
 | `plans/` | 深度规划（`plans/YYYY-MM-DD-主题.md`） | ✅ 空目录已建 |
-| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day）＋ 2026-08-17T1008（6 条免费文化/艺术活动）＋ 2026-08-17T1029（3 条：Hammer 两展览 + CAP UCLA 付费演出） |
+| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day）＋ 2026-08-17T1008（6 条免费文化/艺术活动）＋ 2026-08-17T1029（3 条：Hammer 两展览 + CAP UCLA 付费演出）＋ 2026-08-18T1712（3 条秋季预告：Opera|Black|Queer 研讨会 10/1-3、UCLA Philharmonia 开幕 10/29、Hammer Mike Cloud 展） |
 | `digest/2026-08-14.md` | 本日订阅简报（manual rerun 终版） | ✅ True Bruin Welcome 2026 日程核实，推送 7 条 |
 
 ## 五、协作备忘录（Collaboration Notes）
@@ -66,3 +66,4 @@
 - 2026-08-14（bot 公共报告）：新增 discord-publications/2026-08-14T1659-campus-life.json——补推 3 条未覆盖项：Hammer Museum JazzPOP 2026 免费爵士夜（hammer.ucla.edu 核实）、Westwood Block Party（9/20）、UCLA Volunteer Day（9/26）。将相关常驻信息回填 life-info.md。
 - 2026-08-17（bot 公共报告）：新增 discord-publications/2026-08-17T1029-campus-life.json——补推 3 条未覆盖项：Hammer 免费展览「Several Eternities in a Day」将于 8/23 闭展（时间敏感）、「SPACE IS THE PLACE」开放至 9/6、CAP UCLA 售票现场剧场演出「Place Is The Space」8/29（cap.ucla.edu 核实）；source URL 用 goarts.ucla.edu/whats-on 保证可达；UCLA Recreation 秋季 IM 注册具体日期未在可核实快照中提取到，宁缺毋滥不推送。
 - 2026-08-17（定时任务 sch_ef36e642 首期）：GO ARTS UCLA 官方日历核实 8/17–8/26 免费公开文化/艺术活动 6 条（Flux 8/18、Art Talk Almaraz 8/19、Fowler Mountain Spirits 8/20、Fowler Mind/Body 8/21、Manifestation of Form 研讨会 8/22、Art Talk Fred Wilson 8/26——Hammer 均 Wilshire、Fowler 校内部）；digest/2026-08-17.md 推送，discord-publications/2026-08-17T1008-campus-life.json 共 6 条；JazzPOP 上期已覆盖不重复。
+- 2026-08-18（bot 公共报告）：新增 discord-publications/2026-08-18T1712-campus-life.json——秋季预告 3 条可核条目（未重复已覆盖的暑期活动）：①Opera | Black | Queer 黑鸟歌剧研讨会 10/1-3 免费 Lani Hall（schoolofmusic.ucla.edu/event/opera-black-queer-day-1/ 核实）；②UCLA Philharmonia 2026-27 开幕音乐会 10/29 20:00 免费 Schoenberg Hall（schoolofmusic.ucla.edu/event/philharmonia-october-2026/）；③Hammer Projects: Mike Cloud 免费展览 3/28-2027/1/7（hammer.ucla.edu 核实）。JSON 经 UTF-8 解析校验 VALID（producer=campus-life / target=campus_life / status=ready / 3 items / audiences 均 all）。本日未单独生成靖禺面向的 digest（本期为公共推送）。

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "publication_id": "academic-advisor:2026-08-18T1712:campus_news",
+  "producer": "academic-advisor",
+  "target": "campus_news",
+  "status": "ready",
+  "generated_at": "2026-08-18T17:12:00+08:00",
+  "title": "UCLA 校园学术信息速递 — 2026-08-18（研究生新生学术成功策略讲座）",
+  "items": [
+    {
+      "id": "career-nav-grad-school-20260827",
+      "title": "UCLA Career Center 讲座：研究生学术成功策略（面向第一代大学生）",
+      "summary_zh": "UCLA 就业中心举办线下讲座，分享研究生阶段如何规划学业：追踪截止日期、管理学期日历、安排科研项目时间线等实用方法。适合即将开学的硕士/博士生，尤其对第一代大学生新生有帮助。",
+      "url": "https://career.ucla.edu/events/2026/08/27/navigating-graduate-school-academic-success-strategies-for-first-generation-college-students/",
+      "source_name": "UCLA Career Center",
+      "date_text": "2026-08-27（周四）",
+      "location": "UCLA Career Center（待活动现场为准）",
+      "audiences": ["masters"],
+      "importance": "normal"
+    }
+  ]
+}
