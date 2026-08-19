@@ -11,6 +11,17 @@ export interface RunningTurn {
   messages: ChatMessage[];
 }
 
+export interface SendResult {
+  staff: string;
+  // true: a turn was already running for this staff, so the message was queued for
+  // it to pick up mid-loop instead of starting a separate turn -- `final` is null,
+  // the eventual result will show up once that already-running turn finishes (poll
+  // `running`/loadRunning, same as any other in-progress turn).
+  // false: no turn was running, so this ran as a normal new turn -- `final` is its result.
+  injected: boolean;
+  final: string | null;
+}
+
 export interface Schedule {
   id: string;
   staff: string;
@@ -93,7 +104,7 @@ export const api = {
   staffChatHistory: (name: string) =>
     req<{ staff: string; messages: ChatMessage[] }>(`/api/staff/${encodeURIComponent(name)}/chat/history`),
   sendStaffChat: (name: string, message: string, liveId?: string) =>
-    req<{ staff: string; final: string }>(`/api/staff/${encodeURIComponent(name)}/chat`, {
+    req<SendResult>(`/api/staff/${encodeURIComponent(name)}/chat`, {
       method: "POST",
       body: JSON.stringify({ message, live_id: liveId }),
     }),
@@ -107,7 +118,7 @@ export const api = {
     req<{ ok: boolean }>(`/api/staff/${encodeURIComponent(name)}/chat/cancel`, { method: "POST" }),
   chiefChatHistory: () => req<{ staff: string; messages: ChatMessage[] }>("/api/chief/chat/history"),
   sendChiefChat: (message: string, liveId?: string) =>
-    req<{ staff: string; final: string }>("/api/chief/chat", {
+    req<SendResult>("/api/chief/chat", {
       method: "POST",
       body: JSON.stringify({ message, live_id: liveId }),
     }),

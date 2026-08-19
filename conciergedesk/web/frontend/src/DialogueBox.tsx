@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { marked } from "marked";
-import type { ChatMessage } from "./api";
+import type { ChatMessage, SendResult } from "./api";
 
 interface Props {
   title: string;
   subtitle?: string;
   avatar: string;
   loadHistory: () => Promise<{ messages: ChatMessage[] }>;
-  send: (message: string, liveId: string) => Promise<{ final: string }>;
+  send: (message: string, liveId: string) => Promise<SendResult>;
   loadLive: (liveId: string) => Promise<{ status: string; messages: ChatMessage[] }>;
   reloadKey: string;
   // Staff-scoped "is this agent mid-loop right now" signal, sourced from the roster
@@ -287,10 +287,41 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
     };
   }, []);
 
+  async function sendWhileBusy(text: string) {
+    // A turn is already in flight for this staff (this tab's own send, or an
+    // external trigger) -- don't start a second poll loop or touch pendingUser/
+    // liveTurn/externalLive, that state belongs to whichever turn is already
+    // running. send_or_inject() (persona_chat.py) queues this for that turn to pick
+    // up at its next tool-result checkpoint instead of blocking behind it.
+    try {
+      const result = await send(text, crypto.randomUUID());
+      if (!result.injected) {
+        // Rare race: nothing was actually running by the time this reached the
+        // server (the in-flight turn finished in the gap), so it just ran as a
+        // real, complete turn of its own -- pick up its result.
+        await refresh();
+      }
+      // injected: true -- nothing else to do here. It's now part of the running
+      // turn's own messages; that turn's own poll (this tab's pollRef, or the
+      // external-turn effect) will surface it once that turn finishes and calls
+      // refresh() itself.
+    } catch {
+      // Best effort -- if this genuinely fails (server unreachable), the user can
+      // just send it again once things recover; nothing to reconcile locally here
+      // since this message was never optimistically rendered.
+    }
+  }
+
   async function onSend() {
     const text = draft.trim();
-    if (!text || busy) return;
+    if (!text) return;
     setDraft("");
+
+    if (busy || running) {
+      await sendWhileBusy(text);
+      return;
+    }
+
     setBusy(true);
     setPendingUser(text); // shows immediately, not only after the whole turn finishes
     setLiveTurn(null);
@@ -467,8 +498,13 @@ export default function DialogueBox({ title, subtitle, avatar, loadHistory, send
               }
             }}
           />
-          <button className="dialogue-send" onClick={onSend} disabled={busy || !draft.trim()}>
-            ▶ Talk
+          <button
+            className="dialogue-send"
+            onClick={onSend}
+            disabled={!draft.trim()}
+            title={busy || running ? "Sends into the turn that's already running, instead of waiting for it to finish" : undefined}
+          >
+            {busy || running ? "▶ Send anyway" : "▶ Talk"}
           </button>
           {(busy || running) && (
             <button className="dialogue-cancel" onClick={handleCancel} disabled={canceling} title="Stop at the next checkpoint -- not instant if a call is currently in flight">

@@ -211,6 +211,7 @@ class GeneralAgent:
         sub_agent: bool = False,
         agent_role: str | None = None,
         cancel_check: Callable[[], bool] | None = None,
+        pending_check: Callable[[], list[dict[str, Any]]] | None = None,
         workspace_root: str | Path | None = None,
         extra_runtime: dict[str, Any] | None = None,
     ) -> None:
@@ -245,6 +246,7 @@ class GeneralAgent:
         self._candidate_folder = str(candidate_folder) if candidate_folder else None
         self._session_path = Path(session_path) if session_path else None
         self._cancel_check = cancel_check
+        self._pending_check = pending_check
         self._system_prompt_override: str | None = None
         # Free-form extra keys merged into the per-run runtime dict (agent.py's run()
         # builds a fresh one every call) -- lets embedding projects thread caller-specific
@@ -260,6 +262,38 @@ class GeneralAgent:
             return bool(self._cancel_check())
         except Exception:
             return False
+
+    def _drain_pending(self, messages: list[dict[str, Any]], final_text: str) -> bool:
+        """Injects anything that showed up in the pending queue (a live user message
+        sent while this turn was already mid-loop, or -- once wired up -- another
+        trigger that arrived for the same staff) as a new user-role message, right
+        after this iteration's tool results, before the next LLM call sees it. Framed
+        explicitly as "arrived mid-task" so the model treats it as new information to
+        weigh, not part of the original instruction. Returns whether anything was
+        injected, so the caller knows to persist the live cache."""
+        if not self._pending_check:
+            return False
+        try:
+            pending = self._pending_check()
+        except Exception:
+            return False
+        if not pending:
+            return False
+        for item in pending:
+            content = str(item.get("content") or "").strip()
+            if not content:
+                continue
+            source = str(item.get("source") or "user").strip() or "user"
+            label = "a message from the user" if source == "user" else f"another task dispatched to you ({source})"
+            messages.append({
+                "role": "user",
+                "content": (
+                    f"[Received while you were working -- {label}]\n{content}\n\n"
+                    "This arrived mid-task, not as part of your original instructions -- "
+                    "consider whether it changes what you should do next, then continue."
+                ),
+            })
+        return True
 
     def _skills_index(self) -> str:
         # skill_list is a staff-scoped tool (tools/staff.py, needs runtime["staff_skills_dir"])
@@ -688,6 +722,8 @@ class GeneralAgent:
                     if final_text:
                         break
                     continue
+                if not final_text and self._drain_pending(messages, final_text):
+                    self._write_live_cache("running", messages, final_text=final_text)
                 if compact_focus and self.auto_compact:
                     self.ui.compact(compact_focus)
                     messages = compact_messages(
