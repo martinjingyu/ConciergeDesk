@@ -147,7 +147,7 @@ def _worker_prompt(task: dict[str, Any], board: str) -> str:
     parent_note = f"\nParent tasks already completed: {parents}\n" if parents else ""
     resume_context = str(task.get("resume_context") or "").strip()
     resume_block = f"\nResume context from previous attempt:\n{resume_context}\n" if resume_context else ""
-    return f"""You are a Kanban worker subagent.
+    return f"""The kanban board just dispatched a task to you.
 
 Board: {board}
 Task id: {task.get('id')}

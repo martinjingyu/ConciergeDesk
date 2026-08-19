@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "publication_id": "campus-life:2026-08-19T1010:campus_life",
+  "producer": "campus-life",
+  "target": "campus_life",
+  "status": "ready",
+  "generated_at": "2026-08-19T10:10:19+08:00",
+  "title": "校园体育推送 · UCLA 橄榄球主场揭幕战（9/19 Rose Bowl）",
+  "items": [
+    {
+      "id": "ucla-football-home-opener-0919",
+      "title": "UCLA Bruins 橄榄球主场揭幕战：vs Purdue",
+      "summary_zh": "2026 赛季 UCLA 首个主场赛事，9/19 周六 20:00 在 Rose Bowl Stadium（Pasadena）开打，Big Ten Network 直播。Rose Bowl 观赛是开学季最大的集体体验之一，值得列为新生日历。注意：本场为售票场次（需另购票）。",
+      "url": "https://uclabruins.com/sports/football/schedule",
+      "source_name": "UCLA Bruins 官方赛程",
+      "date_text": "2026-09-19 20:00",
+      "location": "Rose Bowl Stadium, Pasadena, CA",
+      "audiences": ["all"],
+      "importance": "normal"
+    }
+  ]
+}

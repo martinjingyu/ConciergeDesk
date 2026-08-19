@@ -79,3 +79,17 @@
 3. 定义核心贡献：① 超窗口规模的蒸馏方法/理论 ② 结构化 tool 定义的可信保留 ③ 容量与可靠性的表征
 4. 最小实验：把一个大 tool 集 + 领域知识蒸馏进权重，测 (a) 不爆窗口后性能是否保持/提升 (b) 保留率 (c) 与显式喂入+KV cache 基线对比
 5. 找 UCLA 训练/AI 方向导师或合作者（靖禺已无算力顾虑）
+
+## 赛道竞争态势更新（2026-08-19）——⚠️ 出现最接近的"进权重"竞争者 LatentSkill
+- **LatentSkill（2606.06087，2026-06-04 上传，08-15 上线）**：把**文本技能（textual skills）→ 可插拔 LoRA 适配器**（经由预训练 hypernetwork 生成），把技能知识**存进权重空间而非上下文空间**，去掉每步技能 token，同时保持模块化加载、缩放、组合。
+  - 结果：ALFWorld seen/unseen 成功率 +21.4/+13.4，平均少 63.9% prefill token；Search-QA EM +3.0，每股少 71.8% token。生成的技能 LoRA 形成结构化语义几何、可用 LoRA 缩放系数连续调制、对齐后可参数空间算术组合（modular + compositional）。
+  - **为什么它最值得警惕（与靖禺缝的精确对比）**：这是目前见过的**最接近"把技能/知识变进权重"**的工作——确实把技能存进 weight space、去掉 context 占用，方向直觉与靖禺一致。**但关键差异仍在**：
+    1. 它处理的是**较短的可复用任务流程（textual skills）**，经由 hypernetwork 生成**模块化 per-skill LoRA**；靖禺的缝是**超窗口规模的静态 tool 定义 + ground-truth 知识 + 回答模式**（量级远超单条 skill），目标是**单一持久慢权重内化 + 容量/可靠性表征**。
+    2. 它**不攻"超过 context window"的规模问题**（skill 本身仍在窗口内能放下的量级），靠去掉每步重复 token 省 context；靖禺攻的是前缀**本身超过窗口**的场景。
+    3. 它无**容量上限 / 可靠性（结构化 tool 保留）**的表征——靖禺的③号贡献（capacity & reliability characterization）未被触及。
+    4. **风险提示**：若 LatentSkill 团队把"超窗口静态 tool/知识"也搬进这套 hypernetwork-LoRA 框架，缝会被进一步压缩——再次证明**速度关键，最小实验优先**。
+- **Skill Blocks（2608.14943，08-14）**：技能**如何在 context 预算内加载**的 Caching-Correct 对比——Full/Skill Block/Reference/Hybrid 四种保内容加载方式，无通用赢家；Hybrid 在 SearchQA/SpreadsheetBench 省 27.4%/39.8% 输入，Skill Block/Hybrid 在大多轮技能上省 52%~73%。说明"技能/上下文的 context 占用"是当下热门工程痛点，也给靖禺的"显式喂入基线 + KV-cache"提供了现成对比方法论与基线。
+- **SkillZip（2608.11079，08-11）**：评估免技能压缩（explain once, reference many；typed MDL over skill contract+residual，硬覆盖约束保保留稀有规则）。做上下文侧压缩、**评估免**——它绕开评估，留出"评估/可靠性"的价值缝。
+- **SkillCommit（2608.15165，08-15）**：在线技能演化，只在**保住所有成员技能经验证行为**时才提交更高层抽象技能（behavioral validation）。契合靖禺"可靠内化/验证"角度，但做的是经验→技能库、非进权重。
+- **技能安全/攻防簇（同日浮现）**：CompoSkill（2608.16246，组合式技能链攻击）、JailbreakSkill（2608.16465，可复用演化技能红队）。进一步印证"技能会招攻击 → 需要可靠/评测/防御"的价值判断——靖禺押的"可靠内化 + 评测"缝方向正确。
+- **待办**：把 LatentSkill、SkillZip、SkillCommit 纳入 dir 赛道表维护；把"显式喂入+KV-cache"与"Skill Blocks 的缓存修正加载"对照作为最小实验基线；读 LatentSkill 是否讨论 context 可更新性与容量上限。

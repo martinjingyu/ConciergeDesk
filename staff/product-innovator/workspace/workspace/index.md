@@ -52,7 +52,7 @@
 | 项目名称 | 状态 | 方向 | 创意文件 | 概念设计 | 推进计划 | 最新动态 |
 |----------|------|------|----------|----------|----------|----------|
 | AI Agent智能家居生态 | 🔍 方向调研中 | 节能/自动化类智能照明 | `ideas/2026-07-24-AI-Agent智能家居生态.md` | — | — | 靖禺7/24否定了AI台灯方向，对"节能/自动化"感兴趣 |
-| UCLA华人Discord社区 | ⏸ 等待靖禺 | 社区运营 `（community operations）` | `ideas/2026-07-21-UCLA华人Discord社区.md` | — | — | Server已创建，等待靖禺定稿名称和拉人 |
+| UCLA华人Discord社区 | 🚀 冷启动宣传中 | 社区运营 `（community operations）` | `ideas/2026-08-19-UCLA华人Discord社区-冷启动宣传推进.md` | — | — | 已获母群群主同意宣传，靖禺8/19定全名 **UCLA Bruin 客栈**（英文UCLA Bruin+中文"客栈"）并保留学校邮箱验证，正在做最终宣传文案；待确认"每日更新实习岗位"兑现方式、设永久邀请链接 |
 | 美国独立技术服务公司 `（own US technical services company）` | 🔍 方案设计中 | 给爸妈工厂+朋友公司做技术/外包；Cindy独立站可合并 | `ideas/2026-08-10-Cindy灯具独立站品牌出海.md` | `concepts/2026-08-10-美国独立技术服务公司-F1合规路径.md` | — | F-1合规边界已调研；在校期间宜以国内主体收国内客户款，美国主动经营待OPT；需靖禺约UCLA ISSO确认个案 |
 
 ---
@@ -79,6 +79,7 @@
 | 柬埔寨组装能否规避美国301关税-原产地合规 `（Cambodia assembly & US Section 301 - rules of origin）` | research | 2026-08-13 |
 | AI健康照明-智能灯具从变色到AI睡眠健康管家 `（AI wellness lighting - smart lamps to AI sleep/health）` | research | 2026-08-14 |
 | AI照明赛道交战地图与无穿戴AI助眠灯标杆 `（AI lighting arena map + contactless AI sleep lamp benchmark）` | research | 2026-08-18 |
+| AI助眠灯标杆定价拆解与Matter16生态利好 `（AI sleep lamp benchmark pricing + Matter 1.6）` | research | 2026-08-19 |
 | 美国独立技术服务公司-F1合规路径 `（own US technical services company - F1 compliance path）` | concepts | 2026-08-10 |
 | Cindy灯具独立站品牌出海 `（Cindy chandelier DTC brand idea）` | ideas | 2026-08-10 |
 | 2026-08-10 补充：朋友身份差异/地域性原则/CPT-OPT时间规则/自产自销独立站（并入concepts文件第六章） | concepts(追加) | 2026-08-10 |
@@ -92,4 +93,4 @@
 |------|------|----------|------|----------|------|
 | 2026微信小程序开发大赛 `（WeChat Mini Program Development Contest）` | 与AI共生 `（Symbiosis with AI）` | 2026-10-17（第三方口径，待官方确认） | 🔍 调研完成，待靖禺决定是否参赛 | `research/2026-08-06-微信小程序开发大赛调研.md` | 亮点=入围总决赛可直通腾讯微信事业群复试；赛程/交付/权益细则待官方确认 |
 
-*索引最后更新：2026-08-18*
+*索引最后更新：2026-08-19*

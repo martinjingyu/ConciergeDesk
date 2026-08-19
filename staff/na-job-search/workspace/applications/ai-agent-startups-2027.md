@@ -33,6 +33,8 @@
 - **Cohere** — ML Intern（Winter 2027, Canada, 87d）：LLM 实验室但加拿大、冬季；
 - **Peraton** — Generative AI Eng Intern-Graduate（65d）：可能需 security clearance；
 - **Quadric** — AI Kernel Engineer Intern（Burlingame CA, 79d）：偏底层 kernel。
+- **Apple** — Software Engineering **Masters Internships**（USA, $47/hr, job id 200664320,- 3810）：研究生通用 SWE 入口，season 待核（Apple 入口常为 ongoing/滚动多期，不确定是否对应 2027 Summer）→ **投前核 season**。[jd](https://jobs.apple.com/en-us/details/200664320-3810)
+- **Plus.ai** — Deep Learning Research Intern（Santa Clara）：自动驾驶 ML 研究（非 Agent，方向备选）；**XPENG** — AI Infra Onboard Performance Intern（Santa Clara）：AI Infra/自动驾驶。两者为非 Agent 但对 AI/ML 方向弱相关备选，需核 2027 Summer + MS eligibility。
 
 ## 📌 策略说明（小厂怎么进）
 - 很多小厂**没有正式实习 pipeline**，光靠官网投可能石沉大海。建议三条腿：

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "publication_id": "na-job-search:2026-08-19T0950:internships",
+  "producer": "na-job-search",
+  "target": "internships",
+  "status": "ready",
+  "generated_at": "2026-08-19T09:50:00+08:00",
+  "title": "北美实习岗位更新（今日新开）— 2026-08-19",
+  "items": [
+    {
+      "id": "datadog-swe-intern-winter",
+      "title": "Datadog — Software Engineering Intern (Winter)",
+      "summary_zh": "Datadog 招聘软件工程 Winter 实习生，地点波士顿，时薪约 $52。大型可观测性平台公司，面向本科/硕士在读，滚动招聘，官方页面投递。",
+      "url": "https://careers.datadoghq.com/detail/8052095/?gh_jid=8052095",
+      "source_name": "Datadog 官方招聘",
+      "date_text": "Winter 实习；今日新开，滚动招聘",
+      "location": "Boston, MA",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "intel-swe-graduate-intern",
+      "title": "Intel — Software Development Graduate Intern",
+      "summary_zh": "Intel 招聘软件研发研究生实习生，地点加州 Folsom。面向硕士/博士在读，偏系统/底层软件开发，官方页面今日新开。",
+      "url": "https://intel.wd1.myworkdayjobs.com/en-US/external/job/US-California-Folsom/Software-Development-Graduate-Intern_JR0285451-1",
+      "source_name": "Intel 官方招聘",
+      "date_text": "今日新开，滚动招聘",
+      "location": "Folsom, CA",
+      "audiences": ["masters", "phd"],
+      "importance": "normal"
+    },
+    {
+      "id": "replit-swe-intern-summer2027",
+      "title": "Replit — Software Engineering Intern (Summer 2027)",
+      "summary_zh": "Replit 招聘 2027 暑期软件工程实习生，地点 Foster City。AI 编程平台公司，与 AI/Agent 方向相关度高，面向本科/硕士在读，官方页面投递。",
+      "url": "https://jobs.ashbyhq.com/replit/7e0dafe8-3eec-442e-aa76-a4d84d779fb1",
+      "source_name": "Replit（Ashby 官方）",
+      "date_text": "2027 Summer；新开，滚动招聘",
+      "location": "Foster City, CA",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "high"
+    },
+    {
+      "id": "tiktok-data-engineer-2027summer",
+      "title": "TikTok — Data Engineer Intern (Data Platform Global Live) 2027 Summer",
+      "summary_zh": "TikTok 招聘 2027 暑期数据工程实习生，负责 Data Platform Global Live，地点圣何塞，时薪约 $60。面向本科/硕士在读，官方页面今日新开。",
+      "url": "https://lifeattiktok.com/search/7674032146438162693",
+      "source_name": "TikTok 官方招聘",
+      "date_text": "2027 Summer；今日新开",
+      "location": "San Jose, CA",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "conagra-swe-intern-summer2027",
+      "title": "Conagra Brands — Software Development Internship (Summer 2027)",
+      "summary_zh": "美国食品巨头 Conagra Brands 招聘 2027 暑期软件开发实习生，地点内布拉斯加 Omaha。面向本科/硕士在读，官方页面新开。",
+      "url": "https://conagrabrands.wd1.myworkdayjobs.com/en-US/careers_us/job/Omaha-Nebraska/Software-Development-Internship---Summer-2027_Req-039787",
+      "source_name": "Conagra Brands 官方招聘",
+      "date_text": "2027 Summer；今日新开",
+      "location": "Omaha, NE",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "normal"
+    }
+  ]
+}

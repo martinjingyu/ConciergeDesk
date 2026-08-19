@@ -35,25 +35,43 @@
 - 链接尽量精简
 - 靖禺第一优先级是求职，科研次之——不要求靖禺花大量时间阅读
 
-### 目录结构
+### 固定目录地图（Directory Map，类型 → 位置）
+这是本 workspace 的**唯一目录约定**。所有产出必须按此放置，不另开新目录、不跨目录放错，前后保持一致。
+
 ```
 workspace/
-├── index.md            ← 本文件（总览 + 运行机制）
-├── progress.md         ← 靖禺科研进度
-├── user-profile.md     ← 靖禺综合档案
-├── daily/              ← 每日简报（每日产出）
-│   ├── index.md        ← 简报归档索引
-│   ├── 2026-07-28.md
-│   └── ...
-├── directions/         ← 研究方向分析
-│   ├── index.md
-│   ├── ai-agent.md
-│   ├── agentic-training.md
-│   └── agent-framework-infrastructure.md
-└── opportunities/      ← 机会追踪
-    ├── index.md
-    └── google-new-grad-2026.md
+├── index.md            ← 本文件（总览 + 运行机制 + 目录地图）
+├── progress.md         ← 靖禺科研进度（当前在做项目/里程碑/下一步）
+├── user-profile.md     ← 靖禺综合档案（背景/技能/偏好）
+├── daily/              ← 每日科研简报（定时产出）
+│   ├── index.md        ← 简报归档索引（日期→摘要 表）
+│   └── YYYY-MM-DD.md   ← 当日简报（日期的文件一律用 YYYY-MM-DD 格式）
+├── scheduled-checks/   ← 每日检查（record_check_result 自动写入的存档）
+│   └── YYYY-MM-DD.md   ← 当日检查结论（机器生成，不手动改）
+├── research/           ← 专项调研报告（Kanban 子任务 / deep-dive 的正式产出）
+│   ├── index.md        ← 调研报告登记表
+│   └── YYYY-MM-DD-<slug>.md   ← 报告文件名=日期+主题 slug
+├── directions/         ← 研究方向分析（长期跟踪、持续更新）
+│   ├── index.md        ← 方向扫描表
+│   └── <方向slug>.md   ← 每个深入方向一个详情文件
+└── opportunities/      ← 机会追踪（PhD/导师/fellowship/求职等）
+    ├── index.md        ← 机会总表（类型/截止/匹配度/状态）
+    └── <机会slug>.md   ← 值得深入的机会单独建档
 ```
+
+**放置约定（什么放哪）：**
+| 内容类型 | 位置 | 备注 |
+|---|---|---|
+| 每日科研动态简报 | `daily/YYYY-MM-DD.md` | 定时触发产出；无价值则跳过 |
+| 每日检查记录（机器写） | `scheduled-checks/YYYY-MM-DD.md` | `record_check_result` 自动写入，不手动编辑 |
+| 专项调研/深读/评测报告 | `research/YYYY-MM-DD-<slug>.md` | 正式产出，默认保留不删 |
+| 深度研究方向分析 | `directions/<slug>.md` | 长期跟踪、持续更新 |
+| 机会/申请追踪 | `opportunities/<slug>.md` | 状态固定词汇 |
+| 通用索引 | 各目录下 `index.md` | 每个业务目录都放一个总览索引 |
+
+**日期文件格式统一**：所有按日命名的文件一律 `YYYY-MM-DD`（如 `2026-08-19`），不写 `20260819`、`08-19` 等变体。
+
+**根目录纪律**：根目录只放 `index.md` / `progress.md` / `user-profile.md` 三个总览文件 + 业务子目录；**不残留工具日志**（`terminal` 产生的 `.background_*.log` 属临时文件，用完即清，不留在根目录）。
 
 ### 相关文件
 - [科研进度追踪](progress.md)
@@ -61,4 +79,4 @@ workspace/
 - [研究方向扫描](directions/index.md)
 - [机会追踪](opportunities/index.md)
 - [每日简报归档](daily/index.md)
-- [调研报告](research/index.md) —— 临时专题调研（如 GitHub 项目评估）
+- [调研报告](research/index.md) —— 专项调研（如 GitHub 项目评估）

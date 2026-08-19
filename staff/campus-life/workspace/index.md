@@ -1,6 +1,6 @@
 # campus-life 总览索引（UCLA 校园生活/信息助理）
 
-> 维护人：campus-life · 最后更新：2026-08-17
+> 维护人：campus-life · 最后更新：2026-08-19
 
 ## 一、受助人速览（Snapshot）
 
@@ -46,9 +46,9 @@
 |------|------|------|
 | `index.md` | 本索引文件 | ✅ 已建立 |
 | `life-info.md` | 常驻校园生活信息（长积累） | ✅ 已建立（骨架，未定事实待开学后确认） |
-| `digest/` | 订阅简报（`digest/YYYY-MM-DD.md`） | ✅ `2026-08-14.md`（Welcome Week 7 条）＋ `2026-08-17.md`（文化/艺术免费公开 6 条） |
+| `digest/` | 订阅简报（`digest/YYYY-MM-DD.md`） | ✅ `2026-08-14.md`（Welcome Week 7 条）＋ `2026-08-17.md`（文化/艺术免费公开 6 条）＋ `2026-08-19.md`（体育：橄榄球主场揭幕 9/19） |
 | `plans/` | 深度规划（`plans/YYYY-MM-DD-主题.md`） | ✅ 空目录已建 |
-| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day）＋ 2026-08-17T1008（6 条免费文化/艺术活动）＋ 2026-08-17T1029（3 条：Hammer 两展览 + CAP UCLA 付费演出）＋ 2026-08-18T1712（3 条秋季预告：Opera|Black|Queer 研讨会 10/1-3、UCLA Philharmonia 开幕 10/29、Hammer Mike Cloud 展） |
+| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day）＋ 2026-08-17T1008（6 条免费文化/艺术活动）＋ 2026-08-17T1029（3 条：Hammer 两展览 + CAP UCLA 付费演出）＋ 2026-08-18T1712（3 条秋季预告：Opera|Black|Queer 研讨会 10/1-3、UCLA Philharmonia 开幕 10/29、Hammer Mike Cloud 展）＋ 2026-08-19T1010（1 条体育：UCLA Football 主场揭幕 9/19 vs Purdue，Rose Bowl） |
 | `digest/2026-08-14.md` | 本日订阅简报（manual rerun 终版） | ✅ True Bruin Welcome 2026 日程核实，推送 7 条 |
 
 ## 五、协作备忘录（Collaboration Notes）
@@ -67,3 +67,4 @@
 - 2026-08-17（bot 公共报告）：新增 discord-publications/2026-08-17T1029-campus-life.json——补推 3 条未覆盖项：Hammer 免费展览「Several Eternities in a Day」将于 8/23 闭展（时间敏感）、「SPACE IS THE PLACE」开放至 9/6、CAP UCLA 售票现场剧场演出「Place Is The Space」8/29（cap.ucla.edu 核实）；source URL 用 goarts.ucla.edu/whats-on 保证可达；UCLA Recreation 秋季 IM 注册具体日期未在可核实快照中提取到，宁缺毋滥不推送。
 - 2026-08-17（定时任务 sch_ef36e642 首期）：GO ARTS UCLA 官方日历核实 8/17–8/26 免费公开文化/艺术活动 6 条（Flux 8/18、Art Talk Almaraz 8/19、Fowler Mountain Spirits 8/20、Fowler Mind/Body 8/21、Manifestation of Form 研讨会 8/22、Art Talk Fred Wilson 8/26——Hammer 均 Wilshire、Fowler 校内部）；digest/2026-08-17.md 推送，discord-publications/2026-08-17T1008-campus-life.json 共 6 条；JazzPOP 上期已覆盖不重复。
 - 2026-08-18（bot 公共报告）：新增 discord-publications/2026-08-18T1712-campus-life.json——秋季预告 3 条可核条目（未重复已覆盖的暑期活动）：①Opera | Black | Queer 黑鸟歌剧研讨会 10/1-3 免费 Lani Hall（schoolofmusic.ucla.edu/event/opera-black-queer-day-1/ 核实）；②UCLA Philharmonia 2026-27 开幕音乐会 10/29 20:00 免费 Schoenberg Hall（schoolofmusic.ucla.edu/event/philharmonia-october-2026/）；③Hammer Projects: Mike Cloud 免费展览 3/28-2027/1/7（hammer.ucla.edu 核实）。JSON 经 UTF-8 解析校验 VALID（producer=campus-life / target=campus_life / status=ready / 3 items / audiences 均 all）。本日未单独生成靖禺面向的 digest（本期为公共推送）。
+- 2026-08-19（定时任务 sch_ef36e642）：本期克制——Fowler 事件页仅余三场（均已覆盖）；核实新增 UCLA Football 2026 主场揭幕战（9/19 20:00 vs Purdue @ Rose Bowl, Pasadena；uclabruins.com 官方赛程 + usatoday + 购票源多源确认；售票场次非免费）。digest/2026-08-19.md 推送并给回校备忘串读；discord-publications/2026-08-19T1010-campus-life.json（1 条体育，UTF-8 解析 VALID，status=ready）。FITWELL 免费健身讲座无确凿单场日期，宁缺毋滥不推送。体育/招聘跨界内容不重复（就业活动归 academic-advisor + na-job-search）。
