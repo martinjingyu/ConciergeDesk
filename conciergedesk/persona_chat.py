@@ -226,6 +226,56 @@ def _pop_staff_reports() -> list[dict[str, str]]:
     return reports
 
 
+def _pending_injections_path(staff_name: str) -> Path:
+    return _chat_dir(staff_name) / ".pending_injections.json"
+
+
+def _pending_injections_lock(staff_name: str) -> FileLock:
+    """Guards against the same class of race as chief_notes/staff_reports -- one
+    process appending (a live user message, or eventually another trigger) while the
+    turn actually running for this staff pops the queue at its next tool-result
+    checkpoint (see GeneralAgent._drain_pending)."""
+    return FileLock(_pending_injections_path(staff_name).with_name(".pending_injections.lock"))
+
+
+def _read_pending_injections(staff_name: str) -> list[dict[str, str]]:
+    path = _pending_injections_path(staff_name)
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def _append_pending_injection(staff_name: str, source: str, content: str) -> None:
+    """Queues content to be injected into staff_name's currently-running turn at its
+    next tool-result checkpoint, instead of waiting for that turn to finish and
+    starting (or queuing behind) a separate one. `source` is "user" for a live chat
+    message, or a trigger name once kanban/schedule dispatch is wired up to use this
+    too (not yet -- see GeneralAgent._drain_pending's docstring)."""
+    with _pending_injections_lock(staff_name):
+        pending = _read_pending_injections(staff_name)
+        pending.append({
+            "source": source,
+            "content": content,
+            "added_at": datetime.now().isoformat(timespec="seconds"),
+        })
+        _pending_injections_path(staff_name).write_text(
+            json.dumps(pending, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+
+def _pop_pending_injections(staff_name: str) -> list[dict[str, str]]:
+    """Read + clear atomically -- same reasoning as _pop_chief_notes."""
+    with _pending_injections_lock(staff_name):
+        pending = _read_pending_injections(staff_name)
+        if pending:
+            _pending_injections_path(staff_name).write_text("[]", encoding="utf-8")
+    return pending
+
+
 def _chat_lock(staff_name: str) -> FileLock:
     """Cross-process lock so a staff member processes one turn at a time -- a direct
     web chat message and a kanban-dispatched staff_ref task can now both call
@@ -856,6 +906,25 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
         working_history = load_working_history(staff_name)
         registry = _build_staff_registry(member)
 
+        # Fold in anything still sitting in the pending-injection queue before this
+        # turn even starts -- normally empty (send_or_inject only queues into a turn
+        # that's actively running, and GeneralAgent's own pending_check drains it
+        # mid-loop), but covers the narrow race where the running turn finished in
+        # the gap between send_or_inject's is_running() check and the actual append,
+        # so nothing is left stranded waiting for some unrelated future turn to
+        # happen to pop it.
+        leftover = _pop_pending_injections(staff_name)
+        for item in leftover:
+            content = str(item.get("content") or "").strip()
+            if not content:
+                continue
+            source = str(item.get("source") or "user").strip() or "user"
+            label = "a message from the user" if source == "user" else f"another task dispatched to you ({source})"
+            working_history.append({
+                "role": "user",
+                "content": f"[Received just before this turn started -- {label}]\n{content}",
+            })
+
         # Always have a live_cache_path, even for callers that never asked to poll
         # progress (no live_id -- kanban dispatch, a fired schedule, chief broadcasts)
         # -- it doubles as this turn's recovery source if it fails partway through
@@ -898,6 +967,7 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
                 live_cache_path=live_path,
                 live_cache_metadata={"staff": staff_name},
                 cancel_check=cancel_check,
+                pending_check=lambda: _pop_pending_injections(staff_name),
                 extra_runtime={
                     "staff_name": member.name,
                     "staff_skills": member.skill_names,
@@ -931,6 +1001,30 @@ def send_message(staff_name: str, text: str, *, live_id: str | None = None) -> s
             # live_chat_path()'s docstring. Delete once the turn is done (success or
             # error) so .live_chat/ doesn't grow unbounded over a long-running server.
             live_path.unlink(missing_ok=True)
+
+
+def send_or_inject(staff_name: str, text: str, *, live_id: str | None = None) -> dict[str, Any]:
+    """Entry point for the web UI's send button. Previously, sending while staff_name
+    was already mid-turn (this tab's own earlier send, another tab, a kanban/
+    schedule dispatch) meant blocking behind _chat_lock and then running a whole
+    separate turn once the first one finished -- two sequential LLM turns instead of
+    one turn that actually saw both messages together. Now: if a turn is already
+    running, queue this message for it to pick up at its next tool-result checkpoint
+    (see GeneralAgent._drain_pending) instead. Otherwise behaves exactly like
+    send_message().
+
+    The message always ends up persisted in working_history.json either way -- as
+    part of the running turn's own messages once ITS save_working_history() call
+    happens (injected content becomes part of that same in-memory list), or, if
+    nobody actually picks up the injection (the turn finished in the narrow gap
+    between the is_running() check here and the append), folded into the very next
+    turn's own history at its own start (see send_message()'s own pop at the top).
+    Either way nothing is silently lost, just possibly delayed."""
+    if is_running(staff_name):
+        stamped = _stamp_with_current_time(text)
+        _append_pending_injection(staff_name, "user", stamped)
+        return {"injected": True, "final": None}
+    return {"injected": False, "final": send_message(staff_name, text, live_id=live_id)}
 
 
 def _last_proactive_path(staff_name: str) -> Path:

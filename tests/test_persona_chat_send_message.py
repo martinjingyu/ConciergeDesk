@@ -177,6 +177,147 @@ def test_request_cancel_from_a_previous_turn_does_not_affect_the_next_one(tmp_da
     assert final == "went through fine"
 
 
+def test_pending_injection_round_trips_through_append_read_pop(tmp_data_root):
+    from conciergedesk import persona_chat
+
+    assert persona_chat._read_pending_injections("nobody-yet") == []
+
+    persona_chat._append_pending_injection("queue-target", "user", "first")
+    persona_chat._append_pending_injection("queue-target", "trigger", "second")
+
+    entries = persona_chat._read_pending_injections("queue-target")
+    assert [e["content"] for e in entries] == ["first", "second"]
+    assert [e["source"] for e in entries] == ["user", "trigger"]
+    assert all("added_at" in e for e in entries)
+
+    popped = persona_chat._pop_pending_injections("queue-target")
+    assert popped == entries
+    # Consumed -- doesn't resurface on a later read.
+    assert persona_chat._read_pending_injections("queue-target") == []
+
+
+def test_pending_injection_appears_after_next_tool_result(tmp_data_root, fake_llm, monkeypatch):
+    """The actual point of the feature: something queued mid-turn shows up as a new
+    user-role message right after the next tool result, before the following LLM
+    call -- not held until the turn ends and not silently dropped.
+
+    send_message() itself pops this same queue once, right at the start (folding in
+    any leftover from a race -- see test_send_message_folds_in_leftover_pending_
+    injections_at_start), so pre-seeding the queue before calling send_message would
+    just be swallowed by that leading pop instead of exercising the mid-loop path
+    this test is actually after. Delaying the append to right after that leading pop
+    (via the first _pop_pending_injections call) simulates it genuinely arriving
+    while the turn is already running, which is the real scenario."""
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("worker3", "Does multi-step work")
+
+    original_pop = persona_chat._pop_pending_injections
+    calls = {"n": 0}
+
+    def pop_with_delayed_arrival(staff_name):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            # This is send_message()'s own leading pop -- nothing has arrived yet.
+            # Queue the "mid-turn" message right after, so it's genuinely present
+            # (on disk, via the real append) by the time the loop's own pending_check
+            # (the next call) goes looking for it.
+            persona_chat._append_pending_injection(staff_name, "user", "actually, focus on X instead")
+            return []
+        return original_pop(staff_name)
+
+    monkeypatch.setattr(persona_chat, "_pop_pending_injections", pop_with_delayed_arrival)
+
+    fake_llm.push_tool_call("write_file", {"path": "notes.md", "content": "step 1"})
+    fake_llm.push_tool_call("respond_to_user", {"message": "done"})
+
+    final = persona_chat.send_message("worker3", "do the thing")
+
+    assert final == "done"
+    assert len(fake_llm.chat_calls) == 2
+    second_call_messages = fake_llm.chat_calls[1]["messages"]
+    injected = [
+        m for m in second_call_messages
+        if m.get("role") == "user" and "Received while you were working" in str(m.get("content"))
+    ]
+    assert len(injected) == 1
+    assert "actually, focus on X instead" in injected[0]["content"]
+    assert "a message from the user" in injected[0]["content"]
+
+    # Popped -- doesn't resurface on a later turn/compaction.
+    assert persona_chat._read_pending_injections("worker3") == []
+
+
+def test_pending_injection_labels_non_user_source_distinctly(tmp_data_root, fake_llm):
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("worker4", "Does multi-step work")
+    persona_chat._append_pending_injection("worker4", "kanban", "board X also finished")
+
+    fake_llm.push_tool_call("write_file", {"path": "notes.md", "content": "step 1"})
+    fake_llm.push_tool_call("respond_to_user", {"message": "done"})
+
+    persona_chat.send_message("worker4", "do the thing")
+
+    second_call_messages = fake_llm.chat_calls[1]["messages"]
+    injected = [m for m in second_call_messages if "board X also finished" in str(m.get("content"))]
+    assert len(injected) == 1
+    assert "another task dispatched to you (kanban)" in injected[0]["content"]
+
+
+def test_send_or_inject_queues_when_staff_already_running(tmp_data_root):
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("busy-staff", "x")
+    # Simulate a turn already in progress: is_running() just checks the lock file's
+    # mtime, so writing it directly (fresh) is enough without actually running a
+    # concurrent turn in this test.
+    lock_path = persona_chat._lock_path("busy-staff")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text("", encoding="utf-8")
+    try:
+        result = persona_chat.send_or_inject("busy-staff", "please check X too")
+    finally:
+        lock_path.unlink(missing_ok=True)
+
+    assert result == {"injected": True, "final": None}
+    queued = persona_chat._read_pending_injections("busy-staff")
+    assert len(queued) == 1
+    assert "please check X too" in queued[0]["content"]
+    assert queued[0]["source"] == "user"
+
+
+def test_send_or_inject_runs_normally_when_nothing_running(tmp_data_root, fake_llm):
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("idle-staff", "x")
+    fake_llm.push_tool_call("respond_to_user", {"message": "hi"})
+
+    result = persona_chat.send_or_inject("idle-staff", "hello")
+
+    assert result == {"injected": False, "final": "hi"}
+
+
+def test_send_message_folds_in_leftover_pending_injections_at_start(tmp_data_root, fake_llm):
+    """Covers the narrow race send_or_inject documents: something got queued but the
+    turn it was meant for already finished by the time anyone pops it -- the very
+    next turn must fold it in as leading context instead of losing it."""
+    from conciergedesk import persona_chat, staff as staff_api
+
+    staff_api.create_staff("worker5", "x")
+    persona_chat._append_pending_injection("worker5", "user", "leftover from a race")
+
+    fake_llm.push_tool_call("respond_to_user", {"message": "ok"})
+
+    persona_chat.send_message("worker5", "hi")
+
+    first_call_messages = fake_llm.chat_calls[0]["messages"]
+    leftover = [m for m in first_call_messages if "leftover from a race" in str(m.get("content"))]
+    assert len(leftover) == 1
+    assert "Received just before this turn started" in leftover[0]["content"]
+    assert persona_chat._read_pending_injections("worker5") == []
+
+
 def test_send_message_multi_tool_call_turn(tmp_data_root, fake_llm):
     from conciergedesk import persona_chat, staff as staff_api
 

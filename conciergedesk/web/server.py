@@ -1127,14 +1127,16 @@ async def _persona_chat_response(staff_name: str, message: str, live_id: str | N
     if not message.strip():
         raise HTTPException(status_code=400, detail="message required")
     try:
-        # send_message() blocks on the LLM/tool loop for the whole turn -- run it in
-        # the threadpool instead of awaiting it directly, otherwise it'd hog the single
-        # asyncio event loop for the turn's entire duration and the live-progress
-        # polling route below could never actually be served concurrently.
-        final = await run_in_threadpool(persona_chat.send_message, staff_name, message, live_id=live_id)
+        # send_or_inject() blocks on the LLM/tool loop for the whole turn when it
+        # actually runs one -- run it in the threadpool instead of awaiting it
+        # directly, otherwise it'd hog the single asyncio event loop for the turn's
+        # entire duration and the live-progress polling route below could never
+        # actually be served concurrently. (The "injected" branch is fast -- a file
+        # append -- but routing both branches through the same call keeps this simple.)
+        result = await run_in_threadpool(persona_chat.send_or_inject, staff_name, message, live_id=live_id)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Staff member not found")
-    return {"staff": staff_name, "final": final}
+    return {"staff": staff_name, **result}
 
 
 def _persona_chat_history(staff_name: str) -> dict:
