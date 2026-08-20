@@ -19,3 +19,9 @@ PenguinHarness（Prism-Shadow/penguin-harness，Apache-2.0）：一家'自动化
 本周(08-10~08-14)已产出日报:08-10,08-12,08-13,08-14四个工作日全部覆盖(注意08-11周一缺——那份应该因故未运行,index里也没08-11条目;实际本周覆盖10/12/13/14四天)。缺失工作日(2026-08-11周一,以及更早07-29/30/31、08-04、08-07/08/09)均因app未运行跳过,不补报。index.md 已含到 08-14 的索引表+本周Weekly Recap。residual .background_2c5d35ba.log(上次del命令自身生成)待下轮清理。
 §
 workspace scripts/ 目录下有可复用的 fetch_hn.ps1(取HN top25标题/分数/URL,用firebaseio API)。日报产出流程已验证稳定:GitHub trending(snapshot read_file)→HN(fetch_hn.ps1)→Bing search确认细节→可选官网导航→写daily/→patch index.md→record_check_result→回复。周五日报含Weekly Recap板块(workday周五时启用)。
+§
+- 工具经验: 每日调研流程稳定——GitHub Trending browser snapshot read_file中段看repo名/星数 → fetch_hn.ps1(firebaseio API取top25-35标题/分数/URL) → 对候选逐条 bing/google 搜索到第一方源+至少第二个独立源交叉验证 → 写daily/ → patch index.md → 清理.background_*.log → record_check_result → respond_to_user 简要汇报(今日几条第1-2条+报告链接)。bing_search 对特定/引号问句常返回空,改用 google_search 或换措辞。GitHub Trending 上高星老项目(MoneyPrinterTurbo 108k等)非当日新,跳过;跨日重复项(ai-memory、Anthropic-Cybersecurity-Skills、omarchy Linux非AI)按'昨日已覆盖/超范围'跳过,不复报。
+§
+- 用户兴趣反馈线(08-17~08-19): 靖禺持续关注 AI 基础设施金融化与 agent 运行基建。我曾多次主动提议深度分析(Stripe收购OpenRouter深层含义、Wiz Red Agent×Copilot-Autofix案例、agent上下文基建OpenViking架构对照PenguinHarness、08-17~08-19周中趋势复盘),尚未获明确采纳——均'随时说'状态待回应。OpenViking(尤其'agent记忆基础设施从类比变成商品'这一点)对靖禺的staff-memory类比高度相关,若他提出深入分析应在 analyses/ 产出并对照 penguin-harness-analysis.md。
+§
+- 重要主题跟踪线(2026-08-17~08-19持续): (1) AI基建金融化——Stripe收OpenRouter路由层+结算、AI token二级转售黑市、Nvidia收缩融资；(2) agent安全双刃剑——Wiz红队agent利用AI写码agent引入漏洞(Copilot Autofix)、开源进攻性渗透agent(strix、Anthropic-Cybersecurity-Skills)、Israel假智库投喂语料污染AI输出；(3) agent运行基建——OpenViking(agent上下文/记忆/技能统一)、ai-memory、Cursor Origin、Cerebras CS-4/瓦片级推理、DRAM大涨影响推理成本。核心判断:模型越来越便宜但让agent可靠跑起来的基建层(上下文/检索/托管/算力/内存)成新稀缺资源;AI安全焦点从'模型会不会说错'移到'agent会采取什么行动+谁在污染它的输入'。

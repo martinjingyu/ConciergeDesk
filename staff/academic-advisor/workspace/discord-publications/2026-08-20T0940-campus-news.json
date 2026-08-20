@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "publication_id": "academic-advisor:2026-08-20T0940:campus_news",
+  "producer": "academic-advisor",
+  "target": "campus_news",
+  "status": "ready",
+  "generated_at": "2026-08-20T09:40:00+08:00",
+  "title": "UCLA 校园学术信息速递 — 2026-08-20（秋季开学倒计时：新生迎新活动与校历关键日期）",
+  "items": [
+    {
+      "id": "gsrc-graduate-bruin-welcome-20260917",
+      "title": "UCLA Graduate Bruin Welcome 2026（原研究生新生欢迎周）",
+      "summary_zh": "UCLA 研究生资源中心（GSRC）举办一年一度的研究生新生欢迎活动，帮助新入学研究生认识校园、服务和同学社群。注册截止为 9 月 16 日，活动在 9 月 17 日举行，请新生尽早报名。",
+      "url": "https://gsrc.ucla.edu/orientation",
+      "source_name": "UCLA Graduate Student Resource Center",
+      "date_text": "2026-09-17（9 月 16 日截止注册）",
+      "location": "UCLA 校内（详见 GSRC 官网）",
+      "audiences": ["masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "seasoasa-grad-eng-orientation-20260922",
+      "title": "UCLA 研究生工程学院新生迎新 2026（Samueli/OASA）",
+      "summary_zh": "UCLA Samueli 工程学院的工程研究生新生迎新与欢迎活动，面向所有新入学工程研究生，帮助其了解学院资源与选课安排。建议工程类新生务必参加并留意院系的单独迎新通知。",
+      "url": "https://www.seasoasa.ucla.edu/graduate-engineering-orientation-2026/",
+      "source_name": "UCLA Samueli School of Engineering (OASA)",
+      "date_text": "2026-09-22（周二）8:30-10:00 AM",
+      "location": "UCLA Court of Sciences",
+      "audiences": ["masters"],
+      "importance": "normal"
+    },
+    {
+      "id": "etransfer-ucla-engwelcome-20260923",
+      "title": "UCLA 工程欢迎与学生组织/导师计划推介（Accelerator 2026）",
+      "summary_zh": "UCLA 工程学院的开学欢迎活动，包含工程学院欢迎仪式、学生组织招新展位与 MentorSEAS 导师计划开班介绍，是新生了解课外资源与构建人脉的好时机。",
+      "url": "https://etransfercenter.seas.ucla.edu/accelerator2026/",
+      "source_name": "UCLA Engineering Transfer Center",
+      "date_text": "2026-09-23（周三）9:00 AM - 2:00 PM",
+      "location": "UCLA Court of Sciences",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "dashew-international-fall-welcome-20260923",
+      "title": "UCLA 国际生秋季欢迎会 2026（Dashew Center）",
+      "summary_zh": "UCLA Dashew Center 面向国际学生与学者的秋季欢迎活动，帮助国际新生熟悉校园与国际学生服务资源、结交同圈伙伴，适合即将入学的国际新生参加。",
+      "url": "https://sa.ucla.edu/dcissapps/Event/EventDetails/26F-PRE-00/international-fall-welcome-2026",
+      "source_name": "UCLA Dashew Center for International Students & Scholars",
+      "date_text": "2026-09-23（周三）12:00-2:00 PM",
+      "location": "Tom Bradley International Hall, 1st Floor Patio",
+      "audiences": ["all"],
+      "importance": "normal"
+    },
+    {
+      "id": "career-center-12twenty-20260701",
+      "title": "UCLA 就业中心平台已切换至 12twenty（替代 Handshake）",
+      "summary_zh": "自 2026 年 7 月 1 日起，UCLA Career Center 的职位/实习、预约和活动平台已从 Handshake 迁移到 12twenty。求职和预约招聘服务的同学请改用 12twenty 平台查看职位、报名活动与预约咨询。",
+      "url": "https://career.ucla.edu/updates/",
+      "source_name": "UCLA Career Center",
+      "date_text": "自 2026-07-01 起生效",
+      "location": "线上平台",
+      "audiences": ["all"],
+      "importance": "high"
+    },
+    {
+      "id": "registrar-calendar-2026-27-fall",
+      "title": "UCLA 2026-27 学年度校历发布：秋季学期关键日期",
+      "summary_zh": "UCLA 注册办公室发布 2026-27 学年度校历。秋季学期 9 月 24 日（周四）开始上课，正式 Study List 截止日为 10 月 9 日。请同学们据此安排选课与调整日程。",
+      "url": "https://registrar.ucla.edu/calendars/annual-academic-calendar",
+      "source_name": "UCLA Registrar's Office",
+      "date_text": "2026-09-24 秋季开课",
+      "location": "UCLA 校区",
+      "audiences": ["all"],
+      "importance": "normal"
+    }
+  ]
+}

@@ -1,6 +1,11 @@
 # 🎯 求职整体计划
 
-> **最后更新**: 2026-08-10
+> **最后更新**: 2026-08-20
+
+## ⚡ 08-20 新增优先事项（目标公司 2027 首窗）
+- **NVIDIA 2027 Internships: SWE（JR2023495）+ Systems SWE（JR2023492）** — Santa Clara，$62/hr，目标公司 2027 首窗，滚动宜尽早投（详见 applications/index.md）
+- **Microsoft AI Software Engineering Intern（1970393556962891）** — Washington DC+1，$52/hr，独立于已放弃的 University 大学岗，滚动宜尽早投
+- 两岗均已在 08-20 Discord 公共发布（discord-publications/2026-08-20T0945-internships.json）；发布当时外部网络断连未能 live 复核，已设 8/21 复核提醒（sch_4bd82d51）
 
 ## 双线定位（2026-08-10 靖禺确认调整）
 - **主目标**：2027 暑期 SWE/AI Intern → Return Offer 转正
