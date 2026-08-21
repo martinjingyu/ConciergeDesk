@@ -11,17 +11,6 @@
     "last_fired_at": "2026-08-19T09:42:52"
   },
   {
-    "id": "sch_bcee7a4d",
-    "prompt": "事件驱动专项判断：今天美东 8/7 08:30 ET（北京时间 8/7 20:30）发布 7月非农（Employment Situation），这是本周最大节点。\n\n请：\n1. 在触发时（北京时间 8/7 08:00，非农尚未发布）先做\"节点前瞻\"：此刻市场状态（regime-track.md 里最近的 regime 判断）、目前市场对非农的预期、以及非农强/弱两种情形分别会如何触发 regime 切换。\n2. 产出 daily/2026-08-07-fomc-nfp.md 或类似命名（节点专项报告），更新 index.md、更新 regime-track.md 的节点日历与切换信号。\n3. 明确指出：非农强→降息熄火→ATH处回吐风险（顶部确认加速）；非农弱→降息预期升温→可能放量突破7,650（上攻延续）。两种路径都要给出明确的后续观察信号。\n4. 用 respond_to_user 报告，并调用 record_check_result 记录。\n5. 保留中英双语输出规范。",
-    "title": "专项节点分析 - 7月非农",
-    "run_at": "2026-08-07T08:00:00",
-    "rrule": null,
-    "attach_check_results": null,
-    "active": false,
-    "created_at": "2026-08-04T10:55:19",
-    "last_fired_at": "2026-08-07T09:21:45"
-  },
-  {
     "id": "sch_640ded2c",
     "prompt": "核查 8/12 发布的 7月 CPI 落地结果及市场反应。任务：\n1. 确认 7月 CPI 实际数值（headline MoM/YoY + core YoY），与共识对比（共识/预测约 headline +0.12%MoM / 3.4%YoY，MUFG）；判断\"温和/粘\"路径。\n2. 查 8/12（周三）美股收盘：S&P 是否收复 7,757 ATH、还是测 7,650、或收破 7,650（=顶部确认初始信号）。\n3. 更新 daily/regime-track.md 与 index.md（若有必要加一条复盘/核对待办），并 record_check_result。\n4. 重点确认我 8/12 的判断\"CPI温和→上攻延续\"是否命中；若粘→超买回撤，看是否破 7,650。\n给靖禺简要报告：CPI 数值 + 市场反应 + 我的判断是否命中 + regime 是否需调整。",
     "title": "核查 7月CPI 落地与市场反应",

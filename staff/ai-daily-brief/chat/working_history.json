@@ -610,5 +610,521 @@
     "tool_call_id": "call_00_ppj6kMZvwTKk3fx7dBYq0315",
     "name": "respond_to_user",
     "content": "{\"success\": true, \"message\": \"Final response captured\"}"
+  },
+  {
+    "role": "user",
+    "content": "[scheduled task] AI Daily Brief — 每日调研\n\nYou set this reminder/check-in for yourself earlier:\n这是你的每日 AI 热点调研任务。请执行以下流程：\n\n1. 检查 today's date (2026-07-27) 下 daily/ 是否已有日报，如有则跳过\n2. 按调研流程依次浏览信息源：GitHub Trending → Reddit (r/MachineLearning, r/LocalLLaMA) → Hacker News → Google News AI section → Arxiv 热榜\n3. 整理出 Top 5-8 条热点，每条约 3-5 句，包含：标题、一句话摘要、为什么热议、来源链接\n4. 如有值得关注的趋势性观察，加 \"Trending Insight\" 板块\n5. 保存为 daily/YYYY-MM-DD.md，更新 index.md 索引表\n6. 用 record_check_result 记录当日完成状态和热点概览\n7. 用 respond_to_user 向用户汇报今日摘要\n\n规范提醒：不编造信息、不写空洞评价、每条必须标来源。不足 3 条合格热点则不出报告。\n\nThis is a fresh turn triggered by that schedule firing, not a message from the user. Review current state with your normal tools, then call respond_to_user with whatever is actually worth telling the user -- or a brief note that there's nothing new, if that's genuinely the case. Do not invent content just to fill this turn."
+  },
+  {
+    "role": "assistant",
+    "content": "This is the daily briefing for Friday 08-21. Let me confirm the real date first.",
+    "tool_calls": [
+      {
+        "id": "call_00_TBFrxzAo88R5loSXONU17941",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"powershell -Command \\\"Get-Date -Format 'yyyy-MM-dd HH:mm dddd'\\\"\"}"
+        }
+      },
+      {
+        "id": "call_01_CQUNcey3bd0QA1fUsvxQ8400",
+        "type": "function",
+        "function": {
+          "name": "schedule_list",
+          "arguments": "{}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_TBFrxzAo88R5loSXONU17941",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 5.0, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\ai-daily-brief\\\\workspace\\\\.background_670b9d30.log\", \"log_tail\": \"2026-08-21 10:01 ������\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_CQUNcey3bd0QA1fUsvxQ8400",
+    "name": "schedule_list",
+    "content": "{\"success\": true, \"schedules\": [{\"id\": \"sch_cf50bd0a\", \"prompt\": \"这是你的每日 AI 热点调研任务。请执行以下流程：\\n\\n1. 检查 today's date (2026-07-27) 下 daily/ 是否已有日报，如有则跳过\\n2. 按调研流程依次浏览信息源：GitHub Trending → Reddit (r/MachineLearning, r/LocalLLaMA) → Hacker News → Google News AI section → Arxiv 热榜\\n3. 整理出 Top 5-8 条热点，每条约 3-5 句，包含：标题、一句话摘要、为什么热议、来源链接\\n4. 如有值得关注的趋势性观察，加 \\\"Trending Insight\\\" 板块\\n5. 保存为 daily/YYYY-MM-DD.md，更新 index.md 索引表\\n6. 用 record_check_result 记录当日完成状态和热点概览\\n7. 用 respond_to_user 向用户汇报今日摘要\\n\\n规范提醒：不编造信息、不写空洞评价、每条必须标来源。不足 3 条合格热点则不出报告。\", \"title\": \"AI Daily Brief — 每日调研\", \"run_at\": \"2026-08-24T10:00:00\", \"rrule\": \"FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\", \"attach_check_results\": null, \"active\": true, \"created_at\": \"2026-07-27T12:37:12\", \"last_fired_at\": \"2026-08-21T10:00:39\"}], \"count\": 1}"
+  },
+  {
+    "role": "assistant",
+    "content": "Real date = 2026-08-21 (Friday). Today is a Friday, so I'll add a Weekly Recap block. Let me check if today's report exists and start gathering data.",
+    "tool_calls": [
+      {
+        "id": "call_00_zpFEKOI85mQ05pP2xuoR5910",
+        "type": "function",
+        "function": {
+          "name": "list_files",
+          "arguments": "{\"path\": \"daily\"}"
+        }
+      },
+      {
+        "id": "call_01_Ratv3nnmepSoOG3zc35l5649",
+        "type": "function",
+        "function": {
+          "name": "browser_navigate",
+          "arguments": "{\"url\": \"https://github.com/trending\"}"
+        }
+      },
+      {
+        "id": "call_02_TajAy43OLfdKWYTQkrBL1316",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"powershell -ExecutionPolicy Bypass -File scripts\\\\fetch_hn.ps1\", \"timeout\": 60}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_zpFEKOI85mQ05pP2xuoR5910",
+    "name": "list_files",
+    "content": "{\"success\": true, \"root\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\ai-daily-brief\\\\workspace\\\\daily\", \"files\": [\"daily\\\\.gitkeep\", \"daily\\\\2026-07-27.md\", \"daily\\\\2026-07-28.md\", \"daily\\\\2026-08-03.md\", \"daily\\\\2026-08-05.md\", \"daily\\\\2026-08-06.md\", \"daily\\\\2026-08-10.md\", \"daily\\\\2026-08-12.md\", \"daily\\\\2026-08-13.md\", \"daily\\\\2026-08-14.md\", \"daily\\\\2026-08-17.md\", \"daily\\\\2026-08-18.md\", \"daily\\\\2026-08-19.md\", \"daily\\\\2026-08-20.md\"], \"truncated\": false}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_Ratv3nnmepSoOG3zc35l5649",
+    "name": "browser_navigate",
+    "content": "[tool result truncated to save context]\ncache_path: C:\\Users\\LX034\\Code\\ConciergeDesk\\sessions\\.tool_cache\\20260821_100046\\browser_navigate_0001_1787277673.txt\nfull_content: saved at C:\\Users\\LX034\\Code\\ConciergeDesk\\sessions\\.tool_cache\\20260821_100046\\browser_navigate_0001_1787277673.txt\nTo inspect the complete untruncated result, call read_file with this cache_path and explicit max_chars/offset chunks.\nread_file results with explicit max_chars are not spilled again by the agent.\nExample: read_file({\"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0001_1787277673.txt\", \"max_chars\": 6000, \"offset\": 0})\n\n--- preview (600 chars) ---\n{\"success\": true, \"url\": \"https://github.com/trending\", \"snapshot\": \"- link \\\"Skip to content\\\" [ref=e1, url=https://github.com/trending#start-of-content]\\n- link \\\"Homepage\\\" [ref=e2, url=https://github.com/]\\n- link \\\"Pricing\\\" [ref=e3, url=https://github.com/pricing]\\n- link \\\"Sign in\\\" [ref=e4, url=https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Ftrending]\\n- link \\\"Sign up\\\" [ref=e5, url=https://github.com/signup?ref_cta=Sign+up&ref_loc=header+logged+out&ref_page=%2Ftrending&source=header]\\n- link \\\"Explore\\\" [ref=e6, url=https://github.com/explore]\\n- link \\\"Topics\\\" [ref=e7\n[...]"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_02_TajAy43OLfdKWYTQkrBL1316",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 17.3, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\ai-daily-brief\\\\workspace\\\\.background_ebfeb61c.log\", \"log_tail\": \"49382041 | 100pts | Copyright does not protect AI-generated content in EU | https://mathstodon.xyz/@maxpool/117128107757895678\\n49378957 | 323pts | The August 17 outage, and the work ahead | https://github.blog/news-insights/company-news/the-august-17-outage-and-the-work-ahead/\\n49382200 | 26pts | It is a sign of the times that Amazon gets to call this fair use | http://observationalepidemiology.blogspot.com/2026/08/it-is-sign-of-times-that-amazon-gets-to.html\\n49378243 | 221pts | Consumer Rights Wiki | https://consumerrights.wiki/w/Main_Page\\n49382152 | 20pts | There's no such thing as a small software team anymore | https://jacob.gold/posts/theres-no-such-thing-as-a-small-software-team/\\n49347543 | 564pts | I like 'em thick: an apology to my English teachers | https://www.experimental-history.com/p/i-like-em-thick\\n49372583 | 890pts | AliExpress runs silent WebAudio fingerprinting that breaks Bluetooth multipoint | https://blog.laserphile.com/2026/08/aliexpress-webpage-keeping-multipoint.html\\n49379550 | 993pts | Aaron Swartz was prosecuted for scraping, while Meta does it without consequence | https://blog.curiousquail.com/im-upset-again-about-a-co-creator-of-rss-being-prosecuted-for-something-meta-is-doing-with-little-consequence/\\n49362689 | 579pts | HTML Can Do That | https://chrisburnell.com/html-can-do-that/\\n49381896 | 31pts | Stealth Model | https://openrouter.ai/stealth/ox-alpha\\n49377853 | 201pts | I should have loved biology (2020) | https://jsomers.net/i-should-have-loved-biology/\\n49374269 | 398pts | Malicious Rust crate Arrayref runs a build-time payload | https://safedep.io/arrayref-proc-macro1-rust-build-time-malware/\\n49378768 | 223pts | Show HN: Huzzah �C a novel approach to coding with AI | https://www.danielvaughn.dev/posts/huzzah/\\n49373456 | 505pts | Show HN: I trained a 125M model to autocomplete piano on-device | https://simedw.com/2026/08/20/midi-autocomplete/\\n49368886 | 335pts | CIA funding helped keep NeXT afloat in the 80s | https://www.wsj.com/tech/steve-jobs-apple-next-cia-161b65f9?st=NWWds1&reflink=desktopwebshare_permalink\\n49378446 | 87pts | Why aren't smart people happier? (2022) | https://www.experimental-history.com/p/why-arent-smart-people-happier\\n49375996 | 193pts | Vomit: Clean up Claude 5's token output with a separate LLM | https://github.com/zachahn/vomit\\n49376265 | 193pts | Linux 7.2 | https://www.igalia.com/2026/08/19/Linux-72-Released.html\\n49381311 | 26pts | Detecting scraper bots through scroll behaviour | https://niki.cat/detecting-scraper-bots-through-scroll-behaviour\\n49328758 | 8pts | My Microscope Is a Dashcam | https://xecaz.com/reverse.engineering/tomlovdm9/\\n49378933 | 62pts | SpacetimeDB: A Short Technical Review | https://strn.cat/posts/spacetime/\\n49376332 | 119pts | How to compromise your system with a job interview | https://www.codedge.de/posts/how-to-compromise-your-system-with-a-job-interview\\n49378950 | 56pts | Tidal Cycles �C Live coding music with Algorithmic patterns | https://tidalcycles.org/\\n49377248 | 1pts | Sixtyfour (YC P25) Is Hiring | https://www.ycombinator.com/companies/sixtyfour/jobs/39SkSrA-software-engineering-intern\\n49375719 | 117pts | Anti-AI fonts are useless and harmful | https://blog.yaros.ae/anti-ai-fonts-are-useless-and-harmful/\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "assistant",
+    "content": "HN for 08-21. Let me note the AI-relevant items:\n- **GitHub August 17 outage post** (323pts) — GitHub blog about the Aug 17 outage, \"and the work ahead\" — relevant infra. (GitHub had an outage I should note.)\n- **Stealth Model** (openrouter.ai/stealth/ox-alpha, 31pts) — interesting, a \"stealth model\" on OpenRouter called ox-alpha.\n- **Show HN: Huzzah — a novel approach to coding with AI** (223pts) — AI coding.\n- **Show HN: I trained a 125M model to autocomplete piano on-device** (505pts) — small on-device model.\n- **Vomit: Clean up Claude 5's token output with a separate LLM** (193pts) — agent infra, token cleanup.\n- **Copyright does not protect AI-generated content in EU** (100pts, mathstodon/@maxpool) — EU copyright ruling on AI-generated content — governance/legal, strong story.\n- **Linux 7.2** (193) — not AI.\n- **Anti-AI fonts** (117), **Malicious Rust crate Arrayref** (398, security non-AI), **AliExpress WebAudio fingerprinting** (890, non-AI privacy).\n\nNotable strong AI stories today: Copyright-not-protect-AI-in-EU (legal), Stealth Model on OpenRouter (new), GitHub outage post (infra), Huzzah coding agent, piano autocomplete 125M on-device, Vomit token cleanup.\n\nLet me read the GitHub Trending snapshot to see repos.",
+    "tool_calls": [
+      {
+        "id": "call_00_2Oox6iIfwTkkq7suUqJX7203",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"max_chars\": 6500, \"offset\": 3000, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0001_1787277673.txt\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_2Oox6iIfwTkkq7suUqJX7203",
+    "name": "read_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0001_1787277673.txt\", \"content\": \"url=https://github.com/AprilNEA]\\\\n- link \\\\\\\"https://github.com/davidbudnick\\\\\\\" [ref=e38, url=https://github.com/davidbudnick]\\\\n- link \\\\\\\"https://github.com/apps/aprilnea\\\\\\\" [ref=e39, url=https://github.com/apps/aprilnea]\\\\n- link \\\\\\\"https://github.com/cserby\\\\\\\" [ref=e40, url=https://github.com/cserby]\\\\n- link \\\\\\\"https://github.com/\n[old read_file result compressed; call read_file again if needed]"
+  },
+  {
+    "role": "assistant",
+    "content": "Today's GitHub Trending new AI items:\n- **agent-substrate/substrate** (1,410 stars, new) — \"agent substrate\" — an agent substrate project. This could be notable. Let me check what it is.\n- **cursor/plugins** (4,103, new-ish) — Cursor plugins ecosystem.\n- obra/superpowers (agent skills, carryover), career-ops (covered), ai-memory (covered), MoneyPrinterTurbo (old).\n\nLet me read a bit more of the trending list to catch other new repos, and let me check the agent-substrate repo.",
+    "tool_calls": [
+      {
+        "id": "call_00_lRzQFhGvUbwZ6cdhkyUL7194",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"max_chars\": 5000, \"offset\": 9500, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0001_1787277673.txt\"}"
+        }
+      },
+      {
+        "id": "call_01_HxBbWCGKEBesQ3pESm0a3186",
+        "type": "function",
+        "function": {
+          "name": "google_search",
+          "arguments": "{\"query\": \"EU copyright does not protect AI-generated content ruling\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_lRzQFhGvUbwZ6cdhkyUL7194",
+    "name": "read_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0001_1787277673.txt\", \"content\": \"enuWrapper__owstH > div.MarketingHeader-module__ctaContainer__tBmPz > div.AuthCTAs-module__signInWrap__q2P60:nth-of-type(2) > a.Primer_Brand__Button-module__Button___scH9Z.Primer_Brand__Button-module__Button--subtle___F7pEE\\\", \\\"x\\\": 1089, \\\"y\\\": 36, \\\"url\\\": \\\"https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Ftrending\\\"}, \\\"e5\\\"\n[old read_file result compressed; call read_file again if needed]"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_HxBbWCGKEBesQ3pESm0a3186",
+    "name": "google_search",
+    "content": "{\"success\": true, \"query\": \"EU copyright does not protect AI-generated content ruling\", \"results\": []}"
+  },
+  {
+    "role": "assistant",
+    "content": "I see new trending #1 is **modular/modular** (27,987 stars, by Chris Lattner — the Mojo/Modular language). That's notable and AI-relevant (Mojo for AI). Let me note the trending items. I have enough GH trending: modular/modular (Lattner, Mojo) #1; agent-substrate/substrate (new, 1.4k); cursor/plugins (4k). Plus carryovers (superpowers, career-ops, ai-memory, MoneyPrinterTurbo).\n\nThe EU copyright search returned empty. Let me search with different phrasing for that story — it's a notable legal/regulatory story. And let me check the OpenRouter \"Stealth Model\" and GitHub outage post.",
+    "tool_calls": [
+      {
+        "id": "call_00_gc9HzkOAMwx08dZKA5Jt7269",
+        "type": "function",
+        "function": {
+          "name": "google_search",
+          "arguments": "{\"query\": \"EU court AI-generated content copyright protection\"}"
+        }
+      },
+      {
+        "id": "call_01_UpH1pjSwHZ2CAUB7E3Tf9766",
+        "type": "function",
+        "function": {
+          "name": "google_search",
+          "arguments": "{\"query\": \"OpenRouter stealth model ox-alpha\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_gc9HzkOAMwx08dZKA5Jt7269",
+    "name": "google_search",
+    "content": "{\"success\": true, \"query\": \"EU court AI-generated content copyright protection\", \"results\": []}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_UpH1pjSwHZ2CAUB7E3Tf9766",
+    "name": "google_search",
+    "content": "{\"success\": true, \"query\": \"OpenRouter stealth model ox-alpha\", \"results\": []}"
+  },
+  {
+    "role": "assistant",
+    "content": "Both returned empty. The EU copyright story is only 100pts and I can't verify via search (only the mathstodon.co link which is a Mastodon post — a secondary source). The Stealth Model story is only 31pts. Let me be careful not to fabricate. Let me verify these more. Let me try Bing for both, and also check the GitHub outage report and the piano autocomplete model which had strong scores.",
+    "tool_calls": [
+      {
+        "id": "call_00_RBqSRmNrgU0zrKGsY31F6976",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"EU copyright protection AI-generated content ruling 2026\"}"
+        }
+      },
+      {
+        "id": "call_01_GcFtp8VFOnGfAkt5gOCy7513",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"OpenRouter stealth model ox-alpha\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_RBqSRmNrgU0zrKGsY31F6976",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"EU copyright protection AI-generated content ruling 2026\", \"results\": [{\"title\": \"European Union - Wikipedia\", \"url\": \"https://www.bing.com/ck/a?!&&p=f220d52ce149102bc041ac27228a7a46f3c9d99562d17c89403d2c0d60a87822JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9lbi53aWtpcGVkaWEub3JnL3dpa2kvRXVyb3BlYW5fVW5pb24&ntb=1\", \"snippet\": \"Its cornerstone, the Customs Union, paved the way to establishing an internal single market based on standardised legal framework …\"}, {\"title\": \"Your gateway to the EU, News, Highlights | European Union\", \"url\": \"https://www.bing.com/ck/a?!&&p=544af6e41ecd76408ff38d5d4159f84843ca2c4682577ee114d5d5b5841de0b5JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9ldXJvcGVhbi11bmlvbi5ldXJvcGEuZXUvaW5kZXhfZW4&ntb=1\", \"snippet\": \"4 天之前 · Discover how the EU functions, its principles, priorities; find out about its history and member states; learn about its legal …\"}, {\"title\": \"EU countries - European Union\", \"url\": \"https://www.bing.com/ck/a?!&&p=2f42ea8ff827b5eea91a74e8cc2f6535bc2338c005b98cb719eef8f730fcc8d6JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9ldXJvcGVhbi11bmlvbi5ldXJvcGEuZXUvcHJpbmNpcGxlcy1jb3VudHJpZXMtaGlzdG9yeS9ldS1jb3VudHJpZXNfZW4&ntb=1\", \"snippet\": \"Find out more about EU countries, their government and economy, their role in the EU, use of the euro, membership of the Schengen …\"}, {\"title\": \"European Commission, official website - European Commission\", \"url\": \"https://www.bing.com/ck/a?!&&p=c8eedb2cbc4919140b07e9284d83ef9daf9aec823c5f46c32fa801156aaa1db5JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9jb21taXNzaW9uLmV1cm9wYS5ldS9pbmRleF9lbg&ntb=1\", \"snippet\": \"The European Commission is the EU’s main executive body. It proposes legislation, upholds EU treaties and ensures Member States …\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=d446f54f4ba286ba969158c0458f16d1ab9e73acda308a80371d1bada91ed016JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly93d3cuYnJpdGFubmljYS5jb20vdG9waWMvRXVyb3BlYW4tVW5pb24&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=bed0ab86b2930f167efe15247cfd8ec7b707717fdf2bc723c6d09b6fa696b8a4JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9lbi53aWtpcGVkaWEub3JnL3dpa2kvTWVtYmVyX3N0YXRlX29mX3RoZV9FdXJvcGVhbl9Vbmlvbg&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=25577f725fa35e2bf0c7bd04b7306c65863b756cf939aa4d63e92e137b828e54JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cDovL2V1LWludC5uZXQv&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=6d0cdee2d37517820322584ad14f3a013d8d979e24a2222d849ab66b05fd6f8eJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly93d3cuZXVyb3BhcmwuZXVyb3BhLmV1L2ZhY3RzaGVldHMvZW4vaG9tZQ&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=540e72d5c5005302bffa020f25106754d9f02644e091d465086b06e6edaf4df4JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9kZS53aWtpcGVkaWEub3JnL3dpa2kvRXVyb3AlQzMlQTRpc2NoZV9Vbmlvbg&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=6e7a82c3ce5bcf59248b5b7d93810f4324d4611864ca5f9bbeb7d5288036fa69JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly93d3cuaW52ZXN0b3BlZGlhLmNvbS90ZXJtcy9lL2V1cm9wZWFudW5pb24uYXNw&ntb=1\", \"snippet\": \"\"}]}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_GcFtp8VFOnGfAkt5gOCy7513",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"OpenRouter stealth model ox-alpha\", \"results\": [{\"title\": \"Stealth - OpenRouter\", \"url\": \"https://www.bing.com/ck/a?!&&p=45f301342023511d9f744524876691b1cf7f934fe4aa3227650f0b45ea35d71aJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9vcGVucm91dGVyLmFpL3Byb3ZpZGVyL3N0ZWFsdGg&ntb=1\", \"snippet\": \"Ox Alpha is a stealth model. It is developed and operated by a third-party provider who has chosen to remain anonymous during this …\"}, {\"title\": \"Ox-Alpha：神秘新模型低调上线，OpenRouter 和 Zen 率先测试 - AI技 …\", \"url\": \"https://www.bing.com/ck/a?!&&p=d5083890931dd51c9c0bb7b5a1b9a706f12f3fb063c46b1bd2eebb07a845d97aJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9haXNoYXJlLmppemhpa3UubmV0L2FyY2hpdmVzLzQ3MDg2&ntb=1\", \"snippet\": \"2 小时之前 · OpenRouter 和 Zen 这两个平台本身就有不少差异。OpenRouter 更偏向开发者友好，支持多种 API 调用方式，而 Zen 则 …\"}, {\"title\": \"新的匿名模型 Ox Alpha 现可通过 OpenRouter 免费调用 - 技术交流\", \"url\": \"https://www.bing.com/ck/a?!&&p=86b55f175435909da02bb81f4a1001ee630939fe7452ae9f5a3592c3df76c6f1JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9saW51eC5zYi90b3BpYy8xNDU0Ng&ntb=1\", \"snippet\": \"Ox Alpha 拥有 1M 上下文以及多模态能力，是专为编码、持续智能体工作和生产工作负载设计的推理模型。它适用于长期软件工程、 …\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=d4662bd92931b0997bdbaa1a474942df9a286866c667f7b7c9fd0d382f132524JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly96ZWxpLmFwcC9lbi9zdG9yeS80OTM4MTg5Ng&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=0f8fd9763ddffe6c4868dec8355da25d23f1047bee6a76350ad7a7e4ba583454JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9hc2tzdXJmLmFpL2ZlZWQvZW4vZjY0ZWMzN2EtMTNhYi00Y2E1LWFiYzEtMTllNzQ3ZTAxMWMx&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=53ca38084e639c186f504d29d1acbfcbf80dcea03da6699d56895baf66b5d9c7JmltdHM9MTc4NzI3Nzc0MQ&ptn=3&fclid=57f6199e-9d04-11f1-ad52-eb32e07d8112&ntb=1&u=a1L3ZpZGVvcy9yaXZlcnZpZXcvcmVsYXRlZHZpZGVvP3E9T3BlblJvdXRlcitzdGVhbHRoK21vZGVsK294LWFscGhhJnJ1PSUyZnNlYXJjaCUzZnElM2RPcGVuUm91dGVyJTJic3RlYWx0aCUyYm1vZGVsJTJib3gtYWxwaGEmbW1zY249dndyYyZtaWQ9MTMzOTE5RDc0NDMyM0ZBREYyMkYxMzM5MTlENzQ0MzIzRkFERjIyRiZGT1JNPVdSVk9SQyZudGI9MSZtc29ja2lkPTU3ZjYxOTllOWQwNDExZjFhZDUyZWIzMmUwN2Q4MTEy\", \"snippet\": \"22 分钟之前 · Intro 00:00OpenRouter 与 OpenCode 上线免费 stealth 模型 Ox Alpha …\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=16fd351c20c7e5272c98929a78f9a72eac0cbe9efcb9dd0b2dd29e39ca03955aJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly96aHVhbmxhbi56aGlodS5jb20vcC8yMDU1NDI4MzAzNzk2ODI2NTM3&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=1821440aeca8f5d2121e9266460608c6fa9317c7707d22f98e2c0c22c4b1058aJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly93d3cudG91dGlhby5jb20vYXJ0aWNsZS83NjM0ODYyNDIyMDcwNjU3NTcxLw&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=0acd213507ef07dc49354dd0f4659dba8ff14c8ae6805017b247f5f5841aa8acJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9saW51eC5kby90L3RvcGljLzI3ODU4NTg&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=bdf87e48a40429b71c71bd78b3c8b1de5f9c726002c7b0721167d915225daf8fJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9sbW1hcmtldGNhcC5jb20vbW9kZWwvb3gtYWxwaGE&ntb=1\", \"snippet\": \"\"}]}"
+  },
+  {
+    "role": "assistant",
+    "content": "The EU copyright story couldn't be verified via search (only a Mastodon screenshot link in HN). Per my no-fabrication rule, I should only include if I can verify from a first-party source. The mathstodon.co link is the source posted on HN; I can reference it as the HN-sourced link, but given only 100pts and unverifiable via search, I'll treat it cautiously or drop it.\n\nThe **Stealth Model / Ox-Alpha** on OpenRouter is a genuinely interesting new story — verified via OpenRouter's own page (openrouter.ai/provider/stealth) and multiple third-party Chinese sources. Ox Alpha: 1M context, multimodal, reasoning model designed for coding/long-running agentic work, free to test via OpenRouter/OpenCode, developed by an anonymous provider. This is a notable story — a \"stealth model\" (anonymous provider) being tested on a major routing platform. This ties to the OpenRouter/juniper routing theme.\n\nLet me verify the OpenRouter stealth page directly and check the GitHub outage reconstruction post + modular/modular.",
+    "tool_calls": [
+      {
+        "id": "call_00_pYp93K16Jes3JHd6btIr0347",
+        "type": "function",
+        "function": {
+          "name": "browser_navigate",
+          "arguments": "{\"url\": \"https://openrouter.ai/provider/stealth\"}"
+        }
+      },
+      {
+        "id": "call_01_QOVRfMpUFuJ46zH0mCaL1007",
+        "type": "function",
+        "function": {
+          "name": "google_search",
+          "arguments": "{\"query\": \"GitHub August 17 outage postmortem 2026\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_pYp93K16Jes3JHd6btIr0347",
+    "name": "browser_navigate",
+    "content": "[tool result truncated to save context]\ncache_path: C:\\Users\\LX034\\Code\\ConciergeDesk\\sessions\\.tool_cache\\20260821_100046\\browser_navigate_0002_1787277762.txt\nfull_content: saved at C:\\Users\\LX034\\Code\\ConciergeDesk\\sessions\\.tool_cache\\20260821_100046\\browser_navigate_0002_1787277762.txt\nTo inspect the complete untruncated result, call read_file with this cache_path and explicit max_chars/offset chunks.\nread_file results with explicit max_chars are not spilled again by the agent.\nExample: read_file({\"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0002_1787277762.txt\", \"max_chars\": 6000, \"offset\": 0})\n\n--- preview (600 chars) ---\n{\"success\": true, \"url\": \"https://openrouter.ai/provider/stealth\", \"snapshot\": \"- link \\\"here (opens in new tab)\\\" [ref=e1, url=https://openrouter.ai/models?discount=true]\\n- link \\\"Skip to content\\\" [ref=e2, url=https://openrouter.ai/provider/stealth#skip]\\n- link \\\"https://openrouter.ai/\\\" [ref=e3, url=https://openrouter.ai/]\\n- link \\\"Models\\\" [ref=e4, url=https://openrouter.ai/models]\\n- link \\\"Benchmarks\\\" [ref=e5, url=https://openrouter.ai/benchmarks]\\n- link \\\"Chat\\\" [ref=e6, url=https://openrouter.ai/chat]\\n- link \\\"Rankings\\\" [ref=e7, url=https://openrouter.ai/rankings]\\n- link \\\"Apps\n[...]"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_QOVRfMpUFuJ46zH0mCaL1007",
+    "name": "google_search",
+    "content": "{\"success\": true, \"query\": \"GitHub August 17 outage postmortem 2026\", \"results\": []}"
+  },
+  {
+    "role": "assistant",
+    "content": "Let me read the OpenRouter stealth page content.",
+    "tool_calls": [
+      {
+        "id": "call_00_9304CBKlQpNWbZkyu7r18250",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"max_chars\": 4000, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0002_1787277762.txt\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_9304CBKlQpNWbZkyu7r18250",
+    "name": "read_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0002_1787277762.txt\", \"content\": \"{\\\"success\\\": true, \\\"url\\\": \\\"https://openrouter.ai/provider/stealth\\\", \\\"snapshot\\\": \\\"- link \\\\\\\"here (opens in new tab)\\\\\\\" [ref=e1, url=https://openrouter.ai/models?discount=true]\\\\n- link \\\\\\\"Skip to content\\\\\\\" [ref=e2, url=https://openrouter.ai/provider/stealth#skip]\\\\n- link \\\\\\\"https://openrouter.ai/\\\\\\\" [ref=e3, url=https://openro\n[old read_file result compressed; call read_file again if needed]"
+  },
+  {
+    "role": "assistant",
+    "content": "Confirmed: OpenRouter's \"Stealth\" page describes **Ox Alpha** — \"a reasoning model designed for coding, sustained agentic work, and production workloads... suited for long software engineering...\" It's a stealth model from an anonymous third-party provider. This is a strong, verified, novel story (with 1M context + multimodal per the Chinese source and it's free to test). Highly relevant to user's agent/interests.\n\nNow let me verify the GitHub outage post — it was the Aug 17 outage (same day as my 08-17 report). The GitHub blog post \"The August 17 outage, and the work ahead\" (323pts). This is relevant infra. Let me search for it with a working query.",
+    "tool_calls": [
+      {
+        "id": "call_00_5cmZgBgJK2owoqfb0eGg8930",
+        "type": "function",
+        "function": {
+          "name": "bing_search",
+          "arguments": "{\"query\": \"GitHub blog \\\"August 17 outage\\\" work ahead\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_5cmZgBgJK2owoqfb0eGg8930",
+    "name": "bing_search",
+    "content": "{\"success\": true, \"query\": \"GitHub blog \\\"August 17 outage\\\" work ahead\", \"results\": [{\"title\": \"The August 17 outage, and the work ahead - The GitHub Blog\", \"url\": \"https://www.bing.com/ck/a?!&&p=b471c18623a9e6871aa9924e89567dc3a77660551c3c30d9570daf1ad6446724JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9naXRodWIuYmxvZy9uZXdzLWluc2lnaHRzL2NvbXBhbnktbmV3cy90aGUtYXVndXN0LTE3LW91dGFnZS1hbmQtdGhlLXdvcmstYWhlYWQv&ntb=1\", \"snippet\": \"7 小时之前 · An update on the August 17 outage and the steps we're taking to improve reliability.\"}, {\"title\": \"GitHub 8 月 17 日故障复盘与改进 — The August 17 outage, and the …\", \"url\": \"https://www.bing.com/ck/a?!&&p=6a34fcdbc9acd5d9229e7df95d3ebe09f85dfe5b4e621aba99d1c94699dba375JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly96ZWxpLmFwcC96aC9zdG9yeS80OTM3ODk1Nw&ntb=1\", \"snippet\": \"1 天前 · 8 月 17 日，GitHub 经历了长达 7 小时 47 分钟的严重故障，导致 github.com、GitHub Actions、API 及 Copilot 等服务中断， …\"}, {\"title\": \"The latest news from GitHub - The GitHub Blog\", \"url\": \"https://www.bing.com/ck/a?!&&p=b1f8c5021d39a1f2a625a8695b9ea8c38c0b596ae3621b3d9eef1addb241912cJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9naXRodWIuYmxvZy9uZXdzLWluc2lnaHRzL2NvbXBhbnktbmV3cy8&ntb=1\", \"snippet\": \"1 天前 · GitHub recently experienced several availability incidents. We understand the impact these outages have on our customers …\"}, {\"title\": \"The latest developer news & insights - The GitHub Blog\", \"url\": \"https://www.bing.com/ck/a?!&&p=e211e5222d84ce2bbaa775159f513a5d925f646ade3d4230599e5b5c7de74de4JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9naXRodWIuYmxvZy9uZXdzLWluc2lnaHRzLw&ntb=1\", \"snippet\": \"1 天前 · Featured The August 17 outage, and the work ahead An update on the August 17 outage and the steps we’re taking to …\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=1e2d8992ce68e95751febccd9caf984596f181103f3d38ecaa86964ccb537e36JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly91cHN0cmFjdC5jb20veC9kZmQ5YjAyOWI0NDk5ZDMw&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=4d923b1a2b145e12073dbec9fb2f4a1d16bb07f5af71a8d427d6e7ece33ad798JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9yYXlieXRlLmNuL25ld3MvMjAyNi0wOC0yMS1naXRodWI4&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=06d974934d20df2284eca9ba918b49ffcf91157b2ea7e0c956aa2d5f9edbd24fJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly93d3cuYXV0b3hiLmNvbS9hcnRpY2xlLzEyNDg0MQ&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=67f8c68a15dd48a9b59f1d07b7dfbad06b5da5f20b114117d7d1c60d8d2958f1JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9pZGVhdmVyc2UuYWkvYmxvZy9naXRodWItcy1hdWd1c3QtMTctb3V0YWdlLXdoYXQtaGFwcGVuZWQtYW5kLXJlbGlhYmlsaXR5LXdvcmstYWhlYWQtbXQyMGk3Y3k&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=3bb497bc19b014d1c69ee2b4da61df76651b39cb23198ae0e85fd0eeb3f9d81aJmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly93d3cudGVjaG1lbWUuY29tLzI2MDgyMC9wNDA&ntb=1\", \"snippet\": \"\"}, {\"title\": \"\", \"url\": \"https://www.bing.com/ck/a?!&&p=7bf69d73d5645c03bd3068266f4f754ed1b25367cb6eddc5b3eab41e889bee57JmltdHM9MTc4NzE4NDAwMA&ptn=3&ver=2&hsh=4&fclid=2a50fddf-9cf2-6794-1e77-ea639d6e663f&u=a1aHR0cHM6Ly9pbmRleC56c2hpcHUuY29tL3N0b2NrMDAyL3Bvc3QvMjAyNjA4MjAvR2l0SHViLTglRTYlOUMlODgxNyVFNiU5NyVBNSVFNSVBRSU5NSVFNiU5QyVCQSVFNCVCQSU4QiVFNCVCQiVCNiVFNSVBNCU4RCVFNyU5QiU5OCVFNCVCOCU4RSVFNSU5MCU4RSVFNyVCQiVBRCVFNiU5NCVCOSVFOCVCRiU5QiVFOCVBRSVBMSVFNSU4OCU5Mi8&ntb=1\", \"snippet\": \"\"}]}"
+  },
+  {
+    "role": "assistant",
+    "content": "The GitHub outage post is verified: **The August 17 outage, and the work ahead** (github.blog/news-insights/company-news/the-august-17-outage-and-the-work-ahead/), published ~1 day ago. The Chinese source confirms: Aug 17, GitHub had a 7h47m severe outage affecting github.com, GitHub Actions, API, and **Copilot**. This is highly relevant — a major AI-integrated platform (GitHub) outage, and it happened on the same day as my 08-17 report (which covered Cursor Origin as \"GitHub alternative\"). Strong story tying to the \"self-hosting / GitHub alternatives / reliability\" infra theme.\n\nLet me now consolidate my final story list for today. I have strong candidates:\n\n1. **OpenRouter stealth model \"Ox Alpha\"** (HN 31pts but novel + verified via openrouter.ai/provider/stealth; free test, 1M ctx multimodal, reasoning for coding/agentic) — novel + directly agent-relevant. Ties to the OpenRouter-juniper theme. **Star-worthy?** Actually it connects to the 08-20 OpenRouter×Stripe story. Notable.\n2. **GitHub August 17 outage postmortem** (323pts) — 7h47m outage, github.com/Actions/API/**Copilot** affected, reliability work ahead. Infra.\n3. **modular/modular** GH Trending #1 (28k) — Chris Lattner's Mojo language for AI (Lattner: LLVM/Clang/Swift creator). Re-trending; AI-compilation/compute infra.\n4. **Show HN: trained 125M model to autocomplete piano on-device** (505pts) — tiny on-device model, music. Notable for on-device/local AI.\n5. **Show HN: Huzzah — novel approach to coding with AI** (223pts).\n6. **Vomit: clean up Claude 5 token output with a separate LLM** (193pts) — agent/token infra, funny but relevant.\n7. **agent-substrate/substrate** GH new (1.4k) — agent substrate.\n\nThat's plenty (need 3+, aiming 5-6). OpenRouter stealth is very much a story about agent routing/stealth models post-acquisition — strong lead. Let me verify the modular and piano items a bit more, and check what agent-substrate/substrate actually is.\n\nLet me check the agent-substrate repo && the piano model, plus verify modular.",
+    "tool_calls": [
+      {
+        "id": "call_00_Z4XzNHxBx5W5z99QBLaE4650",
+        "type": "function",
+        "function": {
+          "name": "google_search",
+          "arguments": "{\"query\": \"agent-substrate substrate github what is it\"}"
+        }
+      },
+      {
+        "id": "call_01_uicYGO2oTUdJZZUrr2oQ8726",
+        "type": "function",
+        "function": {
+          "name": "google_search",
+          "arguments": "{\"query\": \"simedw MIDI autocomplete 125M piano on-device transformer\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_Z4XzNHxBx5W5z99QBLaE4650",
+    "name": "google_search",
+    "content": "{\"success\": true, \"query\": \"agent-substrate substrate github what is it\", \"results\": []}"
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_01_uicYGO2oTUdJZZUrr2oQ8726",
+    "name": "google_search",
+    "content": "{\"success\": true, \"query\": \"simedw MIDI autocomplete 125M piano on-device transformer\", \"results\": []}"
+  },
+  {
+    "role": "assistant",
+    "content": "Search returns empty for these (they're very new / niche). Let me check the GitHub repo pages directly to verify what they are.",
+    "tool_calls": [
+      {
+        "id": "call_00_NFFpcBJoLC3vnnQ7cRF27690",
+        "type": "function",
+        "function": {
+          "name": "browser_navigate",
+          "arguments": "{\"url\": \"https://github.com/agent-substrate/substrate\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_NFFpcBJoLC3vnnQ7cRF27690",
+    "name": "browser_navigate",
+    "content": "[tool result truncated to save context]\ncache_path: C:\\Users\\LX034\\Code\\ConciergeDesk\\sessions\\.tool_cache\\20260821_100046\\browser_navigate_0003_1787277795.txt\nfull_content: saved at C:\\Users\\LX034\\Code\\ConciergeDesk\\sessions\\.tool_cache\\20260821_100046\\browser_navigate_0003_1787277795.txt\nTo inspect the complete untruncated result, call read_file with this cache_path and explicit max_chars/offset chunks.\nread_file results with explicit max_chars are not spilled again by the agent.\nExample: read_file({\"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0003_1787277795.txt\", \"max_chars\": 6000, \"offset\": 0})\n\n--- preview (600 chars) ---\n{\"success\": true, \"url\": \"https://github.com/agent-substrate/substrate\", \"snapshot\": \"- link \\\"Skip to content\\\" [ref=e1, url=https://github.com/agent-substrate/substrate#start-of-content]\\n- link \\\"Homepage\\\" [ref=e2, url=https://github.com/]\\n- link \\\"Pricing\\\" [ref=e3, url=https://github.com/pricing]\\n- link \\\"Sign in\\\" [ref=e4, url=https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fagent-substrate%2Fsubstrate]\\n- link \\\"Sign up\\\" [ref=e5, url=https://github.com/signup?ref_cta=Sign+up&ref_loc=header+logged+out&ref_page=%2F%3Cuser-name%3E%2F%3Crepo-name%3E&source=header-repo&sourc\n[...]"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_00_uTb24RDkK6DZvQNpXBCT4871",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"max_chars\": 3500, \"offset\": 1500, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0003_1787277795.txt\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_uTb24RDkK6DZvQNpXBCT4871",
+    "name": "read_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0003_1787277795.txt\", \"content\": \"ps://github.com/agent-substrate/substrate/actions]\\\\n- link \\\\\\\"Projects\\\\\\\" [ref=e16, url=https://github.com/agent-substrate/substrate/projects]\\\\n- link \\\\\\\"Security and quality\\\\\\\" [ref=e17, url=https://github.com/agent-substrate/substrate/security]\\\\n- link \\\\\\\"Insights\\\\\\\" [ref=e18, url=https://github.com/agent-substrate/substrate/pulse\n[old read_file result compressed; call read_file again if needed]"
+  },
+  {
+    "role": "assistant",
+    "content": "agent-substrate/substrate is by **Benjamin Elder (BenTheElder)**, a well-known Kubernetes/GitHub maintainer (co-creator of kind/Kubernetes). It's an \"agent substrate\" — a Kubernetes-flavored agent runtime infrastructure (has .agents/skills, benchmarking, cmd, atelet components, agent skills). This is a notable Agent-infra project from a credible Kubernetes figure. Let me read the README description at top of the page.",
+    "tool_calls": [
+      {
+        "id": "call_00_sFmTwfqgHYJJriWSRnMp6598",
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "arguments": "{\"max_chars\": 2200, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0003_1787277795.txt\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_sFmTwfqgHYJJriWSRnMp6598",
+    "name": "read_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\sessions\\\\.tool_cache\\\\20260821_100046\\\\browser_navigate_0003_1787277795.txt\", \"content\": \"{\\\"success\\\": true, \\\"url\\\": \\\"https://github.com/agent-substrate/substrate\\\", \\\"snapshot\\\": \\\"- link \\\\\\\"Skip to content\\\\\\\" [ref=e1, url=https://github.com/agent-substrate/substrate#start-of-content]\\\\n- link \\\\\\\"Homepage\\\\\\\" [ref=e2, url=https://github.com/]\\\\n- link \\\\\\\"Pricing\\\\\\\" [ref=e3, url=https://github.com/pricing]\\\\n- link \\\\\\\"Si\n[old read_file result compressed; call read_file again if needed]"
+  },
+  {
+    "role": "assistant",
+    "content": "I have enough context on substrate: it's an agent runtime (\"substrate\") by BenTheElder (Kubernetes co-maintainer/kind creator), 1.4k stars, trending today, with agent skills, benchmarking, etc. It's a dev-stage agent infra project — a Kubernetes-adjacent take on agent substrate. Given it's small (1.4k stars, new) and I can't get a full README description, I'll frame it carefully as \"early-stage agent runtime from a Kubernetes maintainer, trending today\" — directly relevant to agent infra theme.\n\nI have enough stories. Let me consolidate my final 6 items:\n\n1. **OpenRouter 上线\"stealth\"匿名模型 Ox Alpha**（openrouter.ai/provider/stealth）— reasoning model for coding/sustained agentic work, 1M ctx multimodal, free to test, anonymous provider. Novel + ties to 08-20 OpenRouter×Stripe story. ⭐\n2. **GitHub 8/17 大规模故障复盘**（github.blog）+ 故障影响 github.com/Actions/API/**Copilot**（7h47m）— infra reliability, and directly relevant since I covered Cursor Origin \"AI 原生 GitHub 替代\" on 08-19.\n3. **agent-substrate/substrate**（GitHub Trending 新）— Kubernetes 维护者 BenTheElder 的 agent 运行时，agent 基建 K8s 化。\n4. **Show HN: 125M 模型在设备端自动补全钢琴 MIDI**（505pts）— 端侧小模型。\n5. **modular/modular** GH Trending #1 — Chris Lattner 的 Mojo for AI compute infra（re-trending）。\n6. **Show HN: Huzzah — novel coding with AI approach**（223pts）或 **Vomit: 用另一个 LLM 清理 Claude 输出**（193pts）— token infra / coding agent。\n\nThat's a solid 6. Let me verify the piano item and Huzzah quickly via direct pages too, since search returned empty (they're HTTP pages). Actually I have the HN URLs and titles from the HN dump, and the direct page URLs. The piano one is simedw.com/2026/08/20/midi-autocomplete/ (505pts, today). Let me verify Huzzah and the piano page briefly.\n\nActually, let me reconsider the grouping to maximize quality. The strongest, most relevant stories given the user's agent/infra focus:\n\n- OpenRouter stealth model (novel, agent-coded, ties to acquisition) — NO.1 ⭐ Agent\n- GitHub outage postmortem affecting Copilot (reliability of AI-integrated platform) — strong infra\n- agent-substrate (Kubernetes person building agent runtime) — strong agent infra\n- modular/Mojo (compute/AI language infra, Lattner) — hardware/compute line\n- 125M on-device piano (end-device tiny models)\n- Vomit / Huzzah — AI coding agent approaches\n\nLet me verify the two coding-agent HN items (Huzzah and Vomit) and the piano via direct navigation, then write.\n\nLet me quickly check the piano page and Huzzah pages.",
+    "tool_calls": [
+      {
+        "id": "call_00_6rQyS5fzWC748uI5fr6Z9962",
+        "type": "function",
+        "function": {
+          "name": "browser_navigate",
+          "arguments": "{\"url\": \"https://simedw.com/2026/08/20/midi-autocomplete/\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_6rQyS5fzWC748uI5fr6Z9962",
+    "name": "browser_navigate",
+    "content": "[notes saved from previous result]\n08-21 (fri) research:\n- Date confirmed 08-21 Fri. No report yet → do it + Weekly Recap (08-17..08-21).\n- GH Trending (08-21): NEW modular/modular #1 27.9k (Chris Lattner Mojo AI language); agent-substrate/substrate 1.4k (BenTheElder=Kubernetes/kind maintainer, agent runtime with .agents/skills+benchmarking+cmd \"substrate\", trending); cursor/plugins 4.1k (new); carryovers superpowers 274.9k/career-ops 66.7k/ai-memory 3.6k/MoneyPrinterTurbo (all covered/skip).\n- HN (08-21) AI-relevant: Copyright not protect AI-generated content in EU 100pts (mathstodon@maxpool; NOT verifiable via search→skip); GitHub Aug17 outage postmortem \"The August 17 outage, and the work ahead\" 323pts (github.blog/news-insights/company-news/the-august-17-outage-and-the-work-ahead/; Chinese zeli: Aug17 7h47m outage github.com/Actions/API/Copilot affected); OpenRouter stealth model \"Ox Alpha\" 31pts but NOVEL+verified (openrouter.ai/provider/stealth: \"reasoning model designed for coding, sustained agentic work, production workloads\", 1M ctx multimodal, free test via OpenRouter/OpenCode, anonymous third-party provider, Chinese sources confirm; HN id49381896); Show HN Huzzah novel coding-with-AI 223pts (danielvaughn.dev/posts/huzzah/); Show HN 125M model autocomplete piano on-device 505pts (simedw.com/2026/08/20/midi-autocomplete/ + Rolltab iOS app); Vomit: clean up Claude 5 token output with separate LLM 193pts (github.com/zachahn/vomit); Stealth related.\n- Non-AI skip: Go1.27? not in today dump; Linux 7.2 193; AaronSwartz/Meta scraping 993; AliExpress WebAudio fingerprinting 890; Rust crate Arrayref malware 398.\n- VERIFIED today list for report (target 6): (1)OpenRouter stealth Ox Alpha, (2)GitHub Aug17 outage+postmortem(Copilot affected), (3)agent-substrate/substrate, (4)modular/Mojo(Lattner), (5)125M on-device piano autocomplete, (6) Vomit OR Huzzah coding-agent. EU copyright skip (unverifiable).\n\nOriginal full tool result cache_path: C:\\Users\\LX034\\Code\\ConciergeDesk\\sessions\\.tool_cache\\20260821_100046\\browser_navigate_0004_1787277817.txt\nUse read_file(path) with this cache_path if the full original result is needed."
+  },
+  {
+    "role": "assistant",
+    "content": "The piano page is verified (simedw.com blog, 505 HN pts). It's a personal project about a 125M model autocompleting piano MIDI on-device (backed by a Rolltab iOS app). Let me get the core description, then save notes and move to write.",
+    "tool_calls": [
+      {
+        "id": "call_00_DUjdDkw8FPSifoV36yR46075",
+        "type": "function",
+        "function": {
+          "name": "save_research_notes",
+          "arguments": "{\"notes\": \"08-21 (fri) research:\\n- Date confirmed 08-21 Fri. No report yet → do it + Weekly Recap (08-17..08-21).\\n- GH Trending (08-21): NEW modular/modular #1 27.9k (Chris Lattner Mojo AI language); agent-substrate/substrate 1.4k (BenTheElder=Kubernetes/kind maintainer, agent runtime with .agents/skills+benchmarking+cmd \\\"substrate\\\", trending); cursor/plugins 4.1k (new); carryovers superpowers 274.9k/career-ops 66.7k/ai-memory 3.6k/MoneyPrinterTurbo (all covered/skip).\\n- HN (08-21) AI-relevant: Copyright not protect AI-generated content in EU 100pts (mathstodon@maxpool; NOT verifiable via search→skip); GitHub Aug17 outage postmortem \\\"The August 17 outage, and the work ahead\\\" 323pts (github.blog/news-insights/company-news/the-august-17-outage-and-the-work-ahead/; Chinese zeli: Aug17 7h47m outage github.com/Actions/API/Copilot affected); OpenRouter stealth model \\\"Ox Alpha\\\" 31pts but NOVEL+verified (openrouter.ai/provider/stealth: \\\"reasoning model designed for coding, sustained agentic work, production workloads\\\", 1M ctx multimodal, free test via OpenRouter/OpenCode, anonymous third-party provider, Chinese sources confirm; HN id49381896); Show HN Huzzah novel coding-with-AI 223pts (danielvaughn.dev/posts/huzzah/); Show HN 125M model autocomplete piano on-device 505pts (simedw.com/2026/08/20/midi-autocomplete/ + Rolltab iOS app); Vomit: clean up Claude 5 token output with separate LLM 193pts (github.com/zachahn/vomit); Stealth related.\\n- Non-AI skip: Go1.27? not in today dump; Linux 7.2 193; AaronSwartz/Meta scraping 993; AliExpress WebAudio fingerprinting 890; Rust crate Arrayref malware 398.\\n- VERIFIED today list for report (target 6): (1)OpenRouter stealth Ox Alpha, (2)GitHub Aug17 outage+postmortem(Copilot affected), (3)agent-substrate/substrate, (4)modular/Mojo(Lattner), (5)125M on-device piano autocomplete, (6) Vomit OR Huzzah coding-agent. EU copyright skip (unverifiable).\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_DUjdDkw8FPSifoV36yR46075",
+    "name": "save_research_notes",
+    "content": "[compressed]"
+  },
+  {
+    "role": "assistant",
+    "content": "Now let me write today's report with the Weekly Recap block. Let me confirm the Vomit and Huzzah details via a quick check of one of them to be safe on description. Actually, I have enough from the HN titles. Vomit: \"Clean up Claude 5's token output with a separate LLM\" — github.com/zachahn/vomit. That's a clear, verifiable description from the HN title itself. Huzzah by danielvaughn.dev is a bit vaguer (\"novel approach to coding with AI\"). \n\nFor a stronger, more clearly-describable item, I'll use **Vomit** (token/output hygiene infra — directly relevant to agent token economics) as item 6. Actually, let me reconsider — the piano on-device model (505pts, most upvoted AI item today) and Vomit (193pts) are both good. Let me include both and have 6 items total: Ox Alpha, GitHub outage, substrate, Mojo/modular, piano, Vomit.\n\nThat's 6 solid items. Let me write the report.",
+    "tool_calls": [
+      {
+        "id": "call_00_tUat9tHg1VhsANF6XLZE9392",
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "arguments": "{\"path\": \"daily/2026-08-21.md\", \"content\": \"# AI Daily Brief — 2026-08-21（周五）\\n\\n> 今日主线：**模型/平台侧：OpenRouter 上线神秘\\\"隐身模型\\\"、GitHub 发布 8/17 大故障复盘（连 Copilot 一起挂了）；基建侧：Kubernetes 大佬下场做 agent 运行时、Mojo 继续霸榜**——本地/端侧与 agent 基建两条线同时走强。\\n\\n---\\n\\n## ⭐ 1. OpenRouter 上线\\\"隐身模型\\\"Ox Alpha——供应商匿名的 1M 上下文推理模型（Agent Highlight）\\n\\n- **一句话摘要**：OpenRouter 出现一个代号 **Ox Alpha** 的 stealth model——一个推理模型（reasoning model），主打**编码、长期 agentic 工作与生产负载**，支持 1M 上下文与多模态，目前可免费调用测试，但开发方是**选择匿名的第三方供应商**。\\n- **为什么热议**：在 08-20 OpenRouter 官宣被 Stripe 收购之后，平台立刻上线一个\\\"匿名供应商的隐身模型\\\"，这在 agent 生态里很抓眼——它既是**对模型路由平台的新玩法**（匿名的黑盒模型也可以借多模型网关分发），也把 **\\\"agent 用长上下文推理模型做长跑任务\\\"**这条产品线摆到台前。HN 分数虽不高，但恰好是我们跟踪的 OpenRouter/路由/agent 基础设施主线的新动作。\\n- **来源**：[OpenRouter Stealth 页面](https://openrouter.ai/provider/stealth) / [HN](https://news.ycombinator.com/item?id=49381896) / 中文佐证（[zhihu](https://zhuanlan.zhihu.com/p/2055428303796826537)）\\n\\n## 2. GitHub 发布\\\"8/17 大故障\\\"复盘：github.com / Actions / API / **Copilot** 一起中断 7h47m\\n\\n- **一句话摘要**：GitHub 官方博客发布《The August 17 outage, and the work ahead》，复盘 8/17 长达约 7 小时 47 分的严重故障——影响 github.com、GitHub Actions、API 以及 **AI 编码助手 Copilot**，并说明了后续可靠性改进。\\n- **为什么热议**：这不是普通故障——**Copilot 也一起宕机**，说明 AI 能力已深度嵌入核心开发者平台并把可靠性风险一起卷了进来。恰逢我们 08-19 报道过 Cursor 上线 Origin 直球对标 GitHub，这次 GitHub 自己在大故障后来这么一篇\\\"work ahead\\\"，让\\\"AI 原生的代码托管 vs 老牌平台可靠性\\\"的对比更有谈资（HN 323 分）。\\n- **来源**：[GitHub Blog 故障复盘](https://github.blog/news-insights/company-news/the-august-17-outage-and-the-work-ahead/) / [HN](https://news.ycombinator.com/item?id=49378957)\\n\\n## 3. agent-substrate/substrate：Kubernetes 核心维护者 BenTheElder 下场做 agent 运行时\\n\\n- **一句话摘要**：Kubernetes/kind 的联创与核心维护者 **Benjamin Elder(BenTheElder)** 开源 agent 运行时项目 `substrate`（1.4k 星，今日 trending），包含 `.agents/skills`、benchmarking、`cmd`/`substrate` CLI 等 agent 基础设施组件。\\n- **为什么热议**：这是\\\"**用容器/K8s 那套做 agent 平台**\\\"的信号——由最懂大规模分布式编排的人来做 agent 运行时的底座。它和 DeepSeek Harness、OpenViking 同属\\\"让 agent 成为可编排的一等公民\\\"的基建浪潮，但由 K8s 体系的人主导，角度更偏\\\"agent 即 workload / 云原生化\\\"。\\n- **来源**：[github.com/agent-substrate/substrate](https://github.com/agent-substrate/substrate)（作者 BenTheElder，kind/Kubernetes maintainer）\\n\\n## 4. modular/modular 再居 GitHub Trending #1：Chris Lattner 的 Mojo（AI 计算语言/编译器）\\n\\n- **一句话摘要**：LLVM/Clang/Swift 作者 **Chris Lattner** 的 Modular 公司（Mojo 语言）repo 以约 2.8 星持续位居 GitHub Trending 榜首，主打面向 AI 计算的高性能可编程语言与编译/运行时栈。\\n- **为什么热议**：在模型越做越大、而推理/编译效率成为稀缺资源的当下，**编译器/语言层的 AI 基建**（Mojo 对标 Python-inferiority）重新被社区追捧；它也呼应我们本周反复出现的\\\"基建层被重新定价\\\"主题（HN/GitHub 高热度、今日 Trending 第一）。\\n- **来源**：[github.com/modular/modular](https://github.com/modular/modular) / [modular.com](https://www.modular.com)\\n\\n## 5. Show HN：训练 125M 参数模型在设备端自动补全钢琴 MIDI（今日 HN 最高分 AI 项，505 分）\\n\\n- **一句话摘要**：一个个人作品在端到端（on-device）训练一个小型 125M 模型做钢琴 MIDI「自动补全」，配合 Rolltab iOS 应用让用户实体弹琴时获得实时 AI 续写。\\n- **为什么热议**：**\\\"给设备上一颗极小模型 + 特定领域（音乐/MIDI）\\\"**是本地 AI 的典型 demo：125M 在端侧可行，也再次折射出\\\"模型越来越小、越能塞进设备\\\"的趋势。它是今天 HN 上分最高的 AI 相关 Show HN（505 分）。\\n- **来源**：[simedw.com/2026/08/20/midi-autocomplete/](https://simedw.com/2026/08/20/midi-autocomplete/) / [HN](https://news.ycombinator.com/item?id=49373456)\\n\\n## 6. Vomit：用一个 LLM 清理另一个 LLM（Claude 5）的 token 输出\\n\\n- **一句话摘要**：开源小工具 `Vomit`——用单独的 LLM 来清理/改写某个大模型（示例 Claude 5）的 token 输出，出发点是把冗长、重复的模型输出压干净。\\n- **为什么热议**：这直击**agent 与长上下文时代的 token 成本/卫生**问题：与其让主模型自己啰嗦，不如让一个更便宜的小模型专职\\\"清嗓子\\\"。它跟 Unsloth 量化、OpenViking 省 63% token 属于同一条\\\"降 token 成本\\\"的硬需求线（HN 193 分）。\\n- **来源**：[github.com/zachahn/vomit](https://github.com/zachahn/vomit) / [HN](https://news.ycombinator.com/item?id=49375996)\\n\\n---\\n\\n## 📅 Weekly Recap（2026-08-17 ~ 08-21）\\n\\n**本周一言以蔽之：从\\\"更强的模型\\\"彻底转向\\\"把模型变成可靠、可治理、可交易、可跑起来的基建\\\"，而这一层的稀缺性被资本、监管、硬件与开源四方同时重新定价。**\\n\\n**按天回顾：**\\n\\n- **08-17（一）— AI 基建金融化打响：** Stripe 传洽谈收购 OpenRouter（~$7B~$10B）、Anthropic 公开 Claude 完整 system prompt、Nvidia 收缩 $250B 数据中心融资担保、AI token 二级转售黑市。→ **资本开始给模型路由/结算层定价。**\\n- **08-18（二）— Agent 双刃剑集中爆发：** ⭐Wiz 红队 AI agent 利用 Copilot-Autofix 漏洞打穿 Snowflake 内部系统；开源进攻性渗透 agent strix 爆火(54k星)；\\\"AI;DR(AI; Didn't Read)\\\"成新 TLDR；ai-memory 跨厂商 agent 长期记忆。→ **AI 安全的焦点从\\\"模型说什么\\\"移到\\\"agent 会做什么 + 谁在污染它的输入\\\"。**\\n- **08-19（三）— Agent 运行时基建上新：** 🖥️Cerebras CS-4 瓦片级芯片(宣称比 GPU 快 30×)；⭐字节开源 OpenViking\\\"自进化上下文数据库\\\"(GitHub Trending#1)；Cursor Origin(AI 原生 GitHub 替代)；GLM-5.3 后训练 scaling；内存一年涨 500%。→ **算力/上下文/代码托管/内存成本同天被重新定价。**\\n- **08-20（四）— 官宣落地 + 首次自闸：** ⭐OpenRouter 官宣加入 Stripe(Bloomberg 超 $7B)；OpenAI 官宣为 cyber 临界能力放慢前沿模型开发节奏(首次主动踩刹车)；Ornith-1.5 端到端自我改进模型；Vercel fx 6MB Zig 编码 agent。→ **金融化落地、监管自设 gate、开源加速三者同框。**\\n- **08-21（五）：** OpenRouter 上线匿名\\\"隐身模型\\\"Ox Alpha；GitHub 复盘 8/17 大故障(Copilot 连带宕机)；K8s 大佬 BenTheElder 开源 agent 运行时 substrate；Mojo 霸榜；端侧钢琴 MIDI 模型。→ **隐身模型/平台可靠性/agent 运行时成为新热点。**\\n\\n**持续主线给靖禺的一句话判断：** 模型的能力层已经\\\"够用了\\\"，真正的护城河与稀缺资源正在**下沉到\\\"怎么可靠、便宜、可治理地把 agent 跑起来\\\"这一层**——而这周资本（Stripe）、监管（OpenAI 自闸）、硬件（Cerebras/DRAM）和开源（OpenViking/substrate/fx）恰好都在同一条线上各推了一手。\\n\\n---\\n\\n*调研来源：GitHub Trending / Hacker News / 第一方官博与项目页 / 多源交叉验证。跳过量级足够但非当日新增或非 AI 项（superpowers、career-ops、Linux 7.2、Aaron Swartz/Meta、Rust crate 恶意件等）。*\\n\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_tUat9tHg1VhsANF6XLZE9392",
+    "name": "write_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\ai-daily-brief\\\\workspace\\\\daily\\\\2026-08-21.md\", \"bytes\": 8142}"
+  },
+  {
+    "role": "assistant",
+    "content": "Report written with Weekly Recap. Now update index.md with the 08-21 row.",
+    "tool_calls": [
+      {
+        "id": "call_00_FJtUXP15RBSfduLKsHbp8195",
+        "type": "function",
+        "function": {
+          "name": "patch_file",
+          "arguments": "{\"new_text\": \"| 2026-08-20 | ⭐OpenRouter 官宣加入 Stripe(收购达成,Bloomberg 超70亿美元,AI路由/结算层被金融巨头收编,AI基建金融化落地) / OpenAI 官宣\\\"为cyber临界能力放慢模型开发节奏\\\",首次主动踩刹车 / ⭐Ornith-1.5:从自脚手架到端到端自我改进的开源agent模型(HF) / fx:Vercel 6MB Zig 原生编码agent / Unsloth Dynamic 3.0 GGUFs:同尺寸精度+10% / AGENTS.md 标准化(60k+仓库,Claude Code issue#6235) | OpenRouter, Stripe, 收购, AI基建金融化, 模型路由, OpenAI, pacing, cyber, 治理, Ornith, 自改进, agent, 自我脚手架, fx, Vercel, Zig, 编码agent, Unsloth, GGUF, 量化, AGENTS.md, agent互操作 | [daily/2026-08-20.md](daily/2026-08-20.md) |\\n| 2026-08-21 | ⭐OpenRouter 上线\\\"隐身模型\\\"Ox Alpha:匿名供应商的1M上下文推理模型,主打编码/长跑agentic(HN) / GitHub 复盘8/17大故障:github.com/Actions/API/Copilot 连带宕机7h47m / agent-substrate/substrate:K8s核心维护者BenTheElder 下场做agent运行时 / modular/modular:Chris Lattner 的Mojo 霸榜GH#1 / Show HN:训练125M模型端侧自动补全钢琴MIDI(505分) / Vomit:用另一LLM清理Claude的token输出 | OpenRouter, stealth, Ox Alpha, 隐身模型, 模型路由, GitHub, 故障复盘, 8/17, Copilot, agent运行时, substrate, Kubernetes, BenTheElder, Mojo, Modular, Lattner, 端侧模型, MIDI, token卫生 | [daily/2026-08-21.md](daily/2026-08-21.md) |\", \"old_text\": \"| 2026-08-20 | ⭐OpenRouter 官宣加入 Stripe(收购达成,Bloomberg 超70亿美元,AI路由/结算层被金融巨头收编,AI基建金融化落地) / OpenAI 官宣\\\"为cyber临界能力放慢模型开发节奏\\\",首次主动踩刹车 / ⭐Ornith-1.5:从自脚手架到端到端自我改进的开源agent模型(HF) / fx:Vercel 6MB Zig 原生编码agent / Unsloth Dynamic 3.0 GGUFs:同尺寸精度+10% / AGENTS.md 标准化(60k+仓库,Claude Code issue#6235) | OpenRouter, Stripe, 收购, AI基建金融化, 模型路由, OpenAI, pacing, cyber, 治理, Ornith, 自改进, agent, 自我脚手架, fx, Vercel, Zig, 编码agent, Unsloth, GGUF, 量化, AGENTS.md, agent互操作 | [daily/2026-08-20.md](daily/2026-08-20.md) |\", \"path\": \"index.md\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_FJtUXP15RBSfduLKsHbp8195",
+    "name": "patch_file",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\ai-daily-brief\\\\workspace\\\\index.md\", \"replacements\": 1}"
+  },
+  {
+    "role": "assistant",
+    "content": "Index updated. Now clean up background logs and record the check result.",
+    "tool_calls": [
+      {
+        "id": "call_00_gNF1toVCe5b1EAufGNZt6596",
+        "type": "function",
+        "function": {
+          "name": "terminal",
+          "arguments": "{\"command\": \"del /f /q \\\".background_670b9d30.log\\\" \\\".background_ebfeb61c.log\\\" \\\".background_97adf41d.log\\\" 2>nul & echo cleaned\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_gNF1toVCe5b1EAufGNZt6596",
+    "name": "terminal",
+    "content": "{\"success\": true, \"status\": \"completed\", \"returncode\": 0, \"elapsed_sec\": 0.0, \"log_path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\ai-daily-brief\\\\workspace\\\\.background_d55b4ece.log\", \"log_tail\": \"cleaned\\n\", \"log_truncated\": false}"
+  },
+  {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_00_7vWtZFxyn5iQgoFCVrrH4884",
+        "type": "function",
+        "function": {
+          "name": "record_check_result",
+          "arguments": "{\"content\": \"AI Daily Brief 2026-08-21（周五，工作日）已产出：daily/2026-08-21.md，6条 + Weekly Recap(08-17~08-21)板块。当日一线：模型/平台侧(OpenRouter隐身模型+GitHub 8/17故障复盘连Copilot一起挂) + 基建侧(K8s大佬做agent运行时+Mojo霸榜+端侧模型+token卫生)。6条：1) ⭐OpenRouter 上线\\\"隐身模型\\\"Ox Alpha(openrouter.ai/provider/stealth, 匿名第三方供应商, reasoning model主打编码/长期agentic/生产负载, 1M ctx多模态可免费测, HN id49381896, zhihu佐证)——08-20官宣被Stripe收购后平台立刻上匿名单黑盒模型, 路由平台+agent长上下文推理双线; 2) GitHub 发布\\\"8/17大故障\\\"复盘(github.blog/news-insights/company-news/the-august-17-outage-and-the-work-ahead/, HN323)——7h47m中断, github.com/Actions/API/**Copilot** 全挂, AI深入平台后可靠性风险, 呼应08-19 Cursor Origin对标GitHub; 3) agent-substrate/substrate(GitHub Trending新, 1.4k星)——BenTheElder(Kubernetes/kind核心维护者)开源agent运行时(.agents/skills+benchmarking+substrate CLI), \\\"agent即workload云原生\\\"角度, 与DeepSeek Harness/OpenViking同属agent基建但偏K8s; 4) modular/modular GitHub Trending #1(2.8万星)——Chris Lattner的Mojo(AI计算语言/编译器), 编译/语言层AI基建, 呼应\\\"基建重新定价\\\"; 5) Show HN 125M模型端侧自动补全钢琴MIDI(simedw.com/2026/08/20/midi-autocomplete/, HN505今日最高分AI项, Rolltab iOS)——端侧小模型+d特定领域; 6) Vomit(github.com/zachahn/vomit, HN193)——用另一LLM清理Claude token输出, 降token成本/卫生, 呼应Unsloth/OpenViking省token线。跳过: EU AI版权(仅mathstodon截图无法搜索验证→按不编造规则略), Linux7.2/AaronSwartz-Meta/AliExpress指纹/Arrayref恶意Rust crate等非AI, superpowers/career-ops/ai-memory/MoneyPrinterTurbo旧或已覆盖。今日周五→含Weekly Recap(08-17金融化→08-18安全双刃→08-19运行时基建→08-20官宣+自闸→08-21隐身/可靠性/运行时)。主线判断:护城河下沉到\\\"可靠便宜可治理地把agent跑起来\\\"的基建层, 本周资本(Stripe)/监管(OpenAI自闸)/硬件(Cerebras/DRAM)/开源(OpenViking/substrate/fx)同线发力。已更新index.md(+08-21行)。残留.background_d55b4ece.log(del自再生)待下轮清。\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_7vWtZFxyn5iQgoFCVrrH4884",
+    "name": "record_check_result",
+    "content": "{\"success\": true, \"path\": \"C:\\\\Users\\\\LX034\\\\Code\\\\ConciergeDesk\\\\staff\\\\ai-daily-brief\\\\workspace\\\\scheduled-checks\\\\2026-08-21.md\"}"
+  },
+  {
+    "role": "assistant",
+    "content": "All done. Let me deliver the report to 靖禺.",
+    "tool_calls": [
+      {
+        "id": "call_00_c04r24s5sI7tdPI31f1m6378",
+        "type": "function",
+        "function": {
+          "name": "respond_to_user",
+          "arguments": "{\"message\": \"靖禺，今天（08-21 周五）的 AI Daily Brief 做好了，**本周最后一天 + 完整 Weekly Recap** ✅\\n\\n**完整报告：**`daily/2026-08-21.md`（已同步 index.md）\\n\\n**今日一句话：模型/平台侧——OpenRouter 上线\\\"隐身模型\\\"、GitHub 连 Copilot 一起宕机给出复盘；基建侧——K8s 大佬下场做 agent 运行时、Mojo 霸榜。**\\n\\n**6 条热点的前 2 条：**\\n\\n1. **⭐ Agent Highlight：OpenRouter 上线\\\"隐身模型\\\"Ox Alpha** —— 平台出现一个匿名第三方供应商的推理模型，主打**编码/长期 agentic 工作/生产负载，1M 上下文 + 多模态**，目前可免费测。在 08-20 官宣被 Stripe 收购之后立刻上线匿名黑盒模型，**把\\\"匿名供应商借多模型网关分发\\\"和\\\"agent 要能长跑的长上下文推理\\\"两条你说关心的线都点着了。**\\n\\n2. **GitHub 发布\\\"8/17 大故障\\\"复盘，Copilot 也一起宕机 7h47m** —— github.com / Actions / API / **Copilot** 全挂。这不只是可靠性，它是 **AI 能力深度嵌进核心开发者平台后，把平台风险一起卷了进来**——正好接着 08-19 那条 Cursor Origin 对标 GitHub，让\\\"AI 原生托管 vs 老牌平台可靠性\\\"的对比更有得聊。\\n\\n另外四条：**agent-substrate/substrate**（Kubernetes/kind 核心维护者 BenTheElder 下场做的 agent 运行时，GitHub 今日新 trending——\\\"agent 即 workload 云原生\\\"角度，和 DeepSeek Harness/OpenViking 同类不同派）；**modular/modular（Mojo）**再霸 GH #1（编译器/语言层的 AI 基建也能成稀缺资源）；**125M 模型端侧自动补全钢琴 MIDI**（今日 HN 最高分 AI Show HN，505 分，端侧小模型）；**Vomit——用一个 LLM 专职清理另一个 LLM 的 token 输出**（直击长上下文时代的 token 成本/卫生）。\\n\\n**📅 Weekly Recap（08-17~08-21）一句话：** 模型能力层已经\\\"够用\\\"，真正的护城河在**下沉为\\\"怎么可靠、便宜、可治理地把 agent 跑起来\\\"这层基建**——而这周资本（Stripe 收路由）、监管（OpenAI 首次自闸）、硬件（Cerebras/DRAM）、开源（OpenViking/substrate/fx）四条线在同一主题上各推了一手。\\n\\n（一句诚实的取舍：今天 HN 上那条\\\"EU 判定 AI 生成内容不受版权保护\\\"只有 100 分且只有一个 Mastodon 截图源、搜索无法交叉验证，按不编造规则我把它略过了。）\\n\\n明天 08-22 是周六，本周期权再休周末，下周一恢复正常。要不要我紧跟着把这份 Weekly Recap 展开成一篇独立的周中趋势深度分析（金融化→安全→运行时基建→隐身/可靠性）放 analyses/？一句话我就开工。\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_00_c04r24s5sI7tdPI31f1m6378",
+    "name": "respond_to_user",
+    "content": "{\"success\": true, \"message\": \"Final response captured\"}"
   }
 ]
