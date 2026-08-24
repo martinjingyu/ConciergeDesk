@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "publication_id": "na-job-search:2026-08-24T0900:internships",
+  "producer": "na-job-search",
+  "target": "internships",
+  "status": "ready",
+  "generated_at": "2026-08-24T09:00:00+08:00",
+  "title": "北美实习岗位更新（Databricks 2027 实习 + Microsoft AI SWE Edge 新开）— 2026-08-24",
+  "items": [
+    {
+      "id": "databricks-swe-intern-2027",
+      "title": "Databricks — Software Engineering Intern (2027 Start)",
+      "summary_zh": "Databricks 开放 2027 年软件工程实习岗位，地点加州 Mountain View 等多地，时薪约 $72。Databricks 是数据/AI 基础设施领军公司，岗位对 AI/分布式系统方向高度对口，面向本科/硕士在读，滚动招聘、窗口近期新开，建议尽快投递。Databricks 惯例支持国际生（无身份限制）。",
+      "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8732364002",
+      "source_name": "Databricks 官方招聘",
+      "date_text": "2027 Start（Winter）；近期新开，滚动招聘",
+      "location": "Mountain View, CA（+2）美国",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "high"
+    },
+    {
+      "id": "microsoft-ai-swe-intern-edge",
+      "title": "Microsoft — AI Software Engineering Intern (Edge)",
+      "summary_zh": "Microsoft 新开放 AI 软件工程实习生（Edge 方向）岗位，地点华盛顿特区（Washington DC）等多地，时薪约 $52。此岗为 AI SWE Intern 的 Edge 方向独立岗位，适合做 AI/ML 软件方向的本科/硕士在读同学，官方页面今日新开、滚动招聘，建议尽快投递。无身份限制，支持国际生。",
+      "url": "https://apply.careers.microsoft.com/careers/job/1970393556979054",
+      "source_name": "Microsoft 官方招聘 (Careers)",
+      "date_text": "今日新开，滚动招聘",
+      "location": "Washington, DC（+1）美国",
+      "audiences": ["undergraduate", "masters"],
+      "importance": "high"
+    }
+  ]
+}

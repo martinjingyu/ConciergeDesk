@@ -82,6 +82,7 @@
 | AI助眠灯标杆定价拆解与Matter16生态利好 `（AI sleep lamp benchmark pricing + Matter 1.6）` | research | 2026-08-19 |
 | 北美护眼节律台灯价格带与Govee智能灯折扣定位 `（US eye-care/circadian lamp price range + Govee discount positioning）` | research | 2026-08-20 |
 | 护眼显示器挂灯品类价格两极与靖禺中端甜区卡位 `（monitor light bar price poles & mid-tier sweet spot）` | research | 2026-08-21 |
+| 护眼灯产品化硬门槛认证与返校季脉冲 `（eye-care lamp cert gate IEC62471/UL + back-to-school pulse）` | research | 2026-08-24 |
 | 美国独立技术服务公司-F1合规路径 `（own US technical services company - F1 compliance path）` | concepts | 2026-08-10 |
 | Cindy灯具独立站品牌出海 `（Cindy chandelier DTC brand idea）` | ideas | 2026-08-10 |
 | 2026-08-10 补充：朋友身份差异/地域性原则/CPT-OPT时间规则/自产自销独立站（并入concepts文件第六章） | concepts(追加) | 2026-08-10 |
@@ -95,4 +96,4 @@
 |------|------|----------|------|----------|------|
 | 2026微信小程序开发大赛 `（WeChat Mini Program Development Contest）` | 与AI共生 `（Symbiosis with AI）` | 2026-10-17（第三方口径，待官方确认） | 🔍 调研完成，待靖禺决定是否参赛 | `research/2026-08-06-微信小程序开发大赛调研.md` | 亮点=入围总决赛可直通腾讯微信事业群复试；赛程/交付/权益细则待官方确认 |
 
-*索引最后更新：2026-08-21*
+*索引最后更新：2026-08-24*

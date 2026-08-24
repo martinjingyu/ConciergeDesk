@@ -3,12 +3,12 @@
     "id": "sch_ee3475a3",
     "prompt": "执行市场周期定位与分析（升级版框架，2026-08-04 起）。\n\n核心任务（不是日度点位预测，而是周期定位+节点感知）：\n1. 用浏览器调研当前市场状态（此前的美股三大指数收盘、宏观事件、地缘/政策、市场情绪）\n2. 跑「市场状态识别 CheckList」（见 index.md 第二节 A-G：估值分位/均线架构/动量量能/宏观周期/情绪/轮动/事件节点），给当前 regime 定性：顶区 / 底区 / 稳定上行 / 稳定下行 / 震荡\n3. 判断是否临近重要节点（顶/底/趋势转换），明确给出\"离节点多近 + 确认信号 + 证伪信号\"\n4. 做历史类比：用 Base knowledge + 实时数据锁定\"最像历史哪一段、处于其哪个位置、接下来 N 周内大概率发生什么\"，并给出类比成立前提与失效信号\n5. 短线点位参考降级为辅助（保留但不唱主角）\n6. 产出 daily/YYYY-MM-DD.md，更新 index.md 该日条目\n7. 更新 daily/regime-track.md（当前regime、确认/切换信号、节点日历、类比）\n8. 检查上一期 regime 判断，按新复盘规则（以阶段/regime 为单位）判定是否需要复盘\n9. 完成时用 respond_to_user 报告，并调用 record_check_result 记录结果\n10. 保留中英双语输出规范（重要词汇带英文）\n\n如果上次判断错了或错过关键节点，必须先做复盘再给新判断。",
     "title": "市场周期定位分析 - 周一/周三 08:00",
-    "run_at": "2026-08-24T08:00:00",
+    "run_at": "2026-08-26T08:00:00",
     "rrule": "FREQ=WEEKLY;BYDAY=MO,WE",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-08-04T10:55:19",
-    "last_fired_at": "2026-08-19T09:42:52"
+    "last_fired_at": "2026-08-24T11:20:08"
   },
   {
     "id": "sch_640ded2c",
@@ -20,5 +20,16 @@
     "active": false,
     "created_at": "2026-08-12T09:35:10",
     "last_fired_at": "2026-08-13T09:30:04"
+  },
+  {
+    "id": "sch_67d023ae",
+    "prompt": "专项核查 8/26(三) 双催化结果（这是 8/24 判定的\"最大胜负手\"）：\n1. 查 8/26 8:30am ET 发布的 7月 PCE 实际数值（headline MoM/YoY + core，预测 core ~3.3%）：评估\"hot(core>3.4%) vs 温和(≤共识)\"。\n2. 查 8/26 盘后 Nvidia Q2FY27 财报：实际营收(consensus ~$91.9B)、EPS(~$2.08-2.09)、**Q3 指引 + hyperscaler capex 读数**(关键);判断\"爆表 vs 弱/capex保守\"。\n3. 查 8/26(三)及 8/27(四) 美股收盘：S&P 是否收破 7,640/7,600（修正确认触发，按我 8/24 修订规则=连续两日收<7,640 或放量破7,600），还是 7,650 上方整固。\n4. **复盘**：核对 8/19 预测\"破7,650→-3~-5%看7,450-7,520\" 及 8/24 预测\"Nvidia弱/PCE热→偏空看7,450-7,550\" 是否兑现。\n5. 更新 daily/ 新报告 + daily/regime-track.md（regime 是否从\"顶部风险段\"切换为\"修正开启\"）+ index.md；record_check_result；respond_to_user 给靖禺明确判断。\n6. 若 Nvidia 爆表+PCE温和→更新为\"顶部延后\"；若 Nvidia弱/Capex保守或PCE hot→确认修正开启，偏空看7,450-7,550。",
+    "title": "专项核查 8/26 Nvidia财报 + 7月PCE 双催化（检查顶部是否确认）",
+    "run_at": "2026-08-27T08:00:00",
+    "rrule": null,
+    "attach_check_results": null,
+    "active": true,
+    "created_at": "2026-08-24T16:37:34",
+    "last_fired_at": null
   }
 ]

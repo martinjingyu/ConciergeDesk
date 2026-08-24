@@ -1,6 +1,6 @@
 # campus-life 总览索引（UCLA 校园生活/信息助理）
 
-> 维护人：campus-life · 最后更新：2026-08-19
+> 维护人：campus-life · 最后更新：2026-08-24
 
 ## 一、受助人速览（Snapshot）
 
@@ -46,9 +46,9 @@
 |------|------|------|
 | `index.md` | 本索引文件 | ✅ 已建立 |
 | `life-info.md` | 常驻校园生活信息（长积累） | ✅ 已建立（骨架，未定事实待开学后确认） |
-| `digest/` | 订阅简报（`digest/YYYY-MM-DD.md`） | ✅ `2026-08-14.md`（Welcome Week 7 条）＋ `2026-08-17.md`（文化/艺术免费公开 6 条）＋ `2026-08-19.md`（体育：橄榄球主场揭幕 9/19） |
+| `digest/` | 订阅简报（`digest/YYYY-MM-DD.md`） | ✅ `2026-08-14.md`（Welcome Week 7 条）＋ `2026-08-17.md`（文化/艺术免费公开 6 条）＋ `2026-08-19.md`（体育：橄榄球主场揭幕 9/19）＋ `2026-08-20.md`（音乐学院秋季免费音乐会 3 场）＋ `2026-08-24.md`（社团展 EAF 9/22） |
 | `plans/` | 深度规划（`plans/YYYY-MM-DD-主题.md`） | ✅ 空目录已建 |
-| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day）＋ 2026-08-17T1008（6 条免费文化/艺术活动）＋ 2026-08-17T1029（3 条：Hammer 两展览 + CAP UCLA 付费演出）＋ 2026-08-18T1712（3 条秋季预告：Opera|Black|Queer 研讨会 10/1-3、UCLA Philharmonia 开幕 10/29、Hammer Mike Cloud 展）＋ 2026-08-19T1010（1 条体育：UCLA Football 主场揭幕 9/19 vs Purdue，Rose Bowl）＋ 2026-08-20T0940（3 条音乐学院秋季免费音乐会：铜管 11/15、木管 12/1、uclaFLUX 12/3） |
+| `discord-publications/` | 面向 UCLA Bruin 客栈的脱敏公共 JSON | ✅ 契约已建立；已发布 2026-08-14T1614（空）＋ 2026-08-14T1645（4 条 Welcome Week）＋ 2026-08-14T1659（3 条：JazzPOP/Hammer、Block Party、Volunteer Day）＋ 2026-08-17T1008（6 条免费文化/艺术活动）＋ 2026-08-17T1029（3 条：Hammer 两展览 + CAP UCLA 付费演出）＋ 2026-08-18T1712（3 条秋季预告：Opera|Black|Queer 研讨会 10/1-3、UCLA Philharmonia 开幕 10/29、Hammer Mike Cloud 展）＋ 2026-08-19T1010（1 条体育：UCLA Football 主场揭幕 9/19 vs Purdue，Rose Bowl）＋ 2026-08-20T0940（3 条音乐学院秋季免费音乐会：铜管 11/15、木管 12/1、uclaFLUX 12/3）＋ 2026-08-24T1120（1 条社团：UCLA 巨型社团展 EAF 9/22 Royce Quad & Wilson Plaza） |
 | `digest/2026-08-14.md` | 本日订阅简报（manual rerun 终版） | ✅ True Bruin Welcome 2026 日程核实，推送 7 条 |
 
 ## 五、协作备忘录（Collaboration Notes）
@@ -69,3 +69,4 @@
 - 2026-08-18（bot 公共报告）：新增 discord-publications/2026-08-18T1712-campus-life.json——秋季预告 3 条可核条目（未重复已覆盖的暑期活动）：①Opera | Black | Queer 黑鸟歌剧研讨会 10/1-3 免费 Lani Hall（schoolofmusic.ucla.edu/event/opera-black-queer-day-1/ 核实）；②UCLA Philharmonia 2026-27 开幕音乐会 10/29 20:00 免费 Schoenberg Hall（schoolofmusic.ucla.edu/event/philharmonia-october-2026/）；③Hammer Projects: Mike Cloud 免费展览 3/28-2027/1/7（hammer.ucla.edu 核实）。JSON 经 UTF-8 解析校验 VALID（producer=campus-life / target=campus_life / status=ready / 3 items / audiences 均 all）。本日未单独生成靖禺面向的 digest（本期为公共推送）。
 - 2026-08-19（定时任务 sch_ef36e642）：本期克制——Fowler 事件页仅余三场（均已覆盖）；核实新增 UCLA Football 2026 主场揭幕战（9/19 20:00 vs Purdue @ Rose Bowl, Pasadena；uclabruins.com 官方赛程 + usatoday + 购票源多源确认；售票场次非免费）。digest/2026-08-19.md 推送并给回校备忘串读；discord-publications/2026-08-19T1010-campus-life.json（1 条体育，UTF-8 解析 VALID，status=ready）。FITWELL 免费健身讲座无确凿单场日期，宁缺毋滥不推送。体育/招聘跨界内容不重复（就业活动归 academic-advisor + na-job-search）。
 - 2026-08-20（bot 公共报告）：新增 discord-publications/2026-08-20T0940-campus-life.json——3 条可核条目：UCLA 音乐学院（Herb Alpert School of Music）2026 秋季学期免费室内乐音乐会——Fall Brass Ensemble Concert 11/15 19:00 Schoenberg Hall、Fall Woodwind Chamber Concert 12/1 18:00 Lani Hall、uclaFLUX Fall Concert 12/3 20:00 Lani Hall（3 场均 schoolofmusic.ucla.edu/event/ 页面核实，时间/地点取自各页 Google Calendar embed 参数 dates=/location=，免费）。JSON 经逐字段复核 VALID（producer=campus-life / target=campus_life / status=ready / items 数组 3 条，每条含 id/name/start/end/location/category/price/description/source_url）。digest/2026-08-20.md 已推送；不重复已覆盖的暑期/迎新周内容；就业活动不触碰。
+- 2026-08-24（定时任务 sch_ef36e642）：核实新增 UCLA 巨型社团展 EAF 2026（周二 9/22 11:00-14:00，Royce Quad & Wilson Plaza，USAC 主办，全体学生可入，500+ 学生组织/部门；firstyearexperience.ucla.edu/enormous-activities-fair-0 官方页面 + asucla/dailybruin 旁证）。位于 True Bruin Welcome（9/20-26）期间，作为中文/CS/亚裔社群落地入口。digest/2026-08-24.md 推送并含回校备忘串读；discord-publications/2026-08-24T1120-campus-life.json（1 条社团，UTF-8 解析 VALID，status=ready）。FITWELL 免费健身 Talk 缺单场确凿日期不推送；就业/招聘类不触碰。

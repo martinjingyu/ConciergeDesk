@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "publication_id": "campus-life:2026-08-24T1120:campus_life",
+  "producer": "campus-life",
+  "target": "campus_life",
+  "status": "ready",
+  "generated_at": "2026-08-24T11:20:00+08:00",
+  "title": "校园活动推送 · UCLA 巨型社团展 EAF 2026（9/22, Royce Quad）",
+  "items": [
+    {
+      "id": "ucla-eaf-2026-0922",
+      "title": "UCLA Enormous Activities Fair（巨型社团展）2026",
+      "summary_zh": "由 USAC 主办、面向全体 UCLA 学生的年度社团展，9/22 周二 11:00-14:00 在 Royce Quad 与 Wilson Plaza 举行，可一次性发现 500+ 学生组织/部门——新生找归属社群的最好上手入口。",
+      "url": "https://firstyearexperience.ucla.edu/enormous-activities-fair-0",
+      "source_name": "UCLA First Year Experience 官方页面",
+      "date_text": "2026-09-22 11:00",
+      "location": "Royce Quad & Wilson Plaza, UCLA",
+      "audiences": ["all"],
+      "importance": "normal"
+    }
+  ]
+}

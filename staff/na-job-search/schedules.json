@@ -3,23 +3,23 @@
     "id": "sch_3317c8b9",
     "prompt": "周一、周三例行任务——检查2027暑期实习岗位开放情况、更新用户记录，并在 Discord 公共发布合格岗位（UCLA Bruin 客栈社区）。\n\n当前时间：周一、周三上午。\n\n**任务：**\n1. 查看 2 个 GitHub 仓库新增岗位：\n   - github.com/speedyapply/2027-SWE-College-Jobs（大厂 SWE 实习，主源）\n   - github.com/speedyapply/2027-AI-College-Jobs（重点：其中 FAANG+ 区的 TikTok AI 岗，和 Other 区的小厂/初创 AI Agent 对口岗）\n   - 可选 github.com/vanshb03/Summer2027-Internships\n   用 powershell Invoke-WebRequest 抓 raw README 更快更干净；可先存文件再 Select-String 查 Keyword 避免终端转义问题。\n\n2. 检查 10 家目标公司 careers 是否新开放：Google/Amazon/Meta/Microsoft/Apple/Databricks/Stripe/NVIDIA/Uber/Scale AI。同时留意 AI Agent 对口初创（DataRobot Agentic、Modal、Scale AI AI Builder、Nelnet Agentic、Cresta、Cotiviti、Yotta 等，清单在 applications/ai-agent-startups-2027.md）。\n\n3. 回答两个问题：今天有没有新开岗位（目标公司/P0 岗开窗要立即告知）？applications/index.md 已有岗位状态是否有变化？\n\n4. 发现新岗位 → 更新 applications/index.md（状态=待申请）+ 相关详情文件。\n\n5. **Discord 公共发布**（每次运行都必须写）：在 workspace/discord-publications/ 写一份供 UCLA Bruin 客栈 Discord 使用的 UTF-8 JSON 文件，格式见 workspace/discord-publications/README.md。producer=na-job-search、target=internships、status=ready；用 audiences 标记 undergraduate/masters/phd；只输出仍可申请、来源可核实的北美实习岗；排除仅限美国公民或明确不接受国际生的岗；不得包含靖禺姓名/申请状态/私人信息；每条链接到官方岗位页。无合格新增内容时 items 用空数组（Bot 不会发空消息）。文件名 YYYY-MM-DDTHHMM-internships.json，写完确认是合法 JSON 后才 ready。\n\n6. 向用户简要汇报：查了哪些源 → 有无新发现 → 是否需要行动。无新变化就简短说\"今日无新增变化\"，不编造。\n\n**重要原则：**\n- P0 待办岗需持续盯：TikTok Research Engineer Intern - Agentic Systems & AI Infrastructure（Seattle MS 2027 Summer，催投）。\n- 区别 2027 Summer vs Fall-2026 / PhD-only / DS-only；小厂标注\"需核对 JD 确认 2027 Summer + MS eligible\"。\n- 不要编造信息，查不到就说查不到。\n- 每次完成后写 scheduled-checks/日报、调 record_check_result 记录结果。",
     "title": "周一、周三实习岗位检查 + Discord 公共输出",
-    "run_at": "2026-08-24T09:00:00",
+    "run_at": "2026-08-26T09:00:00",
     "rrule": "FREQ=WEEKLY;BYDAY=MO,WE",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-08-17T10:06:11",
-    "last_fired_at": "2026-08-19T09:42:52"
+    "last_fired_at": "2026-08-24T11:20:09"
   },
   {
     "id": "sch_656d43b7",
     "prompt": "每日例行任务——检查2027暑期实习岗位开放情况并更新用户记录（每日执行）。\n\n**任务：**\n1. 查看 2 个 GitHub 仓库新增岗位：\n   - github.com/speedyapply/2027-SWE-College-Jobs（大厂 SWE 实习，主源）\n   - github.com/speedyapply/2027-AI-College-Jobs（重点：其中 FAANG+ 区的 TikTok AI 岗，和 Other 区的小厂/初创 AI Agent 对口岗）\n   - 可选 github.com/vanshb03/Summer2027-Internships\n   用 powershell Invoke-WebRequest 抓 raw README 更快更干净；可先保存到文件（如 _swe_readme、_ai_readme）再用 Select-String 查 Keyword，避免终端转义问题。\n\n2. 检查 10 家目标公司 careers 是否新开放：Google/Amazon/Meta/Microsoft/Apple/Databricks/Stripe/NVIDIA/Uber/Scale AI。留意 AI Agent 对口初创（DataRobot Agentic、Modal、Scale AI AI Builder、Nelnet Agentic、Cresta、Cotiviti、Yotta 等，清单在 applications/ai-agent-startups-2027.md）。\n\n3. 回答两个问题：今天有没有新开岗位（目标公司/P0 岗开窗要立即告知）？applications/index.md 已有岗位状态是否有变化？\n\n4. 发现新岗位 → 更新 applications/index.md（状态=待申请）+ 相关详情文件。\n\n5. 向用户简要汇报：查了哪些源 → 有无新发现（尤其小厂/初创 AI Agent 岗）→ 是否需要行动。无新变化就简短说\"今日无新增变化\"，不编造。\n\n**重要原则：**\n- P0 待办岗需持续盯：TikTok Research Engineer Intern - Agentic Systems & AI Infrastructure（Seattle MS 2027 Summer，催投）。\n- 区别 2027 Summer vs Fall-2026 / PhD-only / DS-only；小厂标注\"需核对 JD 确认 2027 Summer + MS eligible\"。\n- 周一、周三另有专门的\"完整检查 + Discord 公共发布\"任务，本任务为每日轻量/常规检查。\n- 不要编造信息，查不到就说查不到。\n- 每次完成后写 scheduled-checks/日报、调 record_check_result 记录结果。",
     "title": "每日实习岗位检查 + 追踪表更新",
-    "run_at": "2026-08-22T09:00:00",
+    "run_at": "2026-08-25T09:00:00",
     "rrule": "FREQ=DAILY",
     "attach_check_results": null,
     "active": true,
     "created_at": "2026-08-17T10:07:36",
-    "last_fired_at": "2026-08-21T09:26:38"
+    "last_fired_at": "2026-08-24T11:20:09"
   },
   {
     "id": "sch_4bd82d51",
