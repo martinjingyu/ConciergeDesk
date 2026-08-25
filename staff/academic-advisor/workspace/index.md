@@ -118,6 +118,7 @@ daily/YYYY-MM-DD.md
 - [ ] **Google New Grad 截止 2026-09-30**
 - [ ] **PhD 申请（UCLA）截止 2026-12-15**
 - [ ] **🔥 iSTART @UCLA 国际生报到（强制 mandatory）** — 到校后尽快完成，入口 MyBruin International Portal
+- [ ] **CPT 实习资格：需 F-1 满一学年 → 第一个可行窗口 = 2027 Summer（6月底起）**；Winter 2027(1-3月)满一学期**不可行**。⚠️ 注意 full-time CPT 累计满 12 个月会耗尽 OPT 资格
 - [ ] **确认英语水平细节（口语/写作能力？）** — 目前为未经验证推断
 
 ## 🌐 中英双语输出规范（2026-07-29 生效）
