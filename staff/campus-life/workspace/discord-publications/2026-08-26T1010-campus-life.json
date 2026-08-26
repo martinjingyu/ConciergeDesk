@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "publication_id": "campus-life:2026-08-26T1010:campus_life",
+  "producer": "campus-life",
+  "target": "campus_life",
+  "status": "ready",
+  "generated_at": "2026-08-26T10:10:00+08:00",
+  "title": "校园活动推送 · UCLA RecFest 运动/社团嘉年华（9/25, IM Field）",
+  "items": [
+    {
+      "id": "recfest-2026-0925",
+      "title": "UCLA RecFest 运动/社团嘉年华 2026",
+      "summary_zh": "UCLA Recreation 一年一度的运动与社团嘉年华，9/25 周五 17:00-20:00 在校本部 IM Field 举行。现场有瑜伽/健身课展示、学生表演、音乐与艺术、以及各 club sports 的见面会（meet & greets）——想一次性体验校内运动社团生态的绝佳入口，位于迎新周（9/20-26）内。",
+      "url": "https://community.ucla.edu/event/bfa6ea89-fdb3-4aba-9832-e13a279665f8",
+      "source_name": "UCLA Community 官方事件日历",
+      "date_text": "2026-09-25 17:00",
+      "location": "IM Field (Intramural Field), UCLA",
+      "audiences": ["all"],
+      "importance": "normal"
+    }
+  ]
+}

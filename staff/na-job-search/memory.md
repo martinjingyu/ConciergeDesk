@@ -52,10 +52,18 @@ Chief 2026-07-27 通知：用户近期讨论了 LeetCode 214 (Shortest Palindrom
 §
 靖禺曾在对话中让我整理过'application技能栏(Skills)能写什么'的清单，但该清单未存成文件，后续丢失。2026-08-20我重新整理并存档为正式资产 prep/application-skills.md（六大层：编程语言Python/C++/Java/SQL·框架库PyTorch·AI·ML·Agent(LLM/RAG/Multi-Agent/RAG/Agentic Workflow)·Agent Framework·Infra(分布式/性能优化/API)·工具平台Git/Linux/Docker·软技能）。要点：挑8-12项、按JD点名技术优先、只写真正用过的（Pytorch/RAG/Agent会面试深挖）。复用率高应存prep/不再只在聊天给。附各在投岗位( NVIDIA/Microsoft/TikTok Agentic/Notion/Replit )的技能搭配建议。
 §
-2026-08-20执行workspace大扫除（B方案，chief发起）：根目录堆了35个中间产物，删除37项（_raw_ai/_raw_swe原始dump、_ai2/_swe2副本、11个_*_readme_*每日快照、5个_*.ps1脚本、scale_tmp.html;脏残留、一批.background_*.log后台日志）。先提炼后删：核对全部raw dump后只有Apple SWE Masters Internships(id 200664320,USA,$47/hr,season待核)值得留档，已补进prep/application-skills.md的'记录但暂不优先'区（注：我在清理报告里写的是补进ai-agent-startups-2027.md，实际写入的是applications/ai-agent-startups-2027.md），另备注Plus.ai/XPENG为方向弱相关备选。总结成'可复用workspace整洁规范'存档到docs/workspace-cleanup-best-practices.md（四层分类法+判断口诀'能从源头重抓=临时件'+先提炼后删+随完整检查顺手清+每周一次根扫），供chief做A方案全员共享规范参考。清理验证无误删正式数据。之后日常检查也贯彻：用完即删_temp读me缓存。
+日常检查也贯彻：用完即删_temp读me缓存。Discord JSON校验必须用PowerShell -Encoding UTF8读，否则GBK默认读中文UTF-8文件会误报INVALID。
 §
-Discord公共发布契约已持续执行至8/20：已生成discord-publications/ 7份JSON（8/14三份、8/17、8/18、8/19T0950、8/20T0945）。8/20T0945发布NVIDIA 2027 SWE JR2023495 + Microsoft AI SWE两条（audiences分别[undergraduate,masters,phd]和[undergraduate,masters]，importance=high）。周一/三任务(sch_3317c8b9)完整检查+Discord发布，每日任务(sch_656d43b7)轻量常规检查。8/19靖禺问过是否主动生成Discord JSON，确认为主动定时生成+校验ready后交Bot推送，边界=只产出校验文件、内容纯公开不掺隐私、已ready文件不可改。
+Discord公共发布契约已持续执行至8/24：已生成discord-publications/ 8份JSON（8/14三份、8/17、8/18、8/19T0950、8/20T0945、8/24T0900）。8/24T0900发布Databricks SWE 2027+MS AI SWE Edge两条(均audiences[undergraduate,masters],importance=high)。周一/三任务(sch_3317c8b9)完整检查+Discord发布，每日任务(sch_656d43b7)轻量常规检查两者已正常分开运行。
 §
 2026-08-20靖禺询问Replit面试题'Why are you interested in Replit?'如何回答，我给了贴合其AI Agent方向的可直接使用英文版（intersection of AI and software engineering + Replit Agent/Agent SDK is productization + intern work overlaps with agent framework research），并拆解逻辑（命中公司特色/连接背景/落到会做）和3个踩坑提醒（别只说很酷/别编天天用/英语口语弱需提前shadowing背熟）。该题大概率出现在其面试中，已建议整理进prep/behavioral-stories.md做STAR故事库但尚未存。靖禺英语口语仍是最弱环节，0主动练习，开口易卡壳，所有面试问题建议提前写好+shadowing。
 §
-当前开放待办（截至2026-08-21）：①唯一待申请岗=NVIDIA SWE 2027两个入口（JR2023495/JR2023492，已live核验仍开），多次催投；②UCLA BIO通知（8/17靖禺贴的'临时暂停Course Credit CPT申请'内部通知）完整出处（标题/发送方/链接）靖禺始终未提供，关系到2027暑期CPT路径，结合SEVP BCM 2608-01需向UCLA ISSO核实；③Apple SWE Masters Internships(200664320) season待核是否2027 Summer；Google3次内推8/31过期；靖禺未确认是否已投NVIDIA、美本CPT年数、LeetCode当前题量。
+当前开放待办（截至2026-08-26）：①NVIDIA SWE 2027三个入口（JR2023495/JR2023492/JR2023497-1，已live核验仍开，5d滚动宜早投），多次催投；②Databricks SWE 2027(8/24新开,待核season是否Summer)；③Microsoft AI SWE Edge(8/24新开,靖禺要了link,叠加与否由他定)
+§
+2026-08-24（周一）Mon/Wed完整检查+Discord发布：SWE源新增①Microsoft AI SWE Intern-Edge(1970393556979054, DC+1, $52/hr, 1d新开, Edge变体区别于靖禺已投主岗1970393556962891) ②Databricks SWE Intern 2027 Start(gh_jid=8732364002, Mountain View+2, $72/hr, 2d, 目标公司2027窗口, 标题标Winter需核season是否Summer)。已生成discord-publications/2026-08-24T0900-internships.json(items=2: Databricks+MS Edge)，PowerShell加-Encoding UTF8校验VALID→ready不再改（此前校验因系统GBK默认读中文UTF-8报INVALID，是读码问题非文件问题）。applications/index.md新增Databricks待申请行(10行)。
+§
+applications/index.md截至2026-08-26共11行(已投6/放弃1/待申请4)：待申请=①NVIDIA 2027 SWE(JR2023495)+Systems(JR2023492)+DL(JR2023497-1,8/21新加,三个入口) ②Databricks SWE 2027(8/24新开,待核season) ③Microsoft AI SWE Edge(1970393556979054,8/24新开,靖禺问了link并已给官方URL,是否叠加投递由他定)。靖禺2026-08-24主动索要MS Edge链接(apply.careers.microsoft.com/careers/job/1970393556979054)。
+§
+Discord JSON校验技巧：文件本身是合法UTF-8 JSON（write_file写入），但PowerShell ConvertFrom-Json默认按系统GBK读中文会报INVALID（错误显示标题里的'—'等变体字符乱码）。校验必须加-Encoding UTF8读再ConvertFrom-Json。8/24 0900文件已用该方法确认VALID，勿因显示乱码误判文件损坏。
+§
+2026-08-25(周二)和2026-08-26(周三)每日轻量检查：均无新增变化。8/25两readme长度与8/24完全一致=仓库无实质更新;8/26略有微调但无新开岗(0d/1d为空)。目标公司全部老化正常:NVIDIA 2027三入口5d/MS AI SWE Edge 2d/Databricks 3d/MS AI SWE主岗5d(靖禺已投)。TikTok Agentic Seattle MS(P0,已投)=25d仍列。小厂Agent岗全在。持续待办不变: NVIDIA 2027(唯一高优先待投,滚动宜早投)+Databricks待核season+MS Edge可选叠加。
